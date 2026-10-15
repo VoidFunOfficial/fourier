@@ -913,14 +913,21 @@ async function renderImageSubject(
   node: ImageNode,
   outputPath: string,
 ): Promise<void> {
-  const bytes = await Bun.file(node.sourcePath).arrayBuffer();
+  const source = await Bun.file(node.sourcePath).arrayBuffer();
   const extension = extname(node.sourcePath).toLowerCase();
+  // Rasterize SVG before embedding it in Satori's SVG. Nested SVG image text
+  // otherwise loses its font resolution, and a PNG MIME type drops the image.
+  const bytes = extension === ".svg"
+    ? new Resvg(Buffer.from(source)).render().asPng()
+    : new Uint8Array(source);
   const mediaType =
     extension === ".jpg" || extension === ".jpeg"
       ? "image/jpeg"
       : extension === ".webp"
         ? "image/webp"
-        : "image/png";
+        : extension === ".gif"
+          ? "image/gif"
+          : "image/png";
   const uri = `data:${mediaType};base64,${Buffer.from(bytes).toString("base64")}`;
   const element = React.createElement("img", {
     src: uri,
@@ -2352,6 +2359,11 @@ export async function prepareGeneratedVisuals(
   project: ResolvedProject,
   options: PrepareOptions,
 ): Promise<Map<string, PreparedVisual>> {
+  const svgNodes = project.nodes.filter(
+    (node): node is ImageNode =>
+      node.kind === "image" && node.enabled &&
+      extname(node.sourcePath).toLowerCase() === ".svg",
+  );
   const textNodes = project.nodes.filter(
     (node): node is TextNode =>
       (node.kind === "text" || node.kind === "subtitle") && node.enabled,
@@ -2387,6 +2399,7 @@ export async function prepareGeneratedVisuals(
       ),
   );
   const totalUnits =
+    svgNodes.length +
     staticTextNodes.length +
     reactNodes.reduce((total, node) => total + node.durationFrames, 0) +
     motionHosts.reduce((total, node) => total + node.durationFrames, 0) +
@@ -2466,6 +2479,22 @@ export async function prepareGeneratedVisuals(
     persistentVisualCache,
   );
   const contentDigester = new VisualContentDigester(project.rootProjectDir);
+
+  // FFmpeg builds do not necessarily include an SVG decoder. Use the same
+  // fitted raster as frame previews, then apply Transform/Motion/Shader normally.
+  for (const node of svgNodes) {
+    if (options.signal?.aborted) fail("RENDER_CANCELLED", "渲染已取消");
+    const path = join(generatedDirectory, `svg-subject-${node.id}.png`);
+    await renderImageSubject(node, path);
+    result.set(node.id, {
+      nodeId: node.id,
+      type: "static",
+      path,
+      width: node.width,
+      height: node.height,
+    });
+    report(`已生成 SVG ${node.id}`);
+  }
 
   for (const node of staticTextNodes) {
     if (options.signal?.aborted) fail("RENDER_CANCELLED", "渲染已取消");

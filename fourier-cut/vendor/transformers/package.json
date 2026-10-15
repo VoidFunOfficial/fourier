@@ -1,0 +1,8 @@
+{
+  "name": "@huggingface/transformers",
+  "version": "3.8.1",
+  "type": "module",
+  "main": "./transformers.min.js",
+  "types": "./types/transformers.d.ts",
+  "license": "Apache-2.0"
+}

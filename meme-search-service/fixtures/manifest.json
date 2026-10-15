@@ -1,0 +1,181 @@
+[
+  {
+    "id": "demo-awkward",
+    "source": "wechat",
+    "title": "尴尬到脚趾抠地 / awkward",
+    "image_url": "/assets/demo-awkward",
+    "source_url": null,
+    "width": 320,
+    "height": 240,
+    "origin_kind": "fixture",
+    "license": "CC0-1.0 (original demo graphic)",
+    "usage_rights": "demo_asset",
+    "safety": "not_flagged",
+    "tags": [
+      "尴尬",
+      "社死",
+      "awkward",
+      "cringe"
+    ],
+    "content_sha256": "94730b23b8638ccb4932b44d4fa013edf2165ed11fefe70efa18401196eb56d9",
+    "file": "awkward.png"
+  },
+  {
+    "id": "demo-confused",
+    "source": "wechat",
+    "title": "一脸疑惑 / confused cat",
+    "image_url": "/assets/demo-confused",
+    "source_url": null,
+    "width": 320,
+    "height": 240,
+    "origin_kind": "fixture",
+    "license": "CC0-1.0 (original demo graphic)",
+    "usage_rights": "demo_asset",
+    "safety": "not_flagged",
+    "tags": [
+      "疑惑",
+      "看不懂",
+      "猫",
+      "confused",
+      "cat",
+      "question"
+    ],
+    "content_sha256": "859efc377e20db86c5d9a1b0fd8f0591ee3d46d85579975ade4bf7ccf9a5e19b",
+    "file": "confused.png"
+  },
+  {
+    "id": "demo-angry",
+    "source": "wechat",
+    "title": "老板又让我加班 / angry office",
+    "image_url": "/assets/demo-angry",
+    "source_url": null,
+    "width": 320,
+    "height": 240,
+    "origin_kind": "fixture",
+    "license": "CC0-1.0 (original demo graphic)",
+    "usage_rights": "demo_asset",
+    "safety": "not_flagged",
+    "tags": [
+      "老板",
+      "加班",
+      "生气",
+      "office",
+      "angry",
+      "tired"
+    ],
+    "content_sha256": "ef8c7e4211e7ca4c43c5831fa53ceb6e7eed3519e31ce6622478b049aa61d7d8",
+    "file": "angry.png"
+  },
+  {
+    "id": "demo-fine",
+    "source": "wechat",
+    "title": "强颜欢笑，假装没事 / this is fine",
+    "image_url": "/assets/demo-fine",
+    "source_url": null,
+    "width": 320,
+    "height": 240,
+    "origin_kind": "fixture",
+    "license": "CC0-1.0 (original demo graphic)",
+    "usage_rights": "demo_asset",
+    "safety": "not_flagged",
+    "tags": [
+      "强颜欢笑",
+      "假装没事",
+      "崩溃",
+      "fine",
+      "tired",
+      "office"
+    ],
+    "content_sha256": "c0682e429e2eb27efbea17b24cd08734caa9e0a77eff39a953ced7a84c9ced01",
+    "file": "fine.png"
+  },
+  {
+    "id": "demo-choice",
+    "source": "wechat",
+    "title": "两个都不想选 / two buttons",
+    "image_url": "/assets/demo-choice",
+    "source_url": null,
+    "width": 320,
+    "height": 240,
+    "origin_kind": "fixture",
+    "license": "CC0-1.0 (original demo graphic)",
+    "usage_rights": "demo_asset",
+    "safety": "not_flagged",
+    "tags": [
+      "纠结",
+      "二选一",
+      "choice",
+      "dilemma",
+      "two",
+      "buttons"
+    ],
+    "content_sha256": "368594e2aaef2173d814a0b8c390533e3fcc4d65766ad01286016bb2774a4dc9",
+    "file": "choice.png"
+  },
+  {
+    "id": "demo-sad",
+    "source": "wechat",
+    "title": "委屈到想哭 / sad",
+    "image_url": "/assets/demo-sad",
+    "source_url": null,
+    "width": 320,
+    "height": 240,
+    "origin_kind": "fixture",
+    "license": "CC0-1.0 (original demo graphic)",
+    "usage_rights": "demo_asset",
+    "safety": "not_flagged",
+    "tags": [
+      "难过",
+      "委屈",
+      "sad",
+      "crying"
+    ],
+    "content_sha256": "c5452a9c09d1aff187446ca962d2c53afaaf7d226ca0cea4f50a05beeac586ed",
+    "file": "sad.png"
+  },
+  {
+    "id": "demo-success",
+    "source": "wechat",
+    "title": "终于搞定了 / success",
+    "image_url": "/assets/demo-success",
+    "source_url": null,
+    "width": 320,
+    "height": 240,
+    "origin_kind": "fixture",
+    "license": "CC0-1.0 (original demo graphic)",
+    "usage_rights": "demo_asset",
+    "safety": "not_flagged",
+    "tags": [
+      "成功",
+      "搞定",
+      "庆祝",
+      "success",
+      "happy"
+    ],
+    "content_sha256": "cced0dee0ee9e884d90274bd8a5fcb8531b39ccad941d2ddeea8aeb8fcfc80a8",
+    "file": "success.png"
+  },
+  {
+    "id": "demo-shocked",
+    "source": "wechat",
+    "title": "猫咪震惊 / surprised cat",
+    "image_url": "/assets/demo-shocked",
+    "source_url": null,
+    "width": 320,
+    "height": 240,
+    "origin_kind": "fixture",
+    "license": "CC0-1.0 (original demo graphic)",
+    "usage_rights": "demo_asset",
+    "safety": "not_flagged",
+    "tags": [
+      "猫",
+      "震惊",
+      "惊讶",
+      "shocked",
+      "surprised",
+      "cat"
+    ],
+    "content_sha256": "4e7008debb66ea51183e3fe1995a42c88a5b4eeb6d31ae09c689448f1008823a",
+    "file": "shocked.png"
+  }
+]

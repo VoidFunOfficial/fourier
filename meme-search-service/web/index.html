@@ -1,0 +1,7 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fourier · 梗图搜索</title><link rel="stylesheet" href="/style.css"></head><body><main>
+<header><span class="eyebrow">FOURIER / MEME SEARCH</span><h1>用一句话，找到那个表情</h1><p>中文 / English 场景检索 · 保留素材来源 · 本地优先</p></header>
+<form id="form"><label for="query">描述情绪、场景或梗的名字</label><div class="search"><input id="query" maxlength="500" required placeholder="老板又让我加班，假装没事" value="老板又让我加班，假装没事"><button id="submit">搜索</button></div><fieldset id="sources"><legend>素材来源</legend></fieldset><details><summary>连接设置</summary><label for="key">服务访问密钥（可选，仅保留在当前页面内存中）</label><input id="key" type="password" autocomplete="off" placeholder="服务配置了 MEME_API_KEY 时填写"></details></form>
+<div class="suggestions"><button data-query="看不懂，一脸疑惑">一脸疑惑</button><button data-query="两个选项都不想选，纠结">选择困难</button><button data-query="this is fine">假装没事</button><button data-query="猫咪震惊">震惊猫咪</button></div>
+<section id="status" aria-live="polite"></section><section id="results" class="grid"></section><button id="more" hidden>更多结果</button><section id="health"></section><section id="links"></section>
+<footer>“安全筛选”仅过滤平台已标记内容，不代表图像审核。未知授权不等于可商用。演示结果会明确标记，不会冒充在线搜索。</footer>
+</main><script src="/app.js"></script></body></html>

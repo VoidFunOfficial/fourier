@@ -55,6 +55,7 @@ import type {
   VisualNode,
   TtsOptions,
 } from "./types.ts";
+import { prepareSubtitleRecording } from "./subtitle-recording.ts";
 import { validateEasing } from "./modifiers.ts";
 import { resolveProjectTextLayouts } from "./visual-renderer.ts";
 
@@ -73,6 +74,7 @@ export interface CompileProjectOptions {
   sourceFingerprint?: string;
   validateAssets?: boolean;
   ttsArtifacts?: ReadonlyMap<string, SubtitleTtsArtifact>;
+  recordingArtifacts?: ReadonlyMap<string, SubtitleTtsArtifact>;
   sceneProjects?: ReadonlyMap<string, PreloadedSceneProject>;
   templateProjects?: ReadonlyMap<string, PreloadedTemplateProject>;
   sceneDirectories?: readonly string[];
@@ -117,6 +119,7 @@ interface BuildContext {
   groups: GroupNode[];
   declarationOrder: number;
   ttsArtifacts: ReadonlyMap<string, SubtitleTtsArtifact>;
+  recordingArtifacts: ReadonlyMap<string, SubtitleTtsArtifact>;
   sceneProjects: ReadonlyMap<string, PreloadedSceneProject>;
   templateProjects: ReadonlyMap<string, PreloadedTemplateProject>;
   sceneDirectories: readonly string[];
@@ -198,6 +201,9 @@ function authorElement(name: string, props: Readonly<Record<string, unknown>>): 
         fail("INVALID_REFERENCE", `${name}.${target} 必须是裸节点 ID`);
       }
       attributes[target] = `#${value}`;
+    } else if (target === "record") {
+      if (typeof value !== "boolean") fail("INVALID_PROJECT_DECLARATION", `${name}.record 必须是 boolean`);
+      attributes[target] = String(value);
     } else if (target === "audio") {
       if (typeof value !== "boolean") {
         fail("INVALID_PROJECT_DECLARATION", `${name}.audio 必须是 boolean`);
@@ -1469,6 +1475,7 @@ function parseText(
     "maxLines",
     "overflow",
     "background",
+    ...(element.name === "subtitle" ? ["record", "recordSrc"] : []),
   ]);
   assertWhitespaceOnly(element);
   const contentElements = element.children.filter(
@@ -1537,7 +1544,12 @@ function parseText(
     "subtitle",
     "label",
   ]);
+  const record = parseBoolean(optionalAttribute(element, "record", "false"), "subtitle.record");
+  const recordSrc = element.attributes.recordSrc;
   const ttsElement = ttsElements[0];
+  if (record && ttsElement !== undefined) {
+    fail("CONFLICTING_VOICE", "record 与 tts 不能同时启用", { node: element.attributes.id });
+  }
   if (ttsElement !== undefined && role !== "subtitle") {
     fail(
       "INVALID_STRUCTURE",
@@ -1556,7 +1568,12 @@ function parseText(
   }
   const id = requiredAttribute(element, "id");
   const artifact =
-    tts === undefined ? undefined : context.ttsArtifacts.get(id);
+    record && recordSrc
+      ? context.recordingArtifacts.get(id)
+      : tts === undefined ? undefined : context.ttsArtifacts.get(id);
+  if (record && recordSrc && artifact === undefined) {
+    fail("RECORDING_NOT_PREPARED", `字幕 "${id}" 的录音尚未准备；请通过 loadProject/resolveProjectDefinition 加载工程`, { node: id });
+  }
   if (tts !== undefined && artifact === undefined) {
     fail(
       "TTS_NOT_PREPARED",
@@ -1572,8 +1589,11 @@ function parseText(
           artifact.sampleRate,
           context.canvas.fpsSource,
         );
+  const timedElement = record ? { ...element, attributes: { ...element.attributes } } : element;
+  if (record && artifact) delete timedElement.attributes.duration;
+  if (record && !artifact && timedElement.attributes.duration === undefined) timedElement.attributes.duration = "3s";
   const nodeBase = baseNode(
-      element,
+      timedElement,
       context,
       startFrame,
       offsetFrames,
@@ -1584,6 +1604,7 @@ function parseText(
   return {
     ...nodeBase,
     kind: element.name as "text" | "subtitle",
+    ...(element.name === "subtitle" ? { record } : {}),
     ...parseTextVisual(
       element,
       context,
@@ -1641,13 +1662,13 @@ function parseText(
           ),
         }),
     content: content.text,
-    ...(tts === undefined || artifact === undefined
+    ...(artifact === undefined
       ? {}
       : {
           voice: {
-            ...(tts.style === undefined ? {} : { style: tts.style }),
-            volume: tts.volume,
-            ...(tts.reference === undefined
+            ...(tts?.style === undefined ? {} : { style: tts.style }),
+            volume: tts?.volume ?? 1,
+            ...(tts?.reference === undefined
               ? {}
               : { reference: tts.reference }),
             sourcePath: artifact.sourcePath,
@@ -2273,6 +2294,7 @@ function resolveAuthorProject(
       groups: [],
       declarationOrder: 0,
       ttsArtifacts: options.ttsArtifacts ?? new Map(),
+      recordingArtifacts: options.recordingArtifacts ?? new Map(),
       sceneProjects: options.sceneProjects ?? new Map(),
       templateProjects: options.templateProjects ?? new Map(),
       sceneDirectories: options.sceneDirectories ?? [],
@@ -2361,6 +2383,7 @@ function collectSubtitleTtsSpecs(
         (child) => child.name === "tts",
       );
       if (ttsElements.length > 0) {
+        if (element.attributes.record === "true") fail("CONFLICTING_VOICE", "record 与 tts 不能同时启用");
         if (ttsElements.length !== 1) {
           fail(
             "INVALID_STRUCTURE",
@@ -2732,7 +2755,18 @@ async function loadResolvedProject(
     context.options.tts,
     context.options.signal,
   );
+  const recordingArtifacts = new Map<string, SubtitleTtsArtifact>();
+  const prepareRecordings = async (element: AuthorElement): Promise<void> => {
+    if (element.name === "subtitle" && element.attributes.record === "true" && element.attributes.recordSrc) {
+      const source = resolveProjectPath(projectDir, context.rootProjectDir, privateModuleDirectories,
+        element.attributes.recordSrc, "subtitle.recordSrc", true, parentTemplateDir);
+      recordingArtifacts.set(requiredAttribute(element, "id"), await prepareSubtitleRecording(source, projectDir, context.options.signal));
+    }
+    for (const child of element.children) await prepareRecordings(child);
+  };
+  await prepareRecordings(authorProject);
   return resolveAuthorProject(authorProject, {
+    recordingArtifacts,
     projectDir,
     rootProjectDir: context.rootProjectDir,
     sourcePath,
@@ -2756,7 +2790,20 @@ export async function loadProject(
   const projectDir = dirname(sourcePath);
   const executionSession = new ProjectExecutionSession(projectDir, options.signal);
   const module = await executionSession.load(sourcePath);
-  const materialized = projectElement(module.definition);
+  return resolveProjectDefinition(module.definition, sourcePath, options, module.bundleHash);
+}
+
+/** Resolve an edited author declaration through the same module/TTS/timeline pipeline as loadProject. */
+export async function resolveProjectDefinition(
+  definition: ProjectDefinitionSnapshotV1,
+  projectPath: string,
+  options: LoadProjectOptions = {},
+  sourceFingerprint?: string,
+): Promise<ResolvedProject> {
+  const sourcePath = resolve(projectPath);
+  const projectDir = dirname(sourcePath);
+  const executionSession = new ProjectExecutionSession(projectDir, options.signal);
+  const materialized = projectElement(definition);
   const context: RecursiveLoadContext = {
     rootProjectDir: projectDir,
     options,
@@ -2766,9 +2813,9 @@ export async function loadProject(
   const project = await loadResolvedProject(
     materialized.project,
     sourcePath,
-    module.bundleHash,
+    sourceFingerprint ?? "",
     projectDir,
-    module.definition.kind === "template" ? "template" : "root",
+    definition.kind === "template" ? "template" : "root",
     undefined,
     [],
     context,

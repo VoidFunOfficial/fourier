@@ -116,6 +116,10 @@ export interface TextProps extends Omit<VisualNodeProps, "width" | "height"> {
 }
 
 export interface SubtitleProps extends Omit<TextProps, "role"> {
+  /** Enable imported or microphone narration. Defaults to false. */
+  readonly record?: boolean;
+  /** Project-relative narration file; its duration drives the subtitle timeline. */
+  readonly recordSrc?: string;
   readonly role?: "subtitle";
 }
 

@@ -1,0 +1,6 @@
+{
+  "extends": "../fourier-sdk/tsconfig.json",
+  "compilerOptions": { "typeRoots": ["../fourier-sdk/node_modules/@types"] },
+  "include": ["scripts/**/*.ts"],
+  "exclude": ["verification"]
+}

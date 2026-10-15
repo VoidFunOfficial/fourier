@@ -1,0 +1,1383 @@
+{
+  "status": "intentionally_silent",
+  "timing": "editorial_estimate",
+  "future_mode": "Subtitle content + tts; omit duration and regenerate dependent scene timing",
+  "scenes": [
+    {
+      "number": 1,
+      "id": "01-hook",
+      "title": "为什么别把自己学窄了？",
+      "goal": "建立新闻悬念",
+      "duration": 35,
+      "start": 0,
+      "cues": [
+        {
+          "id": "s01-line-01",
+          "text": "就在最近，央视采访马斯克。",
+          "start": 0.65,
+          "duration": 3.1
+        },
+        {
+          "id": "s01-line-02",
+          "text": "AI 时代，年轻人到底应该怎么学习？",
+          "start": 3.75,
+          "duration": 3.9
+        },
+        {
+          "id": "s01-line-03",
+          "text": "按理来说，一个天天搞 AI、机器人、自动驾驶的人，",
+          "start": 7.65,
+          "duration": 5.3
+        },
+        {
+          "id": "s01-line-04",
+          "text": "应该告诉你学 AI、学编程。",
+          "start": 12.95,
+          "duration": 3.1
+        },
+        {
+          "id": "s01-line-05",
+          "text": "结果恰恰相反。",
+          "start": 16.05,
+          "duration": 1.9
+        },
+        {
+          "id": "s01-line-06",
+          "text": "他说，尽可能广泛地学习。",
+          "start": 17.95,
+          "duration": 2.9
+        },
+        {
+          "id": "s01-line-07",
+          "text": "科学、工程、人文、艺术，都去了解。",
+          "start": 20.85,
+          "duration": 3.9
+        },
+        {
+          "id": "s01-line-08",
+          "text": "为什么一个正在把 AI 推到最前面的人，",
+          "start": 24.75,
+          "duration": 4.1
+        },
+        {
+          "id": "s01-line-09",
+          "text": "最后却告诉年轻人：",
+          "start": 28.85,
+          "duration": 2.3
+        },
+        {
+          "id": "s01-line-10",
+          "text": "别把自己学窄了？",
+          "start": 31.15,
+          "duration": 2.1
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "id": "02-audience",
+      "title": "大一、大二，继续看。",
+      "goal": "锁定目标观众",
+      "duration": 25,
+      "start": 35,
+      "cues": [
+        {
+          "id": "s02-line-01",
+          "text": "如果你是大四，那你可以划走了。",
+          "start": 0.65,
+          "duration": 3.5
+        },
+        {
+          "id": "s02-line-02",
+          "text": "如果你是大三，那你可以删除这个软件了。",
+          "start": 4.15,
+          "duration": 4.3
+        },
+        {
+          "id": "s02-line-03",
+          "text": "该出去干活了。",
+          "start": 8.45,
+          "duration": 1.9
+        },
+        {
+          "id": "s02-line-04",
+          "text": "如果你是大一、大二，继续看。",
+          "start": 10.35,
+          "duration": 3.3
+        },
+        {
+          "id": "s02-line-05",
+          "text": "因为接下来几年，可能是你最后一次能够用极低成本，",
+          "start": 13.65,
+          "duration": 5.3
+        },
+        {
+          "id": "s02-line-06",
+          "text": "重新决定自己未来到底是什么人的机会。",
+          "start": 18.95,
+          "duration": 4.1
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "id": "03-old-world",
+      "title": "Domain → Skill → Job",
+      "goal": "解释旧教育逻辑",
+      "duration": 21,
+      "start": 60,
+      "cues": [
+        {
+          "id": "s03-line-01",
+          "text": "过去大学的逻辑其实特别简单。",
+          "start": 0.65,
+          "duration": 3.3
+        },
+        {
+          "id": "s03-line-02",
+          "text": "选一个专业。",
+          "start": 3.95,
+          "duration": 1.7
+        },
+        {
+          "id": "s03-line-03",
+          "text": "学一套知识。",
+          "start": 5.65,
+          "duration": 1.7
+        },
+        {
+          "id": "s03-line-04",
+          "text": "掌握一套工具。",
+          "start": 7.35,
+          "duration": 1.9
+        },
+        {
+          "id": "s03-line-05",
+          "text": "然后毕业，把这套能力卖给某个组织。",
+          "start": 9.25,
+          "duration": 3.9
+        },
+        {
+          "id": "s03-line-06",
+          "text": "专业分类、技能训练、岗位匹配。",
+          "start": 13.15,
+          "duration": 3.5
+        },
+        {
+          "id": "s03-line-07",
+          "text": "这套系统运行了几十年。",
+          "start": 16.65,
+          "duration": 2.7
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "id": "04-commoditization",
+      "title": "能力商品化",
+      "goal": "解释执行能力变便宜",
+      "duration": 29,
+      "start": 81,
+      "cues": [
+        {
+          "id": "s04-line-01",
+          "text": "然后 AI 来了。",
+          "start": 0.65,
+          "duration": 1.9
+        },
+        {
+          "id": "s04-line-02",
+          "text": "网站，以前你得学前端、后端、数据库。",
+          "start": 2.55,
+          "duration": 4.1
+        },
+        {
+          "id": "s04-line-03",
+          "text": "现在一句话，Agent 开始写。",
+          "start": 6.65,
+          "duration": 2.9
+        },
+        {
+          "id": "s04-line-04",
+          "text": "视频，以前脚本、分镜、配音、动画、剪辑，",
+          "start": 9.55,
+          "duration": 4.5
+        },
+        {
+          "id": "s04-line-05",
+          "text": "可能需要五个人。",
+          "start": 14.05,
+          "duration": 2.1
+        },
+        {
+          "id": "s04-line-06",
+          "text": "现在可能还是一句话。",
+          "start": 16.15,
+          "duration": 2.5
+        },
+        {
+          "id": "s04-line-07",
+          "text": "代码、建模、数据分析、论文、PPT。",
+          "start": 18.65,
+          "duration": 3.9
+        },
+        {
+          "id": "s04-line-08",
+          "text": "它们没有消失。",
+          "start": 22.55,
+          "duration": 1.9
+        },
+        {
+          "id": "s04-line-09",
+          "text": "但是它们正在越来越便宜。",
+          "start": 24.45,
+          "duration": 2.9
+        }
+      ]
+    },
+    {
+      "number": 5,
+      "id": "05-tools",
+      "title": "你永远只是在追 AI。",
+      "goal": "排除追逐工具的答案",
+      "duration": 30,
+      "start": 110,
+      "cues": [
+        {
+          "id": "s05-line-01",
+          "text": "所以很多人的第一反应是：",
+          "start": 0.65,
+          "duration": 2.9
+        },
+        {
+          "id": "s05-line-02",
+          "text": "那我学 AI。",
+          "start": 3.55,
+          "duration": 1.7
+        },
+        {
+          "id": "s05-line-03",
+          "text": "问题是——",
+          "start": 5.25,
+          "duration": 1.5
+        },
+        {
+          "id": "s05-line-04",
+          "text": "AI 本身也是工具。",
+          "start": 6.75,
+          "duration": 2.3
+        },
+        {
+          "id": "s05-line-05",
+          "text": "今天 Prompt Engineering。",
+          "start": 9.05,
+          "duration": 1.9
+        },
+        {
+          "id": "s05-line-06",
+          "text": "明天 Agent。",
+          "start": 10.95,
+          "duration": 1.5
+        },
+        {
+          "id": "s05-line-07",
+          "text": "后天可能 Agent 都不用你搭。",
+          "start": 12.45,
+          "duration": 2.9
+        },
+        {
+          "id": "s05-line-08",
+          "text": "如果你的学习逻辑永远是：",
+          "start": 15.35,
+          "duration": 2.9
+        },
+        {
+          "id": "s05-line-09",
+          "text": "什么工具火，我就去学什么。",
+          "start": 18.25,
+          "duration": 3.1
+        },
+        {
+          "id": "s05-line-10",
+          "text": "那你永远只是在追 AI。",
+          "start": 21.35,
+          "duration": 2.7
+        },
+        {
+          "id": "s05-line-11",
+          "text": "所以问题根本不是：",
+          "start": 24.05,
+          "duration": 2.3
+        },
+        {
+          "id": "s05-line-12",
+          "text": "现在应该学什么？",
+          "start": 26.35,
+          "duration": 2.1
+        }
+      ]
+    },
+    {
+      "number": 6,
+      "id": "06-identity",
+      "title": "Holistic Systems Engineer",
+      "goal": "提出HSE身份",
+      "duration": 15,
+      "start": 140,
+      "cues": [
+        {
+          "id": "s06-line-01",
+          "text": "真正的问题是：",
+          "start": 0.65,
+          "duration": 1.9
+        },
+        {
+          "id": "s06-line-02",
+          "text": "当 AI 的能力越来越接近于无穷大，人到底还剩下什么？",
+          "start": 2.55,
+          "duration": 5.5
+        },
+        {
+          "id": "s06-line-03",
+          "text": "这是我认为未来大学生最值得建立的一种身份。",
+          "start": 8.05,
+          "duration": 4.7
+        }
+      ]
+    },
+    {
+      "number": 7,
+      "id": "07-holistic",
+      "title": "Holistic",
+      "goal": "解释系统整体性",
+      "duration": 44,
+      "start": 155,
+      "cues": [
+        {
+          "id": "s07-line-01",
+          "text": "注意。",
+          "start": 0.65,
+          "duration": 1.35
+        },
+        {
+          "id": "s07-line-02",
+          "text": "全领域全栈不是：",
+          "start": 2.0,
+          "duration": 2.1
+        },
+        {
+          "id": "s07-line-03",
+          "text": "我会 Python、C++、Blender、STM32、React、PCB。",
+          "start": 4.1,
+          "duration": 4.5
+        },
+        {
+          "id": "s07-line-04",
+          "text": "这叫软件收藏家。",
+          "start": 8.6,
+          "duration": 2.1
+        },
+        {
+          "id": "s07-line-05",
+          "text": "HSE 第一个词叫：",
+          "start": 10.7,
+          "duration": 2.1
+        },
+        {
+          "id": "s07-line-06",
+          "text": "Holistic。",
+          "start": 12.8,
+          "duration": 1.35
+        },
+        {
+          "id": "s07-line-07",
+          "text": "AI 可以帮你写控制代码。",
+          "start": 14.15,
+          "duration": 2.9
+        },
+        {
+          "id": "s07-line-08",
+          "text": "但电机扭矩够不够？",
+          "start": 17.05,
+          "duration": 2.3
+        },
+        {
+          "id": "s07-line-09",
+          "text": "减速比怎么选？",
+          "start": 19.35,
+          "duration": 1.9
+        },
+        {
+          "id": "s07-line-10",
+          "text": "电池顶不顶得住？",
+          "start": 21.25,
+          "duration": 2.1
+        },
+        {
+          "id": "s07-line-11",
+          "text": "结构会不会共振？",
+          "start": 23.35,
+          "duration": 2.1
+        },
+        {
+          "id": "s07-line-12",
+          "text": "传感器会不会漂？",
+          "start": 25.45,
+          "duration": 2.1
+        },
+        {
+          "id": "s07-line-13",
+          "text": "PCB 能不能生产？",
+          "start": 27.55,
+          "duration": 2.1
+        },
+        {
+          "id": "s07-line-14",
+          "text": "BOM 成本多少？",
+          "start": 29.65,
+          "duration": 1.9
+        },
+        {
+          "id": "s07-line-15",
+          "text": "最后用户到底需不需要？",
+          "start": 31.55,
+          "duration": 2.7
+        },
+        {
+          "id": "s07-line-16",
+          "text": "局部问题，AI 都可以回答。",
+          "start": 34.25,
+          "duration": 3.1
+        },
+        {
+          "id": "s07-line-17",
+          "text": "但你必须知道：",
+          "start": 37.35,
+          "duration": 1.9
+        },
+        {
+          "id": "s07-line-18",
+          "text": "这些问题为什么会同时存在。",
+          "start": 39.25,
+          "duration": 3.1
+        }
+      ]
+    },
+    {
+      "number": 8,
+      "id": "08-world-model",
+      "title": "World Model",
+      "goal": "从技能树到知识网络",
+      "duration": 22,
+      "start": 199,
+      "cues": [
+        {
+          "id": "s08-line-01",
+          "text": "所以你真正需要建立的，不是一棵 Skill Tree。",
+          "start": 0.65,
+          "duration": 4.5
+        },
+        {
+          "id": "s08-line-02",
+          "text": "而是一张属于自己的：",
+          "start": 5.15,
+          "duration": 2.5
+        },
+        {
+          "id": "s08-line-03",
+          "text": "Knowledge Graph。",
+          "start": 7.65,
+          "duration": 1.5
+        },
+        {
+          "id": "s08-line-04",
+          "text": "也就是你的 World Model。",
+          "start": 9.15,
+          "duration": 2.5
+        },
+        {
+          "id": "s08-line-05",
+          "text": "这就是广域。",
+          "start": 11.65,
+          "duration": 1.7
+        },
+        {
+          "id": "s08-line-06",
+          "text": "不是所有东西都精通。",
+          "start": 13.35,
+          "duration": 2.5
+        },
+        {
+          "id": "s08-line-07",
+          "text": "而是你知道这个世界是怎么连起来的。",
+          "start": 15.85,
+          "duration": 3.9
+        }
+      ]
+    },
+    {
+      "number": 9,
+      "id": "09-depth",
+      "title": "Depth",
+      "goal": "建立专业纵深",
+      "duration": 38,
+      "start": 221,
+      "cues": [
+        {
+          "id": "s09-line-01",
+          "text": "但是问题马上来了。",
+          "start": 0.65,
+          "duration": 2.3
+        },
+        {
+          "id": "s09-line-02",
+          "text": "什么都懂一点，不就是什么都不会吗？",
+          "start": 2.95,
+          "duration": 3.9
+        },
+        {
+          "id": "s09-line-03",
+          "text": "对。",
+          "start": 6.85,
+          "duration": 1.35
+        },
+        {
+          "id": "s09-line-04",
+          "text": "所以第二个东西叫：",
+          "start": 8.2,
+          "duration": 2.3
+        },
+        {
+          "id": "s09-line-05",
+          "text": "Depth。",
+          "start": 10.5,
+          "duration": 1.35
+        },
+        {
+          "id": "s09-line-06",
+          "text": "AI 会快速填平八十分以下的大量能力。",
+          "start": 11.85,
+          "duration": 4.1
+        },
+        {
+          "id": "s09-line-07",
+          "text": "普通代码，它会写。",
+          "start": 15.95,
+          "duration": 2.3
+        },
+        {
+          "id": "s09-line-08",
+          "text": "普通设计，它会做。",
+          "start": 18.25,
+          "duration": 2.3
+        },
+        {
+          "id": "s09-line-09",
+          "text": "普通分析，它会做。",
+          "start": 20.55,
+          "duration": 2.3
+        },
+        {
+          "id": "s09-line-10",
+          "text": "真正昂贵的，是最后二十分。",
+          "start": 22.85,
+          "duration": 3.1
+        },
+        {
+          "id": "s09-line-11",
+          "text": "你至少得有几根柱子，扎得足够深。",
+          "start": 25.95,
+          "duration": 3.7
+        },
+        {
+          "id": "s09-line-12",
+          "text": "深到 AI 给你答案的时候，",
+          "start": 29.65,
+          "duration": 2.9
+        },
+        {
+          "id": "s09-line-13",
+          "text": "你有资格说：",
+          "start": 32.55,
+          "duration": 1.7
+        },
+        {
+          "id": "s09-line-14",
+          "text": "等等，这里不对。",
+          "start": 34.25,
+          "duration": 2.1
+        }
+      ]
+    },
+    {
+      "number": 10,
+      "id": "10-network",
+      "title": "Breadth × Depth",
+      "goal": "统一广域和纵深",
+      "duration": 22,
+      "start": 259,
+      "cues": [
+        {
+          "id": "s10-line-01",
+          "text": "所以未来的人才既不是单纯的 Generalist，",
+          "start": 0.65,
+          "duration": 3.7
+        },
+        {
+          "id": "s10-line-02",
+          "text": "也不是传统 Specialist。",
+          "start": 4.35,
+          "duration": 2.1
+        },
+        {
+          "id": "s10-line-03",
+          "text": "以前我们说 T-shaped。",
+          "start": 6.45,
+          "duration": 2.5
+        },
+        {
+          "id": "s10-line-04",
+          "text": "后来说 π-shaped。",
+          "start": 8.95,
+          "duration": 1.9
+        },
+        {
+          "id": "s10-line-05",
+          "text": "但我觉得 AI 时代最终更像一张网。",
+          "start": 10.85,
+          "duration": 3.7
+        },
+        {
+          "id": "s10-line-06",
+          "text": "广域让你 Cross-domain Transfer。",
+          "start": 14.55,
+          "duration": 2.7
+        },
+        {
+          "id": "s10-line-07",
+          "text": "纵深让你 First-principles Reasoning。",
+          "start": 17.25,
+          "duration": 2.7
+        }
+      ]
+    },
+    {
+      "number": 11,
+      "id": "11-agents",
+      "title": "YOU + AGENTS",
+      "goal": "重新定义Full Stack",
+      "duration": 22,
+      "start": 281,
+      "cues": [
+        {
+          "id": "s11-line-01",
+          "text": "但这还不是最重要的。",
+          "start": 0.65,
+          "duration": 2.5
+        },
+        {
+          "id": "s11-line-02",
+          "text": "因为未来你可能根本不需要自己完成所有事情。",
+          "start": 3.15,
+          "duration": 4.7
+        },
+        {
+          "id": "s11-line-03",
+          "text": "未来的 Full Stack，可能已经不再是：",
+          "start": 7.85,
+          "duration": 3.7
+        },
+        {
+          "id": "s11-line-04",
+          "text": "Frontend + Backend + Database + DevOps。",
+          "start": 11.55,
+          "duration": 2.3
+        },
+        {
+          "id": "s11-line-05",
+          "text": "而是：",
+          "start": 13.85,
+          "duration": 1.35
+        },
+        {
+          "id": "s11-line-06",
+          "text": "Human + Agent + Model + Software",
+          "start": 15.2,
+          "duration": 2.1
+        },
+        {
+          "id": "s11-line-07",
+          "text": "+ Hardware + Data + Physical World。",
+          "start": 17.3,
+          "duration": 2.3
+        }
+      ]
+    },
+    {
+      "number": 12,
+      "id": "12-orchestration",
+      "title": "Orchestration",
+      "goal": "解释编排能力",
+      "duration": 31,
+      "start": 303,
+      "cues": [
+        {
+          "id": "s12-line-01",
+          "text": "所以未来非常重要的一种能力叫：",
+          "start": 0.65,
+          "duration": 3.5
+        },
+        {
+          "id": "s12-line-02",
+          "text": "Orchestration。",
+          "start": 4.15,
+          "duration": 1.35
+        },
+        {
+          "id": "s12-line-03",
+          "text": "编排。",
+          "start": 5.5,
+          "duration": 1.35
+        },
+        {
+          "id": "s12-line-04",
+          "text": "目标怎么定义？",
+          "start": 6.85,
+          "duration": 1.9
+        },
+        {
+          "id": "s12-line-05",
+          "text": "怎么拆成 Task Graph？",
+          "start": 8.75,
+          "duration": 2.3
+        },
+        {
+          "id": "s12-line-06",
+          "text": "哪个 Agent 做什么？",
+          "start": 11.05,
+          "duration": 2.1
+        },
+        {
+          "id": "s12-line-07",
+          "text": "Interface 怎么定义？",
+          "start": 13.15,
+          "duration": 1.9
+        },
+        {
+          "id": "s12-line-08",
+          "text": "Workflow 怎么设计？",
+          "start": 15.05,
+          "duration": 1.9
+        },
+        {
+          "id": "s12-line-09",
+          "text": "哪些地方必须 Human-in-the-loop？",
+          "start": 16.95,
+          "duration": 3.5
+        },
+        {
+          "id": "s12-line-10",
+          "text": "AI 可以是你的无限实习生。",
+          "start": 20.45,
+          "duration": 3.1
+        },
+        {
+          "id": "s12-line-11",
+          "text": "但问题是：",
+          "start": 23.55,
+          "duration": 1.5
+        },
+        {
+          "id": "s12-line-12",
+          "text": "实习生可以无限。老板不能是傻子。",
+          "start": 25.05,
+          "duration": 3.7
+        }
+      ]
+    },
+    {
+      "number": 13,
+      "id": "13-judgment",
+      "title": "Judgment",
+      "goal": "从执行转向判断",
+      "duration": 29,
+      "start": 334,
+      "cues": [
+        {
+          "id": "s13-line-01",
+          "text": "当 Execution 越来越便宜，",
+          "start": 0.65,
+          "duration": 2.3
+        },
+        {
+          "id": "s13-line-02",
+          "text": "真正昂贵的就变成：",
+          "start": 2.95,
+          "duration": 2.3
+        },
+        {
+          "id": "s13-line-03",
+          "text": "Judgment。",
+          "start": 5.25,
+          "duration": 1.35
+        },
+        {
+          "id": "s13-line-04",
+          "text": "为什么做？",
+          "start": 6.6,
+          "duration": 1.5
+        },
+        {
+          "id": "s13-line-05",
+          "text": "这个需求真的存在吗？",
+          "start": 8.1,
+          "duration": 2.5
+        },
+        {
+          "id": "s13-line-06",
+          "text": "为什么是这个方案？",
+          "start": 10.6,
+          "duration": 2.3
+        },
+        {
+          "id": "s13-line-07",
+          "text": "为什么现在做？",
+          "start": 12.9,
+          "duration": 1.9
+        },
+        {
+          "id": "s13-line-08",
+          "text": "为什么是这个用户？",
+          "start": 14.8,
+          "duration": 2.3
+        },
+        {
+          "id": "s13-line-09",
+          "text": "如果每个人都有一支无限强的军队，",
+          "start": 17.1,
+          "duration": 3.7
+        },
+        {
+          "id": "s13-line-10",
+          "text": "最稀缺的就不是士兵。",
+          "start": 20.8,
+          "duration": 2.5
+        },
+        {
+          "id": "s13-line-11",
+          "text": "而是谁知道军队应该往哪里走。",
+          "start": 23.3,
+          "duration": 3.3
+        }
+      ]
+    },
+    {
+      "number": 14,
+      "id": "14-friction",
+      "title": "Physical-world Grounding",
+      "goal": "让现实约束进入模型",
+      "duration": 30,
+      "start": 363,
+      "cues": [
+        {
+          "id": "s14-line-01",
+          "text": "还有一个很多 AI 从业者特别容易忽略的东西。",
+          "start": 0.65,
+          "duration": 4.7
+        },
+        {
+          "id": "s14-line-02",
+          "text": "Physical-world Grounding。",
+          "start": 5.35,
+          "duration": 1.9
+        },
+        {
+          "id": "s14-line-03",
+          "text": "螺丝会滑丝。",
+          "start": 7.25,
+          "duration": 1.7
+        },
+        {
+          "id": "s14-line-04",
+          "text": "电机会烧。",
+          "start": 8.95,
+          "duration": 1.5
+        },
+        {
+          "id": "s14-line-05",
+          "text": "轴承有间隙。",
+          "start": 10.45,
+          "duration": 1.7
+        },
+        {
+          "id": "s14-line-06",
+          "text": "传感器会漂。",
+          "start": 12.15,
+          "duration": 1.7
+        },
+        {
+          "id": "s14-line-07",
+          "text": "通信会丢包。",
+          "start": 13.85,
+          "duration": 1.7
+        },
+        {
+          "id": "s14-line-08",
+          "text": "供应链会断货。",
+          "start": 15.55,
+          "duration": 1.9
+        },
+        {
+          "id": "s14-line-09",
+          "text": "人会拒绝你。",
+          "start": 17.45,
+          "duration": 1.7
+        },
+        {
+          "id": "s14-line-10",
+          "text": "老师不会回你消息。",
+          "start": 19.15,
+          "duration": 2.3
+        },
+        {
+          "id": "s14-line-11",
+          "text": "用户甚至会告诉你：",
+          "start": 21.45,
+          "duration": 2.3
+        },
+        {
+          "id": "s14-line-12",
+          "text": "你做了三个月的东西，",
+          "start": 23.75,
+          "duration": 2.5
+        },
+        {
+          "id": "s14-line-13",
+          "text": "我根本不需要。",
+          "start": 26.25,
+          "duration": 1.9
+        }
+      ]
+    },
+    {
+      "number": 15,
+      "id": "15-projects",
+      "title": "Reality Feedback Loop",
+      "goal": "鼓励真实项目",
+      "duration": 25,
+      "start": 393,
+      "cues": [
+        {
+          "id": "s15-line-01",
+          "text": "所以 AI 越强，",
+          "start": 0.65,
+          "duration": 1.9
+        },
+        {
+          "id": "s15-line-02",
+          "text": "我反而越建议大学生走出屏幕。",
+          "start": 2.55,
+          "duration": 3.3
+        },
+        {
+          "id": "s15-line-03",
+          "text": "真的造一台机器人。",
+          "start": 5.85,
+          "duration": 2.3
+        },
+        {
+          "id": "s15-line-04",
+          "text": "真的做一个产品。",
+          "start": 8.15,
+          "duration": 2.1
+        },
+        {
+          "id": "s15-line-05",
+          "text": "真的找十个用户。",
+          "start": 10.25,
+          "duration": 2.1
+        },
+        {
+          "id": "s15-line-06",
+          "text": "真的卖一次东西。",
+          "start": 12.35,
+          "duration": 2.1
+        },
+        {
+          "id": "s15-line-07",
+          "text": "真的组织一次活动。",
+          "start": 14.45,
+          "duration": 2.3
+        },
+        {
+          "id": "s15-line-08",
+          "text": "真的参加一次比赛。",
+          "start": 16.75,
+          "duration": 2.3
+        },
+        {
+          "id": "s15-line-09",
+          "text": "然后看它爆炸。",
+          "start": 19.05,
+          "duration": 1.9
+        },
+        {
+          "id": "s15-line-10",
+          "text": "再把它修好。",
+          "start": 20.95,
+          "duration": 1.7
+        }
+      ]
+    },
+    {
+      "number": 16,
+      "id": "16-meta-learning",
+      "title": "Meta-learning",
+      "goal": "建立大学学习循环",
+      "duration": 19,
+      "start": 418,
+      "cues": [
+        {
+          "id": "s16-line-01",
+          "text": "所以如果让我重新定义 AI 时代的大学四年。",
+          "start": 0.65,
+          "duration": 4.5
+        },
+        {
+          "id": "s16-line-02",
+          "text": "我不会只说：",
+          "start": 5.15,
+          "duration": 1.7
+        },
+        {
+          "id": "s16-line-03",
+          "text": "把专业课学完。",
+          "start": 6.85,
+          "duration": 1.9
+        },
+        {
+          "id": "s16-line-04",
+          "text": "你真正应该建立的是一个循环：",
+          "start": 8.75,
+          "duration": 3.3
+        },
+        {
+          "id": "s16-line-05",
+          "text": "这个能力叫：",
+          "start": 12.05,
+          "duration": 1.7
+        },
+        {
+          "id": "s16-line-06",
+          "text": "Meta-learning。",
+          "start": 13.75,
+          "duration": 1.5
+        },
+        {
+          "id": "s16-line-07",
+          "text": "学习如何学习。",
+          "start": 15.25,
+          "duration": 1.9
+        }
+      ]
+    },
+    {
+      "number": 17,
+      "id": "17-modules",
+      "title": "专业不是 Identity。",
+      "goal": "把专业变成可调用能力",
+      "duration": 21,
+      "start": 437,
+      "cues": [
+        {
+          "id": "s17-line-01",
+          "text": "到那个时候，别人再问你：",
+          "start": 0.65,
+          "duration": 2.9
+        },
+        {
+          "id": "s17-line-02",
+          "text": "你是什么专业？",
+          "start": 3.55,
+          "duration": 1.9
+        },
+        {
+          "id": "s17-line-03",
+          "text": "机械？",
+          "start": 5.45,
+          "duration": 1.35
+        },
+        {
+          "id": "s17-line-04",
+          "text": "计算机？",
+          "start": 6.8,
+          "duration": 1.35
+        },
+        {
+          "id": "s17-line-05",
+          "text": "AI？",
+          "start": 8.15,
+          "duration": 1.35
+        },
+        {
+          "id": "s17-line-06",
+          "text": "电子？",
+          "start": 9.5,
+          "duration": 1.35
+        },
+        {
+          "id": "s17-line-07",
+          "text": "它们不是你的 Identity。",
+          "start": 10.85,
+          "duration": 2.3
+        },
+        {
+          "id": "s17-line-08",
+          "text": "它们只是你调用的能力。",
+          "start": 13.15,
+          "duration": 2.7
+        },
+        {
+          "id": "s17-line-09",
+          "text": "你的身份是：",
+          "start": 15.85,
+          "duration": 1.7
+        },
+        {
+          "id": "s17-line-10",
+          "text": "Holistic Systems Engineer。",
+          "start": 17.55,
+          "duration": 1.9
+        }
+      ]
+    },
+    {
+      "number": 18,
+      "id": "18-definition",
+      "title": "没有哪个领域边界",
+      "goal": "定义HSE解决问题的方式",
+      "duration": 31,
+      "start": 458,
+      "cues": [
+        {
+          "id": "s18-line-01",
+          "text": "面对一个陌生问题。",
+          "start": 0.65,
+          "duration": 2.3
+        },
+        {
+          "id": "s18-line-02",
+          "text": "需要机械？",
+          "start": 2.95,
+          "duration": 1.5
+        },
+        {
+          "id": "s18-line-03",
+          "text": "学。",
+          "start": 4.45,
+          "duration": 1.35
+        },
+        {
+          "id": "s18-line-04",
+          "text": "需要电子？",
+          "start": 5.8,
+          "duration": 1.5
+        },
+        {
+          "id": "s18-line-05",
+          "text": "学。",
+          "start": 7.3,
+          "duration": 1.35
+        },
+        {
+          "id": "s18-line-06",
+          "text": "需要 AI？",
+          "start": 8.65,
+          "duration": 1.5
+        },
+        {
+          "id": "s18-line-07",
+          "text": "调。",
+          "start": 10.15,
+          "duration": 1.35
+        },
+        {
+          "id": "s18-line-08",
+          "text": "需要商业？",
+          "start": 11.5,
+          "duration": 1.5
+        },
+        {
+          "id": "s18-line-09",
+          "text": "理解。",
+          "start": 13.0,
+          "duration": 1.35
+        },
+        {
+          "id": "s18-line-10",
+          "text": "缺人？",
+          "start": 14.35,
+          "duration": 1.35
+        },
+        {
+          "id": "s18-line-11",
+          "text": "Agent。",
+          "start": 15.7,
+          "duration": 1.35
+        },
+        {
+          "id": "s18-line-12",
+          "text": "缺工具？",
+          "start": 17.05,
+          "duration": 1.35
+        },
+        {
+          "id": "s18-line-13",
+          "text": "造。",
+          "start": 18.4,
+          "duration": 1.35
+        },
+        {
+          "id": "s18-line-14",
+          "text": "全领域全栈，不是我什么都会。",
+          "start": 19.75,
+          "duration": 3.3
+        },
+        {
+          "id": "s18-line-15",
+          "text": "而是没有哪个领域边界，",
+          "start": 23.05,
+          "duration": 2.7
+        },
+        {
+          "id": "s18-line-16",
+          "text": "可以轻易阻止我解决一个问题。",
+          "start": 25.75,
+          "duration": 3.3
+        }
+      ]
+    },
+    {
+      "number": 19,
+      "id": "19-callback",
+      "title": "该问什么？",
+      "goal": "回扣新闻答案",
+      "duration": 18,
+      "start": 489,
+      "cues": [
+        {
+          "id": "s19-line-01",
+          "text": "所以现在再回来看马斯克那个答案。",
+          "start": 0.65,
+          "duration": 3.7
+        },
+        {
+          "id": "s19-line-02",
+          "text": "为什么一个做 AI 的人，反而让年轻人广泛学习？",
+          "start": 4.35,
+          "duration": 4.9
+        },
+        {
+          "id": "s19-line-03",
+          "text": "因为当答案越来越廉价，",
+          "start": 9.25,
+          "duration": 2.7
+        },
+        {
+          "id": "s19-line-04",
+          "text": "真正昂贵的，是你知不知道该问什么。",
+          "start": 11.95,
+          "duration": 3.9
+        }
+      ]
+    },
+    {
+      "number": 20,
+      "id": "20-finale",
+      "title": "Holistic Systems Engineer",
+      "goal": "完成学生身份转变",
+      "duration": 38,
+      "start": 507,
+      "cues": [
+        {
+          "id": "s20-line-01",
+          "text": "AI 越趋近于全能，",
+          "start": 0.65,
+          "duration": 2.3
+        },
+        {
+          "id": "s20-line-02",
+          "text": "人就越不能只剩下一个技能点。",
+          "start": 2.95,
+          "duration": 3.3
+        },
+        {
+          "id": "s20-line-03",
+          "text": "Skill 可以被调用。",
+          "start": 6.25,
+          "duration": 2.1
+        },
+        {
+          "id": "s20-line-04",
+          "text": "Knowledge 可以被检索。",
+          "start": 8.35,
+          "duration": 2.1
+        },
+        {
+          "id": "s20-line-05",
+          "text": "Execution 可以被 Agent 接管。",
+          "start": 10.45,
+          "duration": 2.5
+        },
+        {
+          "id": "s20-line-06",
+          "text": "所以如果你是大一、大二。",
+          "start": 12.95,
+          "duration": 2.9
+        },
+        {
+          "id": "s20-line-07",
+          "text": "四年以后真正决定你价值的，可能已经不是：",
+          "start": 15.85,
+          "duration": 4.5
+        },
+        {
+          "id": "s20-line-08",
+          "text": "“我会什么工作。”",
+          "start": 20.35,
+          "duration": 2.3
+        },
+        {
+          "id": "s20-line-09",
+          "text": "而是——",
+          "start": 22.65,
+          "duration": 1.35
+        },
+        {
+          "id": "s20-line-10",
+          "text": "当一个从来没人教过你的问题突然出现时，",
+          "start": 24.0,
+          "duration": 4.3
+        },
+        {
+          "id": "s20-line-11",
+          "text": "你有没有能力把它解决。",
+          "start": 28.3,
+          "duration": 2.7
+        },
+        {
+          "id": "s20-line-12",
+          "text": "大学四年真正拉开差距的，",
+          "start": 31.0,
+          "duration": 2.9
+        },
+        {
+          "id": "s20-line-13",
+          "text": "可能就是这个。",
+          "start": 33.9,
+          "duration": 1.9
+        }
+      ]
+    }
+  ]
+}

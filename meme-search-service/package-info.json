@@ -1,0 +1,9 @@
+{
+  "name": "fourier-meme-search",
+  "version": "1.0.0",
+  "python": ">=3.11",
+  "runtime_dependencies": [],
+  "distribution": "portable-source-directory",
+  "entrypoint": "python3 -m meme_search",
+  "install_note": "Run from the extracted root directory; this archive is not a pip/wheel distribution."
+}

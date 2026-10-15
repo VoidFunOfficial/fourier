@@ -461,3 +461,7 @@ bun run test:dom
 bun run build
 bun run prepack
 ```
+
+### 字幕配音
+
+`Subtitle` 支持 `record={true}`：在改造后的 Fourier Cut / OpenCut 的 Captions 面板录音或导入配音，音频绑定到字幕并自动更新时长与后续时间线。默认关闭；缺少配音时警告并继续静音合成。字段、占位时长和保存行为见 [API 文档](docs/API.md#字幕录音与导入配音)。

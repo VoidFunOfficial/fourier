@@ -607,6 +607,8 @@ async function prepareScenePreview(
     anchor: mapped.anchor,
     rangeStart: mapped.start,
     rangeEnd: mapped.end,
+    allVisuals: options.allVisuals ?? false,
+    annotations: options.annotations ?? true,
   })).digest("hex");
   const directory = join(
     scene.project.rootProjectDir,
@@ -638,7 +640,7 @@ async function prepareScenePreview(
     (node) => node.kind !== "audio" && node.enabled && node.preview,
   ) || scene.project.sceneNodes.some((node) => node.preview) ||
     scene.project.templateNodes.some((node) => node.preview);
-  if (!hasPreviewNodes) {
+  if (!hasPreviewNodes && !options.allVisuals) {
     const emptySvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${scene.project.canvas.width}" height="${scene.project.canvas.height}"/>`;
     await Bun.write(
       path,
@@ -656,6 +658,8 @@ async function prepareScenePreview(
       overwrite: true,
       validateMedia: false,
       transparentBackground: true,
+      ...(options.allVisuals === undefined ? {} : { allVisuals: options.allVisuals }),
+      ...(options.annotations === undefined ? {} : { annotations: options.annotations }),
       ...(options.ffmpegPath === undefined ? {} : { ffmpegPath: options.ffmpegPath }),
       ...(options.ffprobePath === undefined ? {} : { ffprobePath: options.ffprobePath }),
       ...(options.frameConcurrency === undefined
@@ -733,13 +737,13 @@ export async function renderProjectPreview(
   }
   const selectedNodes = project.nodes.filter(
     (node): node is PreviewVisualNode =>
-      node.kind !== "audio" && node.enabled && node.preview,
+      node.kind !== "audio" && node.enabled && (options.allVisuals || node.preview),
   );
   const selectedScenes: RenderModuleNode[] = [
     ...project.sceneNodes,
     ...project.templateNodes,
-  ].filter((scene) => scene.preview);
-  if (selectedNodes.length === 0 && selectedScenes.length === 0) {
+  ].filter((scene) => scene.enabled && (options.allVisuals || scene.preview));
+  if (selectedNodes.length === 0 && selectedScenes.length === 0 && !options.allVisuals) {
     fail("NO_PREVIEW_NODES", "工程中没有启用且 preview=true 的视觉节点");
   }
   await mkdir(dirname(output), { recursive: true });
@@ -827,7 +831,7 @@ export async function renderProjectPreview(
         left.node.layer - right.node.layer ||
         left.node.declarationOrder - right.node.declarationOrder,
     );
-    const modifiers = selectedNodes
+    const modifiers = (options.annotations === false ? [] : selectedNodes)
       .flatMap((node) =>
         node.modifiers
           .filter(

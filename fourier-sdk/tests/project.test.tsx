@@ -12,6 +12,7 @@ import {
   serializeProjectDefinition,
   Shader,
   Text,
+  Subtitle,
   Timeline,
   Transform,
   Video,
@@ -109,6 +110,12 @@ describe("Project JSX SDK", () => {
     const invalidAudio = <Video id="bad" duration="1s" src="v.mp4" sourceIn="0f" fit="cover" audio="off" x={1} y={1} width={1} height={1} layer={1} />;
     // @ts-expect-error props 必须是对象。
     const invalidProps = <ReactLayer id="bad" duration="1s" component="Card.tsx" props="count=2" x={1} y={1} width={1} height={1} layer={1} />;
+    const subtitle = <Subtitle id="record" at="0f" record={true} recordSrc="voice.webm" content="配音"
+      x={1} y={1} layer={1} font="Inter" fontSize={12} lineHeight={1.2} color="#fff" align="left" />;
+    expect(readProjectElement(subtitle)?.props).toMatchObject({ record: true, recordSrc: "voice.webm" });
+    // @ts-expect-error record 必须使用 boolean。
+    const invalidRecord = <Subtitle id="bad" at="0f" record="true" content="配音" x={1} y={1} layer={1} font="Inter" fontSize={12} lineHeight={1.2} color="#fff" align="left" />;
+    expect(invalidRecord).toBeDefined();
     expect(invalidAudio).toBeDefined();
     expect(invalidProps).toBeDefined();
   });

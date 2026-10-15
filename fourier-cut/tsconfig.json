@@ -1,0 +1,14 @@
+{
+  "extends": "../fourier-sdk/tsconfig.json",
+  "compilerOptions": {
+    "baseUrl": "..",
+    "paths": {
+      "@fourier-video/core": ["fourier-core/src/index.ts"],
+      "@fourier-video/core/*": ["fourier-core/src/*.ts"],
+      "@fourier-video/sdk": ["fourier-sdk/src/index.ts"],
+      "@fourier-video/sdk/*": ["fourier-sdk/src/*.ts"],
+      "@fourier-video/render-engine": ["fourier-render-engine/src/index.ts"]
+    }
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx", "tests/**/*.ts", "scripts/**/*.ts"]
+}

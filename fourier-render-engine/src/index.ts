@@ -1,5 +1,5 @@
 export { RenderEngineError, toErrorResponse } from "./errors.ts";
-export { compileProjectDeclaration, loadProject } from "./project-compiler.ts";
+export { compileProjectDeclaration, loadProject, resolveProjectDefinition } from "./project-compiler.ts";
 export type {
   CompileProjectOptions,
   LoadProjectOptions,

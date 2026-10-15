@@ -174,6 +174,7 @@ export interface TextNode extends VisualNode {
   overflow: "clip" | "ellipsis";
   background?: string;
   content: string;
+  record?: boolean;
   voice?: SubtitleVoice;
 }
 
@@ -454,6 +455,10 @@ export interface MotionPreviewDescriptor {
 }
 
 export interface PreviewOptions {
+  /** Editor frame: include all enabled visuals, without author preview opt-in. */
+  allVisuals?: boolean;
+  /** Set false for a clean, composited frame instead of motion annotations. */
+  annotations?: boolean;
   output: string;
   anchor: string;
   rangeStart: string;

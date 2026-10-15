@@ -1,3 +1,4 @@
+import { missingRecordingWarnings } from "./subtitle-recording.ts";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -70,6 +71,7 @@ export async function validateProject(
 export async function renderProject(
   projectPath: string,
   options: RenderOptions,
+  resolvedProject?: ResolvedProject,
 ): Promise<RenderResult> {
   validateRenderOptions(options);
   const startedAt = performance.now();
@@ -87,11 +89,18 @@ export async function renderProject(
       message: "编译 Project JSX、求解时间线并准备 TTS",
       details: { projectPath },
     },
-    () => loadProject(projectPath, {
+    async () => resolvedProject ?? loadProject(projectPath, {
       ...(options.tts === undefined ? {} : { tts: options.tts }),
       ...(options.signal === undefined ? {} : { signal: options.signal }),
     }),
   );
+  for (const message of missingRecordingWarnings(project)) {
+    if (options.onDiagnostic) emitDiagnostic(options, {
+      phase: "validating", scope: "subtitle/recording", status: "info", message,
+      details: { code: "SUBTITLE_RECORDING_MISSING", severity: "warning" },
+    });
+    else console.warn(message);
+  }
   await traceOperation(
     options,
     {

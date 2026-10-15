@@ -1,0 +1,1 @@
+Browser-only distribution of @huggingface/transformers 3.8.1, copied without modifications from its published npm dist/ and types/. Source: https://github.com/huggingface/transformers.js/tree/3.8.1 . Apache-2.0. The Node-only ONNX/Sharp dependencies are not used by this package.

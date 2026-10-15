@@ -4,17 +4,25 @@
   "workspaces": [
     "fourier-core",
     "fourier-render-engine",
-    "fourier-sdk"
+    "fourier-sdk",
+    "fourier-cut"
   ],
   "scripts": {
+    "cut": "bun fourier-cut/src/server/cli.ts",
+    "test:cut": "bun run --cwd fourier-cut test",
     "publish:npm": "node scripts/publish-npm.mjs",
-    "typecheck": "bun run --cwd fourier-core typecheck && bun run --cwd fourier-render-engine typecheck && bun run --cwd fourier-sdk typecheck",
+    "typecheck": "bun run --cwd fourier-core typecheck && bun run --cwd fourier-render-engine typecheck && bun run --cwd fourier-sdk typecheck && bun run --cwd fourier-sdk tsc --noEmit -p ../fourier-avatar/tsconfig.json",
     "test:core": "bun run --cwd fourier-core test",
     "test:sdk": "bun run --cwd fourier-sdk test",
     "build:sdk": "bun run --cwd fourier-sdk build",
     "prepack:sdk": "bun run --cwd fourier-sdk prepack",
     "test:dom": "bun run --cwd fourier-core test:dom && bun run --cwd fourier-render-engine test:dom && bun run --cwd fourier-sdk test:dom",
-    "test:integration": "bun run --cwd fourier-core test:integration && bun run --cwd fourier-render-engine test:integration && bun run --cwd fourier-sdk test:integration"
+    "test:integration": "bun run --cwd fourier-core test:integration && bun run --cwd fourier-render-engine test:integration && bun run --cwd fourier-sdk test:integration",
+    "preview:avatar": "bun fourier-avatar/scripts/preview.ts",
+    "avatar:setup-core": "bun fourier-avatar/scripts/setup-core.ts",
+    "avatar:inspect": "bun fourier-avatar/scripts/inspect-cubism.ts",
+    "test:avatar": "bun test fourier-sdk/tests/avatar.test.ts fourier-sdk/tests/avatar-cubism.test.ts",
+    "verify:avatar": "bun fourier-avatar/scripts/verify.ts"
   },
   "devDependencies": {
     "@fourier-video/core": "workspace:*",

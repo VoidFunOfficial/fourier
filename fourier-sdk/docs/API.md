@@ -17,6 +17,22 @@ Scene; Template; Motion; Shader; Transform;
 
 这些组件创建 data-only 品牌 JSX 节点，由 render-engine 直接编译为 `ResolvedProject`。时间属性接受 `string | TimeValue`；Artifact `props`、TTS 与 Transform keyframes 使用类型化对象；boolean 属性不做字符串化。Template 的 `render(props)` 类型从 schema 推导，绑定时校验必填、未知字段、默认值与字段类型。
 
+### 字幕录音与导入配音
+
+`Subtitle` 新增 `record?: boolean`（默认 `false`）和 `recordSrc?: string`（工程内相对音频路径）。
+
+```tsx
+<Subtitle id="line" at="0f" record={true} recordSrc="assets/voice.webm"
+  content="欢迎使用 Fourier" font="assets/font.otf" fontSize={32} lineHeight={1.2}
+  color="#fff" align="center" x={960} y={960} layer={2} />
+```
+
+在改造后的 Fourier Cut / OpenCut 中选择字幕，打开 Captions 面板，启用“配音 / 录音”后可导入音频或使用麦克风录音。停止录音后可试听，点击“应用并自动对齐”，沿用编辑预览和确认流程保存到字幕。导入素材存放在工程内，支持撤销、重做及保存后重新打开。
+
+配音从字幕起点开始，时长按实际解码采样数向上取整到视频帧；已声明的 `duration` 作为未配音时的占位时长，有配音时由音频时长覆盖。`after` 引用及顺序组后续节点随之更新，固定 `at` 锚点保持不变。未配音时使用原 `duration`，未声明则暂用 3 秒；合成弹出警告并继续，该字幕保持静音，已有音轨正常播放。命令行合成通过诊断信息或标准错误输出警告。
+
+`record` 与 `tts` 不能同时启用。`record={false}` 时忽略保留的 `recordSrc`。配音绑定期间不支持直接裁剪或拆分字幕，需先移除配音。录音需要浏览器麦克风权限及 localhost / HTTPS；不能录音时仍可导入音频。这里的对齐是字幕起点与整段配音时长的绑定，不进行逐字语音识别。
+
 ## Artifact definitions
 
 `defineReact`、`defineMotion` 和 `defineShader` 使用 DOM component：

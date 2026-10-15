@@ -1,0 +1,296 @@
+{
+  "repository": "https://github.com/OpenCut-app/OpenCut",
+  "branch": "classic",
+  "commit": "cf5e79e919144200294fb9fed22a222592a0aeea",
+  "files": [
+    {
+      "source": "apps/web/src/components/ui/button.tsx",
+      "local": "button.tsx",
+      "upstreamSha256": "7501385d0c32476cee431bf86ae5d0cb046a7844e2132ebc13aaab787771ee31"
+    },
+    {
+      "source": "apps/web/src/components/ui/resizable.tsx",
+      "local": "resizable.tsx",
+      "upstreamSha256": "b42ebbc75be178f33b7c6d3aff04b446198007e3f202e1b717b3b9a2f2ce0ba4"
+    },
+    {
+      "source": "apps/web/src/components/ui/tooltip.tsx",
+      "local": "tooltip.tsx",
+      "upstreamSha256": "d93f29e0c95d4f1980fd06c0e285bb87120274e527a5793edb32cd2a405ff467"
+    },
+    {
+      "source": "apps/web/src/components/ui/separator.tsx",
+      "local": "separator.tsx",
+      "upstreamSha256": "03e9d54f5cf9c0b84012410c9c43cc03c74e408f88fb68de7abf40f1ecb8dfd6"
+    },
+    {
+      "source": "apps/web/src/components/ui/dropdown-menu.tsx",
+      "local": "dropdown-menu.tsx",
+      "upstreamSha256": "0fea8c82ac939586fa894200d31e17d37e7ff00e01e2da4e830c2c8a520ad733"
+    },
+    {
+      "source": "apps/web/src/components/ui/select.tsx",
+      "local": "select.tsx",
+      "upstreamSha256": "df91ce117fc8103fbe3dbacb49e13d82c0214af5b0f48065b7d169179a3cae71"
+    },
+    {
+      "source": "apps/web/src/components/ui/slider.tsx",
+      "local": "slider.tsx",
+      "upstreamSha256": "f27fdc6dcd974cf1c58804b4149eed0b11eabff7742254f8c099962486f74c56"
+    },
+    {
+      "source": "apps/web/src/components/editor/panels/assets/views/base-panel.tsx",
+      "local": "base-panel.tsx",
+      "upstreamSha256": "a81ee4aafea2b775b7c89d8cd7beb51007fd5a41a2b482a2783f544aa8b3551d"
+    },
+    {
+      "source": "apps/web/src/components/editor/panels/assets/tabbar.tsx",
+      "local": "tabbar.tsx",
+      "upstreamSha256": "b5ff71d4595be7fc572ce6804f64cca2ad408b0dd279527c651ab03c49d5a526"
+    },
+    {
+      "source": "apps/web/src/utils/ui.ts",
+      "local": "utils.ts",
+      "upstreamSha256": "91d4f0916864d87f8b8fd10283a3b0078f5b70089862a02f04fef781d9278f51"
+    },
+    {
+      "source": "apps/web/src/components/icons/ui.tsx",
+      "local": "icons-ui.tsx",
+      "upstreamSha256": "08704d0f812afe9de6a5cb29c0045a8dcb2b21593c0c8c771707483a85d53cc1"
+    },
+    {
+      "source": "apps/web/src/components/icons/types.ts",
+      "local": "icons-types.ts",
+      "upstreamSha256": "924e3a747fd938c956a308c4c56bd87569f569cc5b2d24e792165aed64a79622"
+    },
+    {
+      "source": "apps/web/src/app/globals.css",
+      "local": "globals.css",
+      "upstreamSha256": "76a076308df3825e175167d2fcad10325d83ccad7ba3bbaa3f5c7eb19c7f76a7"
+    },
+    {
+      "source": "apps/web/src/components/editor/panels/assets/assets-panel-store.tsx",
+      "local": "assets-panel-store.tsx",
+      "upstreamSha256": "2127e46a216e27f554cf45bbfebb5d1899df6829ef2c5585e1801c7eae947e4c"
+    },
+    {
+      "source": "apps/web/src/app/editor/[project_id]/page.tsx",
+      "local": "editor-layout.tsx",
+      "upstreamSha256": "6a34c91dafd97ec7a08125ddd3bdb30805ff3678b4e166faa26b5c17cf8c9415"
+    },
+    {
+      "source": "apps/web/src/components/editor/editor-header.tsx",
+      "local": "editor-header.tsx",
+      "upstreamSha256": "fc309ece079a866030d2492d83a368958cc3cfa1fee751ac14a9c242ad0727be"
+    },
+    {
+      "source": "apps/web/src/components/editor/panels/assets/draggable-item.tsx",
+      "local": "draggable-item.tsx",
+      "upstreamSha256": "95ac5b7606e458ef76a128c9d18cb0bbb9a91b8104ec6715208502baeb905647"
+    },
+    {
+      "source": "apps/web/src/components/editable-timecode.tsx",
+      "local": "editable-timecode.tsx",
+      "upstreamSha256": "712ff00ecf5c7332f46fe9f68396a35e4df7cc0960bf419c3115d6c3489c7029"
+    },
+    {
+      "source": "apps/web/src/components/ui/aspect-ratio.tsx",
+      "local": "aspect-ratio.tsx",
+      "upstreamSha256": "61548add80e1cfe788b6fd3af8256c097ca0c3a033f861de5662ab0fc9b38d63"
+    },
+    {
+      "source": "apps/web/src/timeline/ruler-utils.ts",
+      "local": "ruler-utils.ts",
+      "upstreamSha256": "6fe2e65beac1b514e86f79bf89041476427427c73a1dea0c98351e777a40c760"
+    },
+    {
+      "source": "apps/web/src/timeline/scale.ts",
+      "local": "scale.ts",
+      "upstreamSha256": "ba001bea8ad3331a446615328689db3c5a47ff7a9897ab7fa0ad696ea1c0b519"
+    },
+    {
+      "source": "apps/web/src/components/ui/input.tsx",
+      "local": "input.tsx",
+      "upstreamSha256": "339e27a46271982173822f069ece61d1291a258c44fbe5bd6c7f3d32594b98d1"
+    },
+    {
+      "source": "apps/web/src/components/ui/tabs.tsx",
+      "local": "tabs.tsx",
+      "upstreamSha256": "24765edffb5e7d6124b24b0ccab3beb6833916fbc63da4944eba0c4035672a5b"
+    },
+    {
+      "source": "apps/web/src/components/ui/popover.tsx",
+      "local": "popover.tsx",
+      "upstreamSha256": "f62f900d80bd2a39f33dded922b912f1bee500b8456785f0078a338265866486"
+    },
+    {
+      "source": "apps/web/src/components/ui/context-menu.tsx",
+      "local": "context-menu.tsx",
+      "upstreamSha256": "93545184df7473efdd3a2ccc030472d1dbb514a6cb664b7cb84ee4445d28099a"
+    },
+    {
+      "source": "apps/web/src/components/ui/switch.tsx",
+      "local": "switch.tsx",
+      "upstreamSha256": "a1e889c55f0c00dad040bd38bb8523daee00061ca0f3a725f8c29b1c7055e0e5"
+    },
+    {
+      "source": "apps/web/src/components/ui/textarea.tsx",
+      "local": "textarea.tsx",
+      "upstreamSha256": "5096219e00032fdf96cb345db86d85ca1604952a01590efadfe4683cd3a40ff2"
+    },
+    {
+      "source": "apps/web/src/components/ui/label.tsx",
+      "local": "label.tsx",
+      "upstreamSha256": "be2e1f6b1c5a698281cf81c9b2464347eaae07df03f6607a74d2f15de3f9a6ce"
+    },
+    {
+      "source": "apps/web/src/components/ui/progress.tsx",
+      "local": "progress.tsx",
+      "upstreamSha256": "dbb336f673badc5c281bfd60ae6f4f8793d3d52dfa54305ba978e51f3edb982b"
+    },
+    {
+      "source": "apps/web/src/components/ui/checkbox.tsx",
+      "local": "checkbox.tsx",
+      "upstreamSha256": "1050ceb282c85ac370c444e57e30fd2fb7fef76989b6de8ba126ba77bbb9fde2"
+    },
+    {
+      "source": "apps/web/src/components/ui/radio-group.tsx",
+      "local": "radio-group.tsx",
+      "upstreamSha256": "b3edcccd46cd0144fd60f64d2e71a369b2f2c14fc041a817b2cfc5960e59f367"
+    },
+    {
+      "source": "apps/web/src/components/ui/scroll-area.tsx",
+      "local": "scroll-area.tsx",
+      "upstreamSha256": "abe8b38f8afdd3d5f67cfd47f4b058f577293a695fd56ffa496058720cdc001c"
+    },
+    {
+      "source": "apps/web/src/components/ui/color-picker.tsx",
+      "local": "color-picker.tsx",
+      "upstreamSha256": "72365f5a8121767792be9d35c6754dafabbc129ae6d0830b0ebc14a97cdb429b"
+    },
+    {
+      "source": "apps/web/src/components/ui/spinner.tsx",
+      "local": "spinner.tsx",
+      "upstreamSha256": "32531946121f977ad8e5a7d2b3c87d9f3ff4a75ecb92dbb6b6c778b4e355414d"
+    },
+    {
+      "source": "apps/web/src/components/ui/collapsible.tsx",
+      "local": "collapsible.tsx",
+      "upstreamSha256": "731330fd1896d45e2ed00cf09ff0037580d5abc6b83c171f0f3b413142cf49d0"
+    },
+    {
+      "source": "apps/web/src/components/ui/number-field.tsx",
+      "local": "number-field.tsx",
+      "upstreamSha256": "208389b12cfe29a295c57869f3a944e9add1919350cd8d5a8c2fa4575b6da6fb"
+    },
+    {
+      "source": "apps/web/src/components/section.tsx",
+      "local": "section.tsx",
+      "upstreamSha256": "9ca7b55faae0f007c5e0999bde8f7dfd1f97d9608698ac4871ff26310069daaa"
+    },
+    {
+      "source": "apps/web/src/utils/math.ts",
+      "local": "math.ts",
+      "upstreamSha256": "164fb1f6ca02daa64b7d4e0eec097389d7764a9e17753592d35b9028b999bbe0"
+    },
+    {
+      "source": "apps/web/src/utils/color.ts",
+      "local": "color.ts",
+      "upstreamSha256": "11535c6aaf4a8caa0487745fc597c7d92602fa166e6e65bb39ce514380ccdfbc"
+    },
+    {
+      "source": "apps/web/src/hooks/use-focus-lock.ts",
+      "local": "use-focus-lock.ts",
+      "upstreamSha256": "33209314dfec5f6199ab36afca22a4572fcaeb0636cec2fdc1b3ef353ab8a950"
+    },
+    {
+      "source": "apps/web/src/hooks/use-shift-key.ts",
+      "local": "use-shift-key.ts",
+      "upstreamSha256": "92865341aaa6b5ac9d0161996a6d368af581fb86dd69166d27cf55f481243526"
+    },
+    {
+      "source": "apps/web/src/hooks/use-committed-ref.ts",
+      "local": "use-committed-ref.ts",
+      "upstreamSha256": "08296c163ed9e9fdfc66e220d2523de9fcb0d77087b05c6f5a370a8372dd20c7"
+    },
+    {
+      "source": "apps/web/src/preview/components/handle-primitives.tsx",
+      "local": "handle-primitives.tsx",
+      "upstreamSha256": "a5d7463a9e6f2b04ed6285dac1f30b67cdac99ef7eaca5c2e5f6262236aa3120"
+    },
+    {
+      "source": "apps/web/src/components/editor/panels/properties/components/keyframe-toggle.tsx",
+      "local": "keyframe-toggle.tsx",
+      "upstreamSha256": "6cff1500d0ad66f8f252b067690254a4875afcb5634c8de2a3fb15790c5048f7"
+    },
+    {
+      "source": "apps/web/src/timeline/components/graph-editor/bezier-graph.tsx",
+      "local": "bezier-graph.tsx",
+      "upstreamSha256": "5534d0588899925b5fcd49d7c18d523ec978ba63739231c57ccb813fe5e66d7a"
+    },
+    {
+      "source": "apps/web/src/timeline/components/graph-editor/easing-presets.ts",
+      "local": "easing-presets.ts",
+      "upstreamSha256": "ed9f38ee2ef1130528ec02355b19fe6827dca9eeb152faf8cfd3a1f96e38957e"
+    },
+    {
+      "source": "apps/web/src/transcription/types.ts",
+      "local": "transcription/types.ts",
+      "upstreamSha256": "62f5698303431e2800408e5782a953e977bff294c39bb616d274df9c1e37a9a2"
+    },
+    {
+      "source": "apps/web/src/transcription/models.ts",
+      "local": "transcription/models.ts",
+      "upstreamSha256": "a46b2a534ba96844cf459b645c72bc4e55d07aba86100c1f9654c4443b03eca6"
+    },
+    {
+      "source": "apps/web/src/transcription/languages.ts",
+      "local": "transcription/languages.ts",
+      "upstreamSha256": "6d3be7c76044fc75237ebf2d4a404b0f2b03289467c19b5477fddea549c0c4e8"
+    },
+    {
+      "source": "apps/web/src/transcription/audio.ts",
+      "local": "transcription/audio.ts",
+      "upstreamSha256": "4237de185a5ed36a887ce223cf086d4745eb1a354d4b7b57354a75f55522fa56"
+    },
+    {
+      "source": "apps/web/src/transcription/caption.ts",
+      "local": "transcription/caption.ts",
+      "upstreamSha256": "74f0056be6b414063cc253ae512d4c54d1dcbc769828512d100079285e2f5ee6"
+    },
+    {
+      "source": "apps/web/src/transcription/caption-defaults.ts",
+      "local": "transcription/caption-defaults.ts",
+      "upstreamSha256": "2135dcf95e44d207e722a2268f141fe3489cd8feb727c4c6a816790db7855a6a"
+    },
+    {
+      "source": "apps/web/src/services/transcription/service.ts",
+      "local": "transcription/service.ts",
+      "upstreamSha256": "ff824470e7e754695f8376591ef54e22c4c543600c2089c1a550993a554a4d29"
+    },
+    {
+      "source": "apps/web/src/services/transcription/worker.ts",
+      "local": "transcription/transcription-worker.ts",
+      "upstreamSha256": "d74efdb0e37c4ef562a98fa4a6e36e21c081ccfa1a5d280bdc2e387ae8a3ccf2"
+    },
+    {
+      "source": "apps/web/src/components/ui/radio-group.tsx",
+      "local": "radio-group.tsx",
+      "upstreamSha256": "b3edcccd46cd0144fd60f64d2e71a369b2f2c14fc041a817b2cfc5960e59f367"
+    },
+    {
+      "source": "apps/web/src/components/ui/checkbox.tsx",
+      "local": "checkbox.tsx",
+      "upstreamSha256": "1050ceb282c85ac370c444e57e30fd2fb7fef76989b6de8ba126ba77bbb9fde2"
+    },
+    {
+      "source": "apps/web/src/components/ui/progress.tsx",
+      "local": "progress.tsx",
+      "upstreamSha256": "dbb336f673badc5c281bfd60ae6f4f8793d3d52dfa54305ba978e51f3edb982b"
+    }
+  ],
+  "adapters": [
+    "timecode.ts",
+    "timeline-ruler.tsx"
+  ]
+}
