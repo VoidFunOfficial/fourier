@@ -20,6 +20,20 @@ async function projectDirectory(): Promise<string> {
 }
 
 describe("persistent visual cache", () => {
+  test("fast rendering cannot read deterministic frames or another clock speed's frames", async () => {
+    const directory = await projectDirectory();
+    const normal = new VisualCache(directory);
+    const fast4 = new VisualCache(directory, {}, true, "fast-4");
+    const fast8 = new VisualCache(directory, {}, true, "fast-8");
+    const staging = await fast4.createStaging("same-key");
+    const path = join(staging, "static.png");
+    await Bun.write(path, "fast-frame");
+    await fast4.commit({ key: "same-key", staging, frameCount: 1,
+      visual: { nodeId: "panel", type: "static", path, width: 1, height: 1 } });
+    expect(await fast4.load("same-key")).toBeDefined();
+    expect(await normal.load("same-key")).toBeUndefined();
+    expect(await fast8.load("same-key")).toBeUndefined();
+  });
   test("原子提交无损节点媒体并在下一次读取时验证全部文件", async () => {
     const directory = await projectDirectory();
     const diagnostics: RenderDiagnostic[] = [];

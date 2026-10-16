@@ -1,0 +1,87 @@
+{
+  "id": "14-language-languages",
+  "family": "Language",
+  "variant": "languages",
+  "goal": "不同语句汇入同一目标",
+  "firstParagraph": 59,
+  "lastParagraph": 63,
+  "durationFrames": 597,
+  "startFrame": 6629,
+  "beats": [
+    {
+      "paragraph": 59,
+      "start": 0.0,
+      "text": "而且这里有一个很多新手没意识到的事情。"
+    },
+    {
+      "paragraph": 60,
+      "start": 4.133333333333334,
+      "text": "Python、C++、JavaScript，虽然名字不一样，但很多最基本的表达逻辑是相通的。"
+    },
+    {
+      "paragraph": 61,
+      "start": 10.7,
+      "text": "有点像中文、英文、日文。"
+    },
+    {
+      "paragraph": 62,
+      "start": 12.9,
+      "text": "虽然语法和用词不一样，但都可以表达“我饿了”“我要吃饭”。"
+    },
+    {
+      "paragraph": 63,
+      "start": 18.1,
+      "text": "那我们直接来看。"
+    }
+  ],
+  "cues": [
+    {
+      "id": "p059-00",
+      "paragraph": 59,
+      "text": "而且这里有一个很多新手没意识到的事情。",
+      "startFrame": 0,
+      "durationFrames": 124,
+      "plateWidth": 856
+    },
+    {
+      "id": "p060-00",
+      "paragraph": 60,
+      "text": "Python、C++、JavaScript，虽然名字不一样，",
+      "startFrame": 124,
+      "durationFrames": 92,
+      "plateWidth": 922
+    },
+    {
+      "id": "p060-01",
+      "paragraph": 60,
+      "text": "但很多最基本的表达逻辑是相通的。",
+      "startFrame": 216,
+      "durationFrames": 105,
+      "plateWidth": 736
+    },
+    {
+      "id": "p061-00",
+      "paragraph": 61,
+      "text": "有点像中文、英文、日文。",
+      "startFrame": 321,
+      "durationFrames": 66,
+      "plateWidth": 576
+    },
+    {
+      "id": "p062-00",
+      "paragraph": 62,
+      "text": "虽然语法和用词不一样，但都可以表达“我饿了”“我要吃饭”。",
+      "startFrame": 387,
+      "durationFrames": 156,
+      "plateWidth": 1256
+    },
+    {
+      "id": "p063-00",
+      "paragraph": 63,
+      "text": "那我们直接来看。",
+      "startFrame": 543,
+      "durationFrames": 54,
+      "plateWidth": 416
+    }
+  ]
+}

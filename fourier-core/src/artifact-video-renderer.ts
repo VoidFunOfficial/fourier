@@ -12,8 +12,11 @@ import { fail } from "./errors.ts";
 import { SampleClock } from "./time.ts";
 import { VisualTimelineRuntime } from "./visual-timeline-runtime.ts";
 import type { ArtifactHostOptions } from "./integration-types.ts";
+import { resolveFastRender, resolveFastRenderSpeed } from "./fast-render.ts";
 
 export interface RenderVisualArtifactVideoOptions {
+  readonly fastRender?: boolean;
+  readonly fastRenderSpeed?: number;
   readonly output: string;
   readonly overwrite?: boolean;
   readonly ffmpegPath?: string;
@@ -80,6 +83,8 @@ export async function renderVisualArtifactVideo(
   options: RenderVisualArtifactVideoOptions,
   integration: ArtifactHostOptions,
 ): Promise<RenderVisualArtifactVideoResult> {
+  const fastRender = resolveFastRender(options.fastRender);
+  const fastRenderSpeed = resolveFastRenderSpeed(options.fastRenderSpeed, fastRender ? process.env.FAST_RENDER_SPEED : "");
   validateOptions(options);
   const artifact = "sdkAbiVersion" in input
     ? input
@@ -100,9 +105,11 @@ export async function renderVisualArtifactVideo(
 
   const maximumDomPages = Math.min(
     artifact.composition.durationInFrames,
-    options.domPages ?? 1,
+    fastRender ? 1 : options.domPages ?? 1,
   );
   const runtime = new VisualTimelineRuntime({
+    fastRender,
+    fastRenderSpeed,
     maximumDomPages,
     resolveAuthorImport: integration.resolveAuthorImport,
   });
@@ -126,30 +133,41 @@ export async function renderVisualArtifactVideo(
         instances.push(...additional);
       }
       const clock = new SampleClock(artifact.composition.fpsSource);
-      let nextFrame = 0;
-      let renderedFrames = 0;
-      await Promise.all(instances.map(async (instance) => {
-        while (true) {
-          cancelled(options.signal);
-          const frame = nextFrame;
-          nextFrame += 1;
-          if (frame >= sourceFrameCount) return;
-          const sample = await instance.sample({
-            time: clock.frameStart(frame),
-            ...(options.signal === undefined ? {} : { signal: options.signal }),
-          });
-          await Bun.write(
-            join(frameDirectory, `frame-${String(frame).padStart(8, "0")}.png`),
-            sample.png,
-          );
-          renderedFrames += 1;
-          options.onProgress?.({
-            phase: "rendering",
-            frame: renderedFrames,
-            totalFrames: sourceFrameCount,
-          });
-        }
-      }));
+      if (!first.isStatic && first.captureFrames !== undefined) {
+        await first.captureFrames({
+          frameCount: sourceFrameCount,
+          ...(options.signal === undefined ? {} : { signal: options.signal }),
+          onFrame: async (frame, png) => {
+            await Bun.write(join(frameDirectory, `frame-${String(frame).padStart(8, "0")}.png`), png);
+            options.onProgress?.({ phase: "rendering", frame: frame + 1, totalFrames: sourceFrameCount });
+          },
+        });
+      } else {
+        let nextFrame = 0;
+        let renderedFrames = 0;
+        await Promise.all(instances.map(async (instance) => {
+          while (true) {
+            cancelled(options.signal);
+            const frame = nextFrame;
+            nextFrame += 1;
+            if (frame >= sourceFrameCount) return;
+            const sample = await instance.sample({
+              time: clock.frameStart(frame),
+              ...(options.signal === undefined ? {} : { signal: options.signal }),
+            });
+            await Bun.write(
+              join(frameDirectory, `frame-${String(frame).padStart(8, "0")}.png`),
+              sample.png,
+            );
+            renderedFrames += 1;
+            options.onProgress?.({
+              phase: "rendering",
+              frame: renderedFrames,
+              totalFrames: sourceFrameCount,
+            });
+          }
+        }));
+      }
     } finally {
       await Promise.allSettled(instances.map((instance) => instance.close()));
       await runtime.close().catch(() => undefined);
@@ -188,7 +206,7 @@ export async function renderVisualArtifactVideo(
         "-map", "[v]",
         "-an",
         "-c:v", "libx264",
-        "-preset", options.preset ?? "medium",
+        "-preset", options.preset ?? (fastRender ? "ultrafast" : "medium"),
         "-crf", String(options.crf ?? 24),
         "-movflags", "+faststart",
         temporaryOutput,

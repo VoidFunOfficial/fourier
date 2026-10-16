@@ -1,0 +1,509 @@
+[
+  {
+    "id": "35-function-define",
+    "family": "Function",
+    "variant": "define",
+    "goal": "def greet(name)与实体功能机器建立对应",
+    "firstParagraph": 200,
+    "lastParagraph": 206,
+    "durationFrames": 442,
+    "startFrame": 18147,
+    "beats": [
+      {
+        "paragraph": 200,
+        "start": 0.0,
+        "text": "好，现在我再给你看一个。"
+      },
+      {
+        "paragraph": 201,
+        "start": 2.433333333333333,
+        "text": "这个就更有意思了。"
+      },
+      {
+        "paragraph": 202,
+        "start": 4.433333333333334,
+        "text": "def，来自 define。"
+      },
+      {
+        "paragraph": 203,
+        "start": 6.0,
+        "text": "定义。"
+      },
+      {
+        "paragraph": 204,
+        "start": 7.2,
+        "text": "greet，打招呼。"
+      },
+      {
+        "paragraph": 205,
+        "start": 8.566666666666666,
+        "text": "name，名字。"
+      },
+      {
+        "paragraph": 206,
+        "start": 9.766666666666667,
+        "text": "合起来，就是定义一个叫 greet 的功能，它接收一个名字。"
+      }
+    ],
+    "cues": [
+      {
+        "id": "p200-00",
+        "paragraph": 200,
+        "text": "好，现在我再给你看一个。",
+        "startFrame": 0,
+        "durationFrames": 73,
+        "plateWidth": 576
+      },
+      {
+        "id": "p201-00",
+        "paragraph": 201,
+        "text": "这个就更有意思了。",
+        "startFrame": 73,
+        "durationFrames": 60,
+        "plateWidth": 456
+      },
+      {
+        "id": "p202-00",
+        "paragraph": 202,
+        "text": "def，来自 define。",
+        "startFrame": 133,
+        "durationFrames": 47,
+        "plateWidth": 431
+      },
+      {
+        "id": "p203-00",
+        "paragraph": 203,
+        "text": "定义。",
+        "startFrame": 180,
+        "durationFrames": 36,
+        "plateWidth": 216
+      },
+      {
+        "id": "p204-00",
+        "paragraph": 204,
+        "text": "greet，打招呼。",
+        "startFrame": 216,
+        "durationFrames": 41,
+        "plateWidth": 387
+      },
+      {
+        "id": "p205-00",
+        "paragraph": 205,
+        "text": "name，名字。",
+        "startFrame": 257,
+        "durationFrames": 36,
+        "plateWidth": 356
+      },
+      {
+        "id": "p206-00",
+        "paragraph": 206,
+        "text": "合起来，就是定义一个叫 greet 的功能，它接收一个名字。",
+        "startFrame": 293,
+        "durationFrames": 149,
+        "plateWidth": 1129
+      }
+    ]
+  },
+  {
+    "id": "36-function-hello",
+    "family": "Function",
+    "variant": "hello",
+    "goal": "Zhang San进入机器，Hello Zhang San出来",
+    "firstParagraph": 207,
+    "lastParagraph": 210,
+    "durationFrames": 291,
+    "startFrame": 18589,
+    "beats": [
+      {
+        "paragraph": 207,
+        "start": 0.0,
+        "text": "下面我们写："
+      },
+      {
+        "paragraph": 208,
+        "start": 1.3666666666666667,
+        "text": "也就是输出 Hello，再加上这个名字。"
+      },
+      {
+        "paragraph": 209,
+        "start": 4.633333333333334,
+        "text": "比如你给它一个 Zhang San。"
+      },
+      {
+        "paragraph": 210,
+        "start": 7.266666666666667,
+        "text": "它就输出 Hello Zhang San。"
+      }
+    ],
+    "cues": [
+      {
+        "id": "p207-00",
+        "paragraph": 207,
+        "text": "下面我们写：",
+        "startFrame": 0,
+        "durationFrames": 41,
+        "plateWidth": 336
+      },
+      {
+        "id": "p208-00",
+        "paragraph": 208,
+        "text": "也就是输出 Hello，再加上这个名字。",
+        "startFrame": 41,
+        "durationFrames": 98,
+        "plateWidth": 758
+      },
+      {
+        "id": "p209-00",
+        "paragraph": 209,
+        "text": "比如你给它一个 Zhang San。",
+        "startFrame": 139,
+        "durationFrames": 79,
+        "plateWidth": 622
+      },
+      {
+        "id": "p210-00",
+        "paragraph": 210,
+        "text": "它就输出 Hello Zhang San。",
+        "startFrame": 218,
+        "durationFrames": 73,
+        "plateWidth": 604
+      }
+    ]
+  },
+  {
+    "id": "37-function-call",
+    "family": "Function",
+    "variant": "call",
+    "goal": "greet名称固定，Li Si替换输入",
+    "firstParagraph": 211,
+    "lastParagraph": 217,
+    "durationFrames": 481,
+    "startFrame": 18880,
+    "beats": [
+      {
+        "paragraph": 211,
+        "start": 0.0,
+        "text": "这玩意儿叫什么？"
+      },
+      {
+        "paragraph": 212,
+        "start": 1.8,
+        "text": "函数。"
+      },
+      {
+        "paragraph": 213,
+        "start": 3.0,
+        "text": "Function。"
+      },
+      {
+        "paragraph": 214,
+        "start": 4.2,
+        "text": "你可以把它理解成，我们把一套操作起了个名字。"
+      },
+      {
+        "paragraph": 215,
+        "start": 8.766666666666667,
+        "text": "以后想用，就直接调用这个名字。"
+      },
+      {
+        "paragraph": 216,
+        "start": 11.833333333333334,
+        "text": "比如我们写："
+      },
+      {
+        "paragraph": 217,
+        "start": 13.2,
+        "text": "就相当于让它向李四打招呼。"
+      }
+    ],
+    "cues": [
+      {
+        "id": "p211-00",
+        "paragraph": 211,
+        "text": "这玩意儿叫什么？",
+        "startFrame": 0,
+        "durationFrames": 54,
+        "plateWidth": 416
+      },
+      {
+        "id": "p212-00",
+        "paragraph": 212,
+        "text": "函数。",
+        "startFrame": 54,
+        "durationFrames": 36,
+        "plateWidth": 216
+      },
+      {
+        "id": "p213-00",
+        "paragraph": 213,
+        "text": "Function。",
+        "startFrame": 90,
+        "durationFrames": 36,
+        "plateWidth": 289
+      },
+      {
+        "id": "p214-00",
+        "paragraph": 214,
+        "text": "你可以把它理解成，我们把一套操作起了个名字。",
+        "startFrame": 126,
+        "durationFrames": 137,
+        "plateWidth": 976
+      },
+      {
+        "id": "p215-00",
+        "paragraph": 215,
+        "text": "以后想用，就直接调用这个名字。",
+        "startFrame": 263,
+        "durationFrames": 92,
+        "plateWidth": 696
+      },
+      {
+        "id": "p216-00",
+        "paragraph": 216,
+        "text": "比如我们写：",
+        "startFrame": 355,
+        "durationFrames": 41,
+        "plateWidth": 336
+      },
+      {
+        "id": "p217-00",
+        "paragraph": 217,
+        "text": "就相当于让它向李四打招呼。",
+        "startFrame": 396,
+        "durationFrames": 85,
+        "plateWidth": 616
+      }
+    ]
+  },
+  {
+    "id": "38-function-complex",
+    "family": "Function",
+    "variant": "complex",
+    "goal": "相同接口容纳加法、图像与AI计算",
+    "firstParagraph": 218,
+    "lastParagraph": 225,
+    "durationFrames": 931,
+    "startFrame": 19361,
+    "beats": [
+      {
+        "paragraph": 218,
+        "start": 0.0,
+        "text": "这时候有人可能会说。"
+      },
+      {
+        "paragraph": 219,
+        "start": 2.2,
+        "text": "不是，这么简单的东西也配叫函数？"
+      },
+      {
+        "paragraph": 220,
+        "start": 5.466666666666667,
+        "text": "对啊。"
+      },
+      {
+        "paragraph": 221,
+        "start": 6.666666666666667,
+        "text": "函数可以非常简单，也可以非常复杂。"
+      },
+      {
+        "paragraph": 222,
+        "start": 10.166666666666666,
+        "text": "你可以定义一个函数，专门用来计算两个数的和。"
+      },
+      {
+        "paragraph": 223,
+        "start": 14.733333333333333,
+        "text": "也可以定义一个函数，处理一张图片。"
+      },
+      {
+        "paragraph": 224,
+        "start": 18.233333333333334,
+        "text": "甚至可以封装一个很复杂的 AI 模型调用过程。"
+      },
+      {
+        "paragraph": 225,
+        "start": 22.8,
+        "text": "但对使用它的人来说，可能只需要知道这个函数叫什么、要传什么参数、最后会返回什么。"
+      }
+    ],
+    "cues": [
+      {
+        "id": "p218-00",
+        "paragraph": 218,
+        "text": "这时候有人可能会说。",
+        "startFrame": 0,
+        "durationFrames": 66,
+        "plateWidth": 496
+      },
+      {
+        "id": "p219-00",
+        "paragraph": 219,
+        "text": "不是，这么简单的东西也配叫函数？",
+        "startFrame": 66,
+        "durationFrames": 98,
+        "plateWidth": 736
+      },
+      {
+        "id": "p220-00",
+        "paragraph": 220,
+        "text": "对啊。",
+        "startFrame": 164,
+        "durationFrames": 36,
+        "plateWidth": 216
+      },
+      {
+        "id": "p221-00",
+        "paragraph": 221,
+        "text": "函数可以非常简单，也可以非常复杂。",
+        "startFrame": 200,
+        "durationFrames": 105,
+        "plateWidth": 776
+      },
+      {
+        "id": "p222-00",
+        "paragraph": 222,
+        "text": "你可以定义一个函数，专门用来计算两个数的和。",
+        "startFrame": 305,
+        "durationFrames": 137,
+        "plateWidth": 976
+      },
+      {
+        "id": "p223-00",
+        "paragraph": 223,
+        "text": "也可以定义一个函数，处理一张图片。",
+        "startFrame": 442,
+        "durationFrames": 105,
+        "plateWidth": 776
+      },
+      {
+        "id": "p224-00",
+        "paragraph": 224,
+        "text": "甚至可以封装一个很复杂的 AI 模型调用过程。",
+        "startFrame": 547,
+        "durationFrames": 137,
+        "plateWidth": 916
+      },
+      {
+        "id": "p225-00",
+        "paragraph": 225,
+        "text": "但对使用它的人来说，",
+        "startFrame": 684,
+        "durationFrames": 66,
+        "plateWidth": 496
+      },
+      {
+        "id": "p225-01",
+        "paragraph": 225,
+        "text": "可能只需要知道这个函数叫什么、要传什么参数、最后会返回什么。",
+        "startFrame": 750,
+        "durationFrames": 181,
+        "plateWidth": 1296
+      }
+    ]
+  },
+  {
+    "id": "39-function-camera",
+    "family": "Function",
+    "variant": "camera",
+    "goal": "相机按钮触发镜头、对焦、成片",
+    "firstParagraph": 226,
+    "lastParagraph": 232,
+    "durationFrames": 712,
+    "startFrame": 20292,
+    "beats": [
+      {
+        "paragraph": 226,
+        "start": 0.0,
+        "text": "就像你手机上有个拍照按钮。"
+      },
+      {
+        "paragraph": 227,
+        "start": 2.8333333333333335,
+        "text": "你按一下，它就拍照。"
+      },
+      {
+        "paragraph": 228,
+        "start": 4.833333333333333,
+        "text": "你不需要每次都重新研究一遍摄像头是怎么对焦的。"
+      },
+      {
+        "paragraph": 229,
+        "start": 9.8,
+        "text": "所以软件里会有大量这样的功能。"
+      },
+      {
+        "paragraph": 230,
+        "start": 13.066666666666666,
+        "text": "我们把复杂的操作包装起来，再让不同的功能互相配合。"
+      },
+      {
+        "paragraph": 231,
+        "start": 18.266666666666666,
+        "text": "当然，这里面还涉及模块、接口之类的东西。"
+      },
+      {
+        "paragraph": 232,
+        "start": 22.166666666666668,
+        "text": "这些以后再聊。"
+      }
+    ],
+    "cues": [
+      {
+        "id": "p226-00",
+        "paragraph": 226,
+        "text": "就像你手机上有个拍照按钮。",
+        "startFrame": 0,
+        "durationFrames": 85,
+        "plateWidth": 616
+      },
+      {
+        "id": "p227-00",
+        "paragraph": 227,
+        "text": "你按一下，它就拍照。",
+        "startFrame": 85,
+        "durationFrames": 60,
+        "plateWidth": 496
+      },
+      {
+        "id": "p228-00",
+        "paragraph": 228,
+        "text": "你不需要每次都重新研究一遍摄像头是怎么对焦的。",
+        "startFrame": 145,
+        "durationFrames": 149,
+        "plateWidth": 1016
+      },
+      {
+        "id": "p229-00",
+        "paragraph": 229,
+        "text": "所以软件里会有大量这样的功能。",
+        "startFrame": 294,
+        "durationFrames": 98,
+        "plateWidth": 696
+      },
+      {
+        "id": "p230-00",
+        "paragraph": 230,
+        "text": "我们把复杂的操作包装起来，再让不同的功能互相配合。",
+        "startFrame": 392,
+        "durationFrames": 156,
+        "plateWidth": 1096
+      },
+      {
+        "id": "p231-00",
+        "paragraph": 231,
+        "text": "当然，这里面还涉及模块、接口之类的东西。",
+        "startFrame": 548,
+        "durationFrames": 117,
+        "plateWidth": 896
+      },
+      {
+        "id": "p232-00",
+        "paragraph": 232,
+        "text": "这些以后再聊。",
+        "startFrame": 665,
+        "durationFrames": 47,
+        "plateWidth": 376
+      }
+    ]
+  }
+]

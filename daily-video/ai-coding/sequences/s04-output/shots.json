@@ -1,0 +1,541 @@
+[
+  {
+    "id": "15-print-python",
+    "family": "Print",
+    "variant": "python",
+    "goal": "拆开print与Hello World，送到终端",
+    "firstParagraph": 64,
+    "lastParagraph": 71,
+    "durationFrames": 498,
+    "startFrame": 7226,
+    "beats": [
+      {
+        "paragraph": 64,
+        "start": 0.0,
+        "text": "这句话应该很多人都见过。"
+      },
+      {
+        "paragraph": 65,
+        "start": 2.6333333333333333,
+        "text": "学编程的经典第一句。"
+      },
+      {
+        "paragraph": 66,
+        "start": 4.833333333333333,
+        "text": "但今天咱们不写它，咱们翻译它。"
+      },
+      {
+        "paragraph": 67,
+        "start": 7.9,
+        "text": "print。"
+      },
+      {
+        "paragraph": 68,
+        "start": 9.1,
+        "text": "打印。"
+      },
+      {
+        "paragraph": 69,
+        "start": 10.3,
+        "text": "Hello World。"
+      },
+      {
+        "paragraph": 70,
+        "start": 11.5,
+        "text": "你好，世界。"
+      },
+      {
+        "paragraph": 71,
+        "start": 12.7,
+        "text": "所以它就是让电脑把 Hello World 输出出来。"
+      }
+    ],
+    "cues": [
+      {
+        "id": "p064-00",
+        "paragraph": 64,
+        "text": "这句话应该很多人都见过。",
+        "startFrame": 0,
+        "durationFrames": 79,
+        "plateWidth": 576
+      },
+      {
+        "id": "p065-00",
+        "paragraph": 65,
+        "text": "学编程的经典第一句。",
+        "startFrame": 79,
+        "durationFrames": 66,
+        "plateWidth": 496
+      },
+      {
+        "id": "p066-00",
+        "paragraph": 66,
+        "text": "但今天咱们不写它，咱们翻译它。",
+        "startFrame": 145,
+        "durationFrames": 92,
+        "plateWidth": 696
+      },
+      {
+        "id": "p067-00",
+        "paragraph": 67,
+        "text": "print。",
+        "startFrame": 237,
+        "durationFrames": 36,
+        "plateWidth": 214
+      },
+      {
+        "id": "p068-00",
+        "paragraph": 68,
+        "text": "打印。",
+        "startFrame": 273,
+        "durationFrames": 36,
+        "plateWidth": 216
+      },
+      {
+        "id": "p069-00",
+        "paragraph": 69,
+        "text": "Hello World。",
+        "startFrame": 309,
+        "durationFrames": 36,
+        "plateWidth": 342
+      },
+      {
+        "id": "p070-00",
+        "paragraph": 70,
+        "text": "你好，世界。",
+        "startFrame": 345,
+        "durationFrames": 36,
+        "plateWidth": 336
+      },
+      {
+        "id": "p071-00",
+        "paragraph": 71,
+        "text": "所以它就是让电脑把 Hello World 输出出来。",
+        "startFrame": 381,
+        "durationFrames": 117,
+        "plateWidth": 884
+      }
+    ]
+  },
+  {
+    "id": "16-print-syntax",
+    "family": "Print",
+    "variant": "syntax",
+    "goal": "打印机退场，括号收拢文字，引号框定字符串",
+    "firstParagraph": 72,
+    "lastParagraph": 79,
+    "durationFrames": 724,
+    "startFrame": 7724,
+    "beats": [
+      {
+        "paragraph": 72,
+        "start": 0.0,
+        "text": "这里的打印，不是让打印机给你打张纸。"
+      },
+      {
+        "paragraph": 73,
+        "start": 3.7,
+        "text": "一般就是显示在终端上。"
+      },
+      {
+        "paragraph": 74,
+        "start": 6.133333333333334,
+        "text": "那括号是干什么的？"
+      },
+      {
+        "paragraph": 75,
+        "start": 8.133333333333333,
+        "text": "括号里面放的是你要交给这个功能处理的内容。"
+      },
+      {
+        "paragraph": 76,
+        "start": 12.7,
+        "text": "引号呢？"
+      },
+      {
+        "paragraph": 77,
+        "start": 13.9,
+        "text": "引号告诉 Python，这是一段文字。"
+      },
+      {
+        "paragraph": 78,
+        "start": 16.733333333333334,
+        "text": "所以你看，括号、引号不是为了显得程序很高级。"
+      },
+      {
+        "paragraph": 79,
+        "start": 21.066666666666666,
+        "text": "它们就是用来区分不同东西的。"
+      }
+    ],
+    "cues": [
+      {
+        "id": "p072-00",
+        "paragraph": 72,
+        "text": "这里的打印，不是让打印机给你打张纸。",
+        "startFrame": 0,
+        "durationFrames": 111,
+        "plateWidth": 816
+      },
+      {
+        "id": "p073-00",
+        "paragraph": 73,
+        "text": "一般就是显示在终端上。",
+        "startFrame": 111,
+        "durationFrames": 73,
+        "plateWidth": 536
+      },
+      {
+        "id": "p074-00",
+        "paragraph": 74,
+        "text": "那括号是干什么的？",
+        "startFrame": 184,
+        "durationFrames": 60,
+        "plateWidth": 456
+      },
+      {
+        "id": "p075-00",
+        "paragraph": 75,
+        "text": "括号里面放的是你要交给这个功能处理的内容。",
+        "startFrame": 244,
+        "durationFrames": 137,
+        "plateWidth": 936
+      },
+      {
+        "id": "p076-00",
+        "paragraph": 76,
+        "text": "引号呢？",
+        "startFrame": 381,
+        "durationFrames": 36,
+        "plateWidth": 256
+      },
+      {
+        "id": "p077-00",
+        "paragraph": 77,
+        "text": "引号告诉 Python，这是一段文字。",
+        "startFrame": 417,
+        "durationFrames": 85,
+        "plateWidth": 711
+      },
+      {
+        "id": "p078-00",
+        "paragraph": 78,
+        "text": "所以你看，括号、引号不是为了显得程序很高级。",
+        "startFrame": 502,
+        "durationFrames": 130,
+        "plateWidth": 976
+      },
+      {
+        "id": "p079-00",
+        "paragraph": 79,
+        "text": "它们就是用来区分不同东西的。",
+        "startFrame": 632,
+        "durationFrames": 92,
+        "plateWidth": 656
+      }
+    ]
+  },
+  {
+    "id": "17-print-c",
+    "family": "Print",
+    "variant": "c",
+    "goal": "print变为printf，相同输出落入终端",
+    "firstParagraph": 80,
+    "lastParagraph": 83,
+    "durationFrames": 331,
+    "startFrame": 8448,
+    "beats": [
+      {
+        "paragraph": 80,
+        "start": 0.0,
+        "text": "那换成 C 语言呢？"
+      },
+      {
+        "paragraph": 81,
+        "start": 2.0,
+        "text": "你看，是不是长得也差不多？"
+      },
+      {
+        "paragraph": 82,
+        "start": 4.633333333333334,
+        "text": "printf。"
+      },
+      {
+        "paragraph": 83,
+        "start": 5.833333333333333,
+        "text": "虽然比 print 多了个 f，但它也是一个常用的输出函数。"
+      }
+    ],
+    "cues": [
+      {
+        "id": "p080-00",
+        "paragraph": 80,
+        "text": "那换成 C 语言呢？",
+        "startFrame": 0,
+        "durationFrames": 60,
+        "plateWidth": 427
+      },
+      {
+        "id": "p081-00",
+        "paragraph": 81,
+        "text": "你看，是不是长得也差不多？",
+        "startFrame": 60,
+        "durationFrames": 79,
+        "plateWidth": 616
+      },
+      {
+        "id": "p082-00",
+        "paragraph": 82,
+        "text": "printf。",
+        "startFrame": 139,
+        "durationFrames": 36,
+        "plateWidth": 225
+      },
+      {
+        "id": "p083-00",
+        "paragraph": 83,
+        "text": "虽然比 print 多了个 f，但它也是一个常用的输出函数。",
+        "startFrame": 175,
+        "durationFrames": 156,
+        "plateWidth": 1058
+      }
+    ]
+  },
+  {
+    "id": "18-print-javascript",
+    "family": "Print",
+    "variant": "javascript",
+    "goal": "console与log分解后合并，输出出现",
+    "firstParagraph": 84,
+    "lastParagraph": 87,
+    "durationFrames": 241,
+    "startFrame": 8779,
+    "beats": [
+      {
+        "paragraph": 84,
+        "start": 0.0,
+        "text": "JavaScript 呢？"
+      },
+      {
+        "paragraph": 85,
+        "start": 1.2,
+        "text": "console 是控制台。"
+      },
+      {
+        "paragraph": 86,
+        "start": 2.7666666666666666,
+        "text": "log 可以理解成记录。"
+      },
+      {
+        "paragraph": 87,
+        "start": 4.966666666666667,
+        "text": "合起来，就是往控制台输出信息。"
+      }
+    ],
+    "cues": [
+      {
+        "id": "p084-00",
+        "paragraph": 84,
+        "text": "JavaScript 呢？",
+        "startFrame": 0,
+        "durationFrames": 36,
+        "plateWidth": 373
+      },
+      {
+        "id": "p085-00",
+        "paragraph": 85,
+        "text": "console 是控制台。",
+        "startFrame": 36,
+        "durationFrames": 47,
+        "plateWidth": 445
+      },
+      {
+        "id": "p086-00",
+        "paragraph": 86,
+        "text": "log 可以理解成记录。",
+        "startFrame": 83,
+        "durationFrames": 66,
+        "plateWidth": 480
+      },
+      {
+        "id": "p087-00",
+        "paragraph": 87,
+        "text": "合起来，就是往控制台输出信息。",
+        "startFrame": 149,
+        "durationFrames": 92,
+        "plateWidth": 696
+      }
+    ]
+  },
+  {
+    "id": "19-print-compare",
+    "family": "Print",
+    "variant": "compare",
+    "goal": "三种写法流向同一个Hello World",
+    "firstParagraph": 88,
+    "lastParagraph": 92,
+    "durationFrames": 535,
+    "startFrame": 9020,
+    "beats": [
+      {
+        "paragraph": 88,
+        "start": 0.0,
+        "text": "当然，这三个东西在不同语言里的具体行为和规则有区别。"
+      },
+      {
+        "paragraph": 89,
+        "start": 5.4,
+        "text": "但对于我们现在的目的来说，你只需要知道："
+      },
+      {
+        "paragraph": 90,
+        "start": 9.533333333333333,
+        "text": "它们都能用来输出一段文字。"
+      },
+      {
+        "paragraph": 91,
+        "start": 12.366666666666667,
+        "text": "你看，三个语言，写法不一样。"
+      },
+      {
+        "paragraph": 92,
+        "start": 15.0,
+        "text": "但是你想做的事情是一样的。"
+      }
+    ],
+    "cues": [
+      {
+        "id": "p088-00",
+        "paragraph": 88,
+        "text": "当然，这三个东西在不同语言里的具体行为和规则有区别。",
+        "startFrame": 0,
+        "durationFrames": 162,
+        "plateWidth": 1136
+      },
+      {
+        "id": "p089-00",
+        "paragraph": 89,
+        "text": "但对于我们现在的目的来说，你只需要知道：",
+        "startFrame": 162,
+        "durationFrames": 124,
+        "plateWidth": 896
+      },
+      {
+        "id": "p090-00",
+        "paragraph": 90,
+        "text": "它们都能用来输出一段文字。",
+        "startFrame": 286,
+        "durationFrames": 85,
+        "plateWidth": 616
+      },
+      {
+        "id": "p091-00",
+        "paragraph": 91,
+        "text": "你看，三个语言，写法不一样。",
+        "startFrame": 371,
+        "durationFrames": 79,
+        "plateWidth": 656
+      },
+      {
+        "id": "p092-00",
+        "paragraph": 92,
+        "text": "但是你想做的事情是一样的。",
+        "startFrame": 450,
+        "durationFrames": 85,
+        "plateWidth": 616
+      }
+    ]
+  },
+  {
+    "id": "20-reaction-history",
+    "family": "Reaction",
+    "variant": "history",
+    "goal": "疑问短暂停留，C99课堂镜头回闪",
+    "firstParagraph": 93,
+    "lastParagraph": 98,
+    "durationFrames": 499,
+    "startFrame": 9555,
+    "beats": [
+      {
+        "paragraph": 93,
+        "start": 0.0,
+        "text": "这时候有人可能就想问了。"
+      },
+      {
+        "paragraph": 94,
+        "start": 2.6333333333333333,
+        "text": "那为什么不统一一下？"
+      },
+      {
+        "paragraph": 95,
+        "start": 4.833333333333333,
+        "text": "大家都用一种语言不就完事了吗？"
+      },
+      {
+        "paragraph": 96,
+        "start": 8.1,
+        "text": "哎，这个问题还挺有意思的。"
+      },
+      {
+        "paragraph": 97,
+        "start": 10.733333333333333,
+        "text": "但今天先不聊编程语言发展史。"
+      },
+      {
+        "paragraph": 98,
+        "start": 13.8,
+        "text": "不然咱们又回到 C99 PPT 了。"
+      }
+    ],
+    "cues": [
+      {
+        "id": "p093-00",
+        "paragraph": 93,
+        "text": "这时候有人可能就想问了。",
+        "startFrame": 0,
+        "durationFrames": 79,
+        "plateWidth": 576
+      },
+      {
+        "id": "p094-00",
+        "paragraph": 94,
+        "text": "那为什么不统一一下？",
+        "startFrame": 79,
+        "durationFrames": 66,
+        "plateWidth": 496
+      },
+      {
+        "id": "p095-00",
+        "paragraph": 95,
+        "text": "大家都用一种语言不就完事了吗？",
+        "startFrame": 145,
+        "durationFrames": 98,
+        "plateWidth": 696
+      },
+      {
+        "id": "p096-00",
+        "paragraph": 96,
+        "text": "哎，这个问题还挺有意思的。",
+        "startFrame": 243,
+        "durationFrames": 79,
+        "plateWidth": 616
+      },
+      {
+        "id": "p097-00",
+        "paragraph": 97,
+        "text": "但今天先不聊编程语言发展史。",
+        "startFrame": 322,
+        "durationFrames": 92,
+        "plateWidth": 656
+      },
+      {
+        "id": "p098-00",
+        "paragraph": 98,
+        "text": "不然咱们又回到 C99 PPT 了。",
+        "startFrame": 414,
+        "durationFrames": 85,
+        "plateWidth": 640
+      }
+    ]
+  }
+]

@@ -1,5 +1,35 @@
 # Fourier TSX 渲染基准工具
 
+## FAST_RENDER 对照实验
+
+```bash
+bun run benchmark:fast --iterations 2
+FAST_RENDER_SPEED=8 bun run benchmark:fast --iterations 2 --output /absolute/path/to/new-results
+```
+
+默认比较同一 1080p、30 fps、180 帧的透明动画工程。两种模式均使用 `ultrafast` / CRF 24，
+每轮使用独立工程目录和独立 CLI/浏览器进程确保冷启动，第二轮反转执行顺序。报告包含总耗时、速度比、实际捕获/重复帧数，
+以及 ffprobe 验证的分辨率、帧数和时长。默认写入新的临时目录；`--output` 请指定一个新的目录。
+还支持 `--width`、`--height`、`--fps`、`--frames`。快速时钟默认 4 倍，环境变量
+`FAST_RENDER_SPEED` 可以调整；时钟倍率不等同于整次导出提速，报告的 `meetsTarget` 检查是否达到 2 倍。
+
+## FFmpeg 合成基准
+
+```bash
+bun run benchmark:ffmpeg --directory /tmp/fourier-ffmpeg-1080p --iterations 3
+bun run benchmark:ffmpeg --directory /tmp/fourier-ffmpeg-4k --iterations 3 --scale 2 --frames 180
+```
+
+使用原生视频、四个半透明 PNG 图层和音轨，默认 1080p / 30 fps / 360 帧。
+对照旧滤镜链、优化后 libx264、优化后 VideoToolbox（仅 Apple Silicon；可用 `--no-hardware` 排除）。
+旧滤镜链由同一固定样例重建：逐像素 geq 透明度、视频 RGB 转换、末端 YUV444 中转及自动线程数。
+两组软件编码均为 medium / CRF 18，硬件为独立的质量 75，并不宣称等价画质。
+每组使用新的 FFmpeg 进程、交替执行顺序；计时包含进程启动和编码收尾，不包含素材生成或浏览器渲染。
+保存命令、滤镜图、视频、逐轮耗时与 ffprobe 检查；视频尺寸、帧率、帧数、音视频时长必须一致。
+适用于定位合成与编码瓶颈，不代表完整工程导出都能获得相同提速。
+
+## 常规基准
+
 该工具会为 1080p、4K、8K 分别生成可复现的随机 Fourier TSX 工程，完成静态校验和真实
 FFmpeg 渲染，最后在终端打印速度汇总，并保存 JSON/Markdown 报告。
 

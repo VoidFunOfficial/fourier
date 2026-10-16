@@ -1,0 +1,66 @@
+{
+  "id": "12-average-sum",
+  "family": "Average",
+  "variant": "sum",
+  "goal": "四十份成绩合并为总和，再分为四十份",
+  "firstParagraph": 52,
+  "lastParagraph": 55,
+  "durationFrames": 310,
+  "startFrame": 5824,
+  "beats": [
+    {
+      "paragraph": 52,
+      "start": 0.0,
+      "text": "比如我现在跟你说："
+    },
+    {
+      "paragraph": 53,
+      "start": 2.0,
+      "text": "帮我算一下，咱们班40个人的平均成绩。"
+    },
+    {
+      "paragraph": 54,
+      "start": 5.9,
+      "text": "你肯定知道怎么办。"
+    },
+    {
+      "paragraph": 55,
+      "start": 7.9,
+      "text": "把成绩加起来，除以40。"
+    }
+  ],
+  "cues": [
+    {
+      "id": "p052-00",
+      "paragraph": 52,
+      "text": "比如我现在跟你说：",
+      "startFrame": 0,
+      "durationFrames": 60,
+      "plateWidth": 456
+    },
+    {
+      "id": "p053-00",
+      "paragraph": 53,
+      "text": "帮我算一下，咱们班40个人的平均成绩。",
+      "startFrame": 60,
+      "durationFrames": 117,
+      "plateWidth": 820
+    },
+    {
+      "id": "p054-00",
+      "paragraph": 54,
+      "text": "你肯定知道怎么办。",
+      "startFrame": 177,
+      "durationFrames": 60,
+      "plateWidth": 456
+    },
+    {
+      "id": "p055-00",
+      "paragraph": 55,
+      "text": "把成绩加起来，除以40。",
+      "startFrame": 237,
+      "durationFrames": 73,
+      "plateWidth": 540
+    }
+  ]
+}

@@ -1,0 +1,345 @@
+[
+  {
+    "query": "两个选项都不想选 纠结",
+    "catalog_source": "https://api.imgflip.com/get_memes",
+    "retrieval": "curl transport, original meme_search Imgflip local ranking",
+    "results": [
+      {
+        "id": "imgflip:87743020",
+        "source": "imgflip",
+        "title": "Two Buttons",
+        "image_url": "https://i.imgflip.com/1g8my4.jpg",
+        "source_url": "https://imgflip.com/memetemplate/87743020",
+        "thumbnail_url": null,
+        "width": 600,
+        "height": 908,
+        "media_type": "image",
+        "origin_kind": "live",
+        "license": "unknown",
+        "usage_rights": "not_verified",
+        "safety": "unknown",
+        "tags": [
+          "two",
+          "buttons",
+          "choice",
+          "纠结",
+          "两难",
+          "decision"
+        ],
+        "content_sha256": null,
+        "score": 6.5,
+        "matched_terms": [
+          "choice",
+          "decision",
+          "two buttons",
+          "两难",
+          "纠结"
+        ],
+        "retrieved_at": "2026-10-15T15:59:48.517027+00:00",
+        "provenance": []
+      },
+      {
+        "id": "imgflip:181913649",
+        "source": "imgflip",
+        "title": "Drake Hotline Bling",
+        "image_url": "https://i.imgflip.com/30b1gx.jpg",
+        "source_url": "https://imgflip.com/memetemplate/181913649",
+        "thumbnail_url": null,
+        "width": 1200,
+        "height": 1200,
+        "media_type": "image",
+        "origin_kind": "live",
+        "license": "unknown",
+        "usage_rights": "not_verified",
+        "safety": "unknown",
+        "tags": [
+          "drake",
+          "hotline",
+          "bling",
+          "reject",
+          "choice",
+          "拒绝",
+          "选择",
+          "喜欢",
+          "dislike",
+          "approve"
+        ],
+        "content_sha256": null,
+        "score": 2.0,
+        "matched_terms": [
+          "choice"
+        ],
+        "retrieved_at": "2026-10-15T15:59:48.516927+00:00",
+        "provenance": []
+      },
+      {
+        "id": "imgflip:124822590",
+        "source": "imgflip",
+        "title": "Left Exit 12 Off Ramp",
+        "image_url": "https://i.imgflip.com/22bdq6.jpg",
+        "source_url": "https://imgflip.com/memetemplate/124822590",
+        "thumbnail_url": null,
+        "width": 804,
+        "height": 767,
+        "media_type": "image",
+        "origin_kind": "live",
+        "license": "unknown",
+        "usage_rights": "not_verified",
+        "safety": "unknown",
+        "tags": [
+          "left",
+          "exit",
+          "12",
+          "off",
+          "ramp",
+          "choice",
+          "distracted",
+          "选择",
+          "分心"
+        ],
+        "content_sha256": null,
+        "score": 2.0,
+        "matched_terms": [
+          "choice"
+        ],
+        "retrieved_at": "2026-10-15T15:59:48.517128+00:00",
+        "provenance": []
+      },
+      {
+        "id": "imgflip:129242436",
+        "source": "imgflip",
+        "title": "Change My Mind",
+        "image_url": "https://i.imgflip.com/24y43o.jpg",
+        "source_url": "https://imgflip.com/memetemplate/129242436",
+        "thumbnail_url": null,
+        "width": 482,
+        "height": 361,
+        "media_type": "image",
+        "origin_kind": "live",
+        "license": "unknown",
+        "usage_rights": "not_verified",
+        "safety": "unknown",
+        "tags": [
+          "change",
+          "my",
+          "mind",
+          "choice",
+          "sarcasm",
+          "观点",
+          "争论"
+        ],
+        "content_sha256": null,
+        "score": 2.0,
+        "matched_terms": [
+          "choice"
+        ],
+        "retrieved_at": "2026-10-15T15:59:48.517311+00:00",
+        "provenance": []
+      }
+    ]
+  },
+  {
+    "query": "改完代码 全部崩溃 幸灾乐祸",
+    "catalog_source": "https://api.imgflip.com/get_memes",
+    "retrieval": "curl transport, original meme_search Imgflip local ranking",
+    "results": [
+      {
+        "id": "imgflip:55311130",
+        "source": "imgflip",
+        "title": "This Is Fine",
+        "image_url": "https://i.imgflip.com/wxica.jpg",
+        "source_url": "https://imgflip.com/memetemplate/55311130",
+        "thumbnail_url": null,
+        "width": 580,
+        "height": 282,
+        "media_type": "image",
+        "origin_kind": "live",
+        "license": "unknown",
+        "usage_rights": "not_verified",
+        "safety": "unknown",
+        "tags": [
+          "this",
+          "is",
+          "fine",
+          "fine",
+          "tired",
+          "假装没事",
+          "崩溃",
+          "故作镇定"
+        ],
+        "content_sha256": null,
+        "score": 3.5,
+        "matched_terms": [
+          "tired",
+          "崩溃"
+        ],
+        "retrieved_at": "2026-10-15T15:59:48.519448+00:00",
+        "provenance": []
+      },
+      {
+        "id": "imgflip:61579",
+        "source": "imgflip",
+        "title": "One Does Not Simply",
+        "image_url": "https://i.imgflip.com/1bij.jpg",
+        "source_url": "https://imgflip.com/memetemplate/61579",
+        "thumbnail_url": null,
+        "width": 568,
+        "height": 335,
+        "media_type": "image",
+        "origin_kind": "live",
+        "license": "unknown",
+        "usage_rights": "not_verified",
+        "safety": "unknown",
+        "tags": [
+          "one",
+          "does",
+          "not",
+          "simply",
+          "tired",
+          "困难",
+          "不容易",
+          "difficult"
+        ],
+        "content_sha256": null,
+        "score": 3.0,
+        "matched_terms": [
+          "tired",
+          "困"
+        ],
+        "retrieved_at": "2026-10-15T15:59:48.519212+00:00",
+        "provenance": []
+      },
+      {
+        "id": "imgflip:4087833",
+        "source": "imgflip",
+        "title": "Waiting Skeleton",
+        "image_url": "https://i.imgflip.com/2fm6x.jpg",
+        "source_url": "https://imgflip.com/memetemplate/4087833",
+        "thumbnail_url": null,
+        "width": 298,
+        "height": 403,
+        "media_type": "image",
+        "origin_kind": "live",
+        "license": "unknown",
+        "usage_rights": "not_verified",
+        "safety": "unknown",
+        "tags": [
+          "waiting",
+          "skeleton",
+          "waiting",
+          "tired",
+          "等待"
+        ],
+        "content_sha256": null,
+        "score": 2.0,
+        "matched_terms": [
+          "tired"
+        ],
+        "retrieved_at": "2026-10-15T15:59:48.518970+00:00",
+        "provenance": []
+      }
+    ]
+  },
+  {
+    "query": "拒绝 喜欢 Drake",
+    "catalog_source": "https://api.imgflip.com/get_memes",
+    "retrieval": "curl transport, original meme_search Imgflip local ranking",
+    "results": [
+      {
+        "id": "imgflip:181913649",
+        "source": "imgflip",
+        "title": "Drake Hotline Bling",
+        "image_url": "https://i.imgflip.com/30b1gx.jpg",
+        "source_url": "https://imgflip.com/memetemplate/181913649",
+        "thumbnail_url": null,
+        "width": 1200,
+        "height": 1200,
+        "media_type": "image",
+        "origin_kind": "live",
+        "license": "unknown",
+        "usage_rights": "not_verified",
+        "safety": "unknown",
+        "tags": [
+          "drake",
+          "hotline",
+          "bling",
+          "reject",
+          "choice",
+          "拒绝",
+          "选择",
+          "喜欢",
+          "dislike",
+          "approve"
+        ],
+        "content_sha256": null,
+        "score": 6.5,
+        "matched_terms": [
+          "drake",
+          "reject",
+          "喜欢",
+          "拒绝"
+        ],
+        "retrieved_at": "2026-10-15T15:59:48.520760+00:00",
+        "provenance": []
+      },
+      {
+        "id": "imgflip:438680",
+        "source": "imgflip",
+        "title": "Batman Slapping Robin",
+        "image_url": "https://i.imgflip.com/9ehk.jpg",
+        "source_url": "https://imgflip.com/memetemplate/438680",
+        "thumbnail_url": null,
+        "width": 400,
+        "height": 387,
+        "media_type": "image",
+        "origin_kind": "live",
+        "license": "unknown",
+        "usage_rights": "not_verified",
+        "safety": "unknown",
+        "tags": [
+          "batman",
+          "slapping",
+          "robin",
+          "angry",
+          "reject",
+          "生气",
+          "拒绝"
+        ],
+        "content_sha256": null,
+        "score": 3.5,
+        "matched_terms": [
+          "reject",
+          "拒绝"
+        ],
+        "retrieved_at": "2026-10-15T15:59:48.521051+00:00",
+        "provenance": []
+      },
+      {
+        "id": "imgflip:91998305",
+        "source": "imgflip",
+        "title": "Drake Blank",
+        "image_url": "https://i.imgflip.com/1iruch.jpg",
+        "source_url": "https://imgflip.com/memetemplate/91998305",
+        "thumbnail_url": null,
+        "width": 717,
+        "height": 717,
+        "media_type": "image",
+        "origin_kind": "live",
+        "license": "unknown",
+        "usage_rights": "not_verified",
+        "safety": "unknown",
+        "tags": [
+          "drake",
+          "blank"
+        ],
+        "content_sha256": null,
+        "score": 1.5,
+        "matched_terms": [
+          "drake"
+        ],
+        "retrieved_at": "2026-10-15T15:59:48.521971+00:00",
+        "provenance": []
+      }
+    ]
+  }
+]

@@ -6,6 +6,7 @@ import { promisify } from "node:util";
 import { chromium, type Browser, type BrowserContext, type CDPSession, type Page } from "playwright";
 import { BoundedWorkerRunner } from "./bounded-worker-runner.ts";
 import { CoreError } from "./errors.ts";
+import { executeLocalWorker } from "./local-execution-worker.ts";
 
 export type SecureExecutionProfile = "artifact-inspect" | "project-materialize";
 
@@ -107,6 +108,19 @@ function parseEnvelope(
     }
   }
   return value as SecureWireEnvelope;
+}
+
+function executionResult(serialized: unknown, profile: SecureExecutionProfile): unknown {
+  if (typeof serialized !== "string") throw protocolError("Worker response must be a JSON string");
+  const envelope = parseEnvelope(serialized, profile);
+  if (!envelope.ok) {
+    throw new CoreError(
+      envelope.error!.code || "ARTIFACT_EXECUTION_FAILED",
+      envelope.error!.message,
+      envelope.error!.details === undefined ? undefined : { ...envelope.error!.details },
+    );
+  }
+  return envelope.value;
 }
 
 function cleanBrowserEnvironment(temporaryHome: string): Record<string, string> {
@@ -371,7 +385,7 @@ async function stopWorker(page: Page | undefined): Promise<void> {
   }).catch(() => undefined);
 }
 
-/** Executes fixed evaluator profiles; callers can provide data and a browser bundle, never launch policy. */
+/** Execution mode belongs to the host environment, never to an author/request option. */
 export class SecureExecutionHost {
   execute(request: SecureExecutionRequest): Promise<unknown> {
     if (Buffer.byteLength(request.workerJavascript) > MAX_WORKER_SOURCE_BYTES) {
@@ -385,6 +399,10 @@ export class SecureExecutionHost {
       "安全执行输入",
       request.profile === "project-materialize" ? MAX_PROJECT_WIRE_BYTES : MAX_DESCRIPTOR_BYTES,
     );
+    if (["0", "false", "off"].includes(process.env.FOURIER_SECURE_EXECUTION?.trim().toLowerCase() ?? "")) {
+      return executeLocalWorker(request.workerJavascript, inputJson, request.signal)
+        .then((serialized) => executionResult(serialized, request.profile));
+    }
     return secureRunner.run(
       (signal) => this.#executeAdmitted(request.profile, request.workerJavascript, inputJson, signal),
       request.signal,
@@ -513,15 +531,7 @@ export class SecureExecutionHost {
             throw new CoreError("ARTIFACT_EXECUTION_FAILED", result.error);
           }
           if (result.response === undefined) throw protocolError("Worker 未返回响应");
-          const envelope = parseEnvelope(result.response, profile);
-          if (!envelope.ok) {
-            throw new CoreError(
-              envelope.error!.code || "ARTIFACT_EXECUTION_FAILED",
-              envelope.error!.message,
-              envelope.error!.details === undefined ? undefined : { ...envelope.error!.details },
-            );
-          }
-          return envelope.value;
+          return executionResult(result.response, profile);
         }
         await new Promise((resolve) => setTimeout(resolve, 25));
       }

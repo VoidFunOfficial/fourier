@@ -1,0 +1,131 @@
+{
+  "id": "30-loop-homework",
+  "family": "Loop",
+  "variant": "homework",
+  "goal": "张三李四王五经过检查，未交作业被留下",
+  "firstParagraph": 168,
+  "lastParagraph": 176,
+  "durationFrames": 649,
+  "startFrame": 15421,
+  "beats": [
+    {
+      "paragraph": 168,
+      "start": 0.0,
+      "text": "听起来有点别扭。"
+    },
+    {
+      "paragraph": 169,
+      "start": 1.8,
+      "text": "换成人话，就是把名单里面的学生挨个拿出来处理。"
+    },
+    {
+      "paragraph": 170,
+      "start": 6.566666666666666,
+      "text": "比如说，我们班40个人。"
+    },
+    {
+      "paragraph": 171,
+      "start": 9.0,
+      "text": "现在辅导员让我统计一下谁没交作业。"
+    },
+    {
+      "paragraph": 172,
+      "start": 12.7,
+      "text": "我是不是得挨个看？"
+    },
+    {
+      "paragraph": 173,
+      "start": 14.7,
+      "text": "张三交了，跳过。"
+    },
+    {
+      "paragraph": 174,
+      "start": 16.266666666666666,
+      "text": "李四没交，记下来。"
+    },
+    {
+      "paragraph": 175,
+      "start": 18.066666666666666,
+      "text": "王五交了，跳过。"
+    },
+    {
+      "paragraph": 176,
+      "start": 19.633333333333333,
+      "text": "一直到最后一个人。"
+    }
+  ],
+  "cues": [
+    {
+      "id": "p168-00",
+      "paragraph": 168,
+      "text": "听起来有点别扭。",
+      "startFrame": 0,
+      "durationFrames": 54,
+      "plateWidth": 416
+    },
+    {
+      "id": "p169-00",
+      "paragraph": 169,
+      "text": "换成人话，就是把名单里面的学生挨个拿出来处理。",
+      "startFrame": 54,
+      "durationFrames": 143,
+      "plateWidth": 1016
+    },
+    {
+      "id": "p170-00",
+      "paragraph": 170,
+      "text": "比如说，我们班40个人。",
+      "startFrame": 197,
+      "durationFrames": 73,
+      "plateWidth": 540
+    },
+    {
+      "id": "p171-00",
+      "paragraph": 171,
+      "text": "现在辅导员让我统计一下谁没交作业。",
+      "startFrame": 270,
+      "durationFrames": 111,
+      "plateWidth": 776
+    },
+    {
+      "id": "p172-00",
+      "paragraph": 172,
+      "text": "我是不是得挨个看？",
+      "startFrame": 381,
+      "durationFrames": 60,
+      "plateWidth": 456
+    },
+    {
+      "id": "p173-00",
+      "paragraph": 173,
+      "text": "张三交了，跳过。",
+      "startFrame": 441,
+      "durationFrames": 47,
+      "plateWidth": 416
+    },
+    {
+      "id": "p174-00",
+      "paragraph": 174,
+      "text": "李四没交，记下来。",
+      "startFrame": 488,
+      "durationFrames": 54,
+      "plateWidth": 456
+    },
+    {
+      "id": "p175-00",
+      "paragraph": 175,
+      "text": "王五交了，跳过。",
+      "startFrame": 542,
+      "durationFrames": 47,
+      "plateWidth": 416
+    },
+    {
+      "id": "p176-00",
+      "paragraph": 176,
+      "text": "一直到最后一个人。",
+      "startFrame": 589,
+      "durationFrames": 60,
+      "plateWidth": 456
+    }
+  ]
+}

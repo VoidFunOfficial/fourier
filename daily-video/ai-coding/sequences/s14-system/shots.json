@@ -1,0 +1,136 @@
+[
+  {
+    "id": "49-outro-system",
+    "family": "Outro",
+    "variant": "system",
+    "goal": "简单模块连接成完整的软件城市",
+    "firstParagraph": 290,
+    "lastParagraph": 297,
+    "durationFrames": 950,
+    "startFrame": 27205,
+    "beats": [
+      {
+        "paragraph": 290,
+        "start": 0.0,
+        "text": "至于我们下一节课要聊什么？"
+      },
+      {
+        "paragraph": 291,
+        "start": 2.8333333333333335,
+        "text": "你可能已经发现了一个问题。"
+      },
+      {
+        "paragraph": 292,
+        "start": 5.666666666666667,
+        "text": "刚才这些程序都挺简单的。"
+      },
+      {
+        "paragraph": 293,
+        "start": 8.3,
+        "text": "但微信、淘宝、游戏，甚至现在的 AI Agent，动不动就是一大堆代码。"
+      },
+      {
+        "paragraph": 294,
+        "start": 14.433333333333334,
+        "text": "那这么复杂的东西，到底是怎么写出来的？"
+      },
+      {
+        "paragraph": 295,
+        "start": 18.333333333333332,
+        "text": "难道程序员真的一行一行，从头写到尾？"
+      },
+      {
+        "paragraph": 296,
+        "start": 22.033333333333335,
+        "text": "这事儿还真不是。"
+      },
+      {
+        "paragraph": 297,
+        "start": 23.833333333333332,
+        "text": "我们下一期聊聊，怎么把这些简单的代码组织起来，最后变成一个真正的软件系统。"
+      }
+    ],
+    "cues": [
+      {
+        "id": "p290-00",
+        "paragraph": 290,
+        "text": "至于我们下一节课要聊什么？",
+        "startFrame": 0,
+        "durationFrames": 85,
+        "plateWidth": 616
+      },
+      {
+        "id": "p291-00",
+        "paragraph": 291,
+        "text": "你可能已经发现了一个问题。",
+        "startFrame": 85,
+        "durationFrames": 85,
+        "plateWidth": 616
+      },
+      {
+        "id": "p292-00",
+        "paragraph": 292,
+        "text": "刚才这些程序都挺简单的。",
+        "startFrame": 170,
+        "durationFrames": 79,
+        "plateWidth": 576
+      },
+      {
+        "id": "p293-00",
+        "paragraph": 293,
+        "text": "但微信、淘宝、游戏，甚至现在的 AI Agent，",
+        "startFrame": 249,
+        "durationFrames": 111,
+        "plateWidth": 900
+      },
+      {
+        "id": "p293-01",
+        "paragraph": 293,
+        "text": "动不动就是一大堆代码。",
+        "startFrame": 360,
+        "durationFrames": 73,
+        "plateWidth": 536
+      },
+      {
+        "id": "p294-00",
+        "paragraph": 294,
+        "text": "那这么复杂的东西，到底是怎么写出来的？",
+        "startFrame": 433,
+        "durationFrames": 117,
+        "plateWidth": 856
+      },
+      {
+        "id": "p295-00",
+        "paragraph": 295,
+        "text": "难道程序员真的一行一行，从头写到尾？",
+        "startFrame": 550,
+        "durationFrames": 111,
+        "plateWidth": 816
+      },
+      {
+        "id": "p296-00",
+        "paragraph": 296,
+        "text": "这事儿还真不是。",
+        "startFrame": 661,
+        "durationFrames": 54,
+        "plateWidth": 416
+      },
+      {
+        "id": "p297-00",
+        "paragraph": 297,
+        "text": "我们下一期聊聊，怎么把这些简单的代码组织起来，",
+        "startFrame": 715,
+        "durationFrames": 143,
+        "plateWidth": 1016
+      },
+      {
+        "id": "p297-01",
+        "paragraph": 297,
+        "text": "最后变成一个真正的软件系统。",
+        "startFrame": 858,
+        "durationFrames": 92,
+        "plateWidth": 656
+      }
+    ]
+  }
+]

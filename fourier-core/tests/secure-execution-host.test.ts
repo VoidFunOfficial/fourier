@@ -1,8 +1,18 @@
-import { describe, expect, test } from "bun:test";
+import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { BoundedWorkerRunner } from "../src/bounded-worker-runner.ts";
 import { SecureExecutionHost } from "../src/secure-execution-host.ts";
 
 describe("secure execution", () => {
+  let previousMode: string | undefined;
+  beforeEach(() => {
+    previousMode = process.env.FOURIER_SECURE_EXECUTION;
+    process.env.FOURIER_SECURE_EXECUTION = "1";
+  });
+  afterEach(() => {
+    if (previousMode === undefined) delete process.env.FOURIER_SECURE_EXECUTION;
+    else process.env.FOURIER_SECURE_EXECUTION = previousMode;
+  });
+
   test("BoundedWorkerRunner enforces timeout and queue saturation", async () => {
     const runner = new BoundedWorkerRunner({ concurrency: 1, maxQueued: 0, timeoutMs: 25 });
     const running = runner.run(() => new Promise(() => {}));

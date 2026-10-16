@@ -42,6 +42,7 @@
     "test": "bun test",
     "test:dom": "RUN_DOM_TESTS=1 bun test tests/visual-timeline-runtime.dom.test.ts tests/dom-timeline.integration.test.ts",
     "test:integration": "RUN_DOM_TESTS=1 RUN_FFMPEG_TESTS=1 bun test tests/artifact-video-renderer.integration.test.ts",
+    "test:fast": "RUN_DOM_TESTS=1 RUN_FFMPEG_TESTS=1 bun test tests/fast-render.integration.test.ts",
     "prepack": "bun run typecheck && bun test && bun run test:dom && bun run build"
   },
   "dependencies": {

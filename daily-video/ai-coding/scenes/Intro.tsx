@@ -1,0 +1,16 @@
+import {Stage,Appear,Word,Timed,Tape,Packet,Insert,C,abs,motion,cue,type SceneViewProps} from '../components/Stage';
+import student from '../assets/nailong/student-laptop.png';
+import shock from '../assets/nailong/student-shock.png';
+import books from '../assets/nailong/student-books.png';
+import thumbs from '../assets/nailong/student-thumbs-up.png';
+import {Code} from '../components/Code';
+export function Intro({variant,beats,seconds}:SceneViewProps){
+ if(variant==='read'){
+  const read=cue(beats,31,5);
+  return <Stage><Timed end={read+.2}><Appear x={110} y={130} w={620}><img src={shock} style={{width:620,height:690,objectFit:'contain'}}/></Appear><Tape x={910} y={160} color={C.pale}>装环境</Tape><Tape x={1220} y={150} color={C.pale} rotate={2}>配编译器</Tape></Timed><Timed at={read+.25}><motion.img src={thumbs} initial={{scale:.96,y:12}} animate={[{scale:.96,y:12,offset:0},{scale:1,y:0,offset:.5},{scale:1,y:5,offset:.72},{scale:1,y:0,offset:1}]} transition={{delay:read+.25,duration:1.1}} style={{...abs,left:110,top:130,width:620,height:690,objectFit:'contain'}}/><Tape x={255} y={795} at={read+.5}>看懂代码</Tape></Timed><Code x={870} y={340} w={970} size={57} text={'age = 18\nif age >= 18:\n    print("成年")'} at={0} marks={[{line:1,text:"if",at:read,kind:"underline"}]}/></Stage>;
+ }
+
+ if(variant==='fear')return <Stage dark><Appear x={610} y={60} w={660}><motion.img src={books} animate={[{rotate:-2,y:0,offset:0},{rotate:2,y:0,offset:.45},{rotate:-1,y:6,offset:1}]} transition={{duration:seconds,ease:'linear'}} style={{width:660,height:805,objectFit:'contain'}}/></Appear>{['template<typename T>','std::vector<T>','for student in students:','if age >= 18:','int main() {','print("Hello World")'].map((s,i)=><motion.div key={s} initial={{x:i%2?-300:300,opacity:0,rotate:0}} animate={[{x:i%2?80:-80,opacity:0,rotate:0,offset:0},{x:0,opacity:.7,rotate:i%2?9:-9,offset:.2},{x:i%2?12:-12,opacity:1,rotate:i%2?6:-6,offset:1}]} transition={{delay:i*.3,duration:Math.max(2,seconds-i*.3),ease:'linear'}} style={{...abs,left:i%2?1300:60,top:110+i%3*245,width:550,fontSize:34,padding:'14px 18px',background:'#30362a',borderRadius:10,color:i%2?'#d6846f':'#bbb9a7'}}>{s}</motion.div>)}</Stage>;
+ if(variant==='start')return <Stage><motion.img src={books} initial={{x:0,scale:1}} animate={{x:40,scale:.97}} transition={{duration:seconds,ease:[.22,1,.36,1]}} style={{...abs,left:70,top:120,width:650,height:700,objectFit:'contain'}}/>{Array.from({length:8},(_,i)=><motion.div key={i} initial={{x:0,rotate:i*2}} animate={{x:1000,rotate:30+i*3,opacity:0}} transition={{delay:cue(beats,279,4)+i*.1,duration:1.2}} style={{...abs,left:1250,top:170+i*28,width:400,height:75,background:i%2?C.olive:C.pale,border:'2px solid #b7b0a2'}}/>)}<Code text={'age = 18\nprint(age)'} x={1100} y={390} w={780} size={66} at={cue(beats,279,seconds*.65)+.7}/></Stage>;
+ return <Stage><Appear x={95} y={120} w={660}><img src={student} style={{width:660,height:720,objectFit:'contain'}}/></Appear><Appear x={800} y={210} w={960} scale><div style={{height:300,borderRadius:22,border:`8px solid ${C.ink}`,background:"#fffaf0",boxShadow:"0 18px 0 #bcb6a7",padding:"60px 55px"}}><div style={{fontSize:36,color:C.gray}}>AI 时代的</div><div style={{fontSize:84}}>Programming</div></div></Appear><Code text={'print("Hello World")'} x={810} y={570} w={1020} size={54} at={cue(beats,26,1.5)}/></Stage>;
+}

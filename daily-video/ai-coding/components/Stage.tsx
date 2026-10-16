@@ -1,0 +1,44 @@
+// Stage / Draw adapted from example-ad-apple. Motion stays native to Fourier.
+import {defineReact,defineSchema,field,loadFont,FourierMotion,motion,useFourierContext,createContext,useContext,type ReactNode,type CSSProperties,type FourierMotionTarget} from '@fourier-video/sdk';
+import heiti from '../assets/fonts/heiti-subset.ttf';
+import mont from '../assets/fonts/montserrat-subset.ttf';
+import song from '../assets/fonts/song-subset.ttf';
+export const H=loadFont(heiti),M=loadFont(mont),S=loadFont(song);
+export const C={paper:'#f4f0e7',ink:'#252820',red:'#cd5039',olive:'#758252',pale:'#e5dfd1',gray:'#858777',green:'#cbd69b'};
+export const ease=[.22,1,.36,1] as const;
+export const abs={position:'absolute'} as const;
+export type Beat={paragraph:number;start:number;text:string};
+export type SceneViewProps={variant:string;beats:Beat[];seconds:number};
+const Shot=createContext({name:'',seconds:10,beats:[] as Beat[]});
+export function cue(beats:Beat[],p:number,fallback=0){return beats.find(b=>b.paragraph===p)?.start??fallback;}
+export function Stage({children,dark,camera,grid=false}:{children:ReactNode;dark?:boolean;camera?:readonly FourierMotionTarget[];grid?:boolean}){
+ const {width,height}=useFourierContext();const shot=useContext(Shot);
+ const night=dark??/reaction|language|function|outro|intro-fear|ai-before|loop-thousand/.test(shot.name);
+ const line=night?'#c3d9ae12':'#4d523b09';
+ // Adjacent explanations retain their composition; the subject settles then breathes.
+ const cut=/reaction|outro/.test(shot.name),truck=/loop|average/.test(shot.name);
+ const frames=camera??[{scale:cut?1.055:1.012,x:truck?24:0,y:cut?10:0,offset:0,easing:'cubic-bezier(.22,1,.36,1)'},{scale:1,x:0,y:0,offset:Math.min(.12,.48/shot.seconds)},{scale:cut?1.025:1.008,x:truck?-12:0,y:-3,offset:1}];
+ return <FourierMotion><div style={{position:'relative',width,height,overflow:'hidden',fontFamily:`${M},${H}`,color:night?C.paper:C.ink,background:night?C.ink:C.paper,...({'--ink':night?C.paper:C.ink,'--accent':night?C.green:C.red,'--string':night?'#c3d99c':C.olive,'--grid':line,'--code-surface':night?'#30362a':'#fffaf2','--label-surface':night?'#30362a':'#fffaf2'} as CSSProperties)}}>
+ <style>{`*{box-sizing:border-box}pre{margin:0;font:inherit}img{display:block}svg{overflow:visible}`}</style>
+ <div style={{position:'absolute',width:1920,height:1080,transform:`scale(${width/1920},${height/1080})`,transformOrigin:'0 0'}}>
+ {grid&&<><div style={{...abs,inset:0,backgroundImage:`linear-gradient(${line} 1px,transparent 1px),linear-gradient(90deg,${line} 1px,transparent 1px)`,backgroundSize:'72px 72px',maskImage:'linear-gradient(#0009,#0003)'}}/>{night&&<div style={{...abs,left:-800,top:620,width:3520,height:1000,transform:'perspective(850px) rotateX(60deg)',transformOrigin:'50% 0',backgroundImage:`linear-gradient(#bded6320 1px,transparent 1px),linear-gradient(90deg,#bded6320 1px,transparent 1px)`,backgroundSize:'100px 100px',maskImage:'linear-gradient(#0007,transparent 65%)'}}/>}</>}
+ <div style={{...abs,inset:0,background:night?'radial-gradient(ellipse at 45% 45%,#51583a55,transparent 68%)':'radial-gradient(ellipse at 50% 35%,#fffdf7 0%,#f4f0e7 62%,#dfd5c150 100%)'}}/>
+ <motion.div animate={frames} transition={{duration:shot.seconds,ease:'linear',fill:'both'}} style={{...abs,width:1920,height:926,transformOrigin:'960px 460px'}}>{children}</motion.div>
+ <div style={{...abs,left:0,right:0,bottom:0,height:185,pointerEvents:'none',background:`linear-gradient(transparent,${night?'#25282036':'#f4f0e736'})`}}/>
+ </div></div></FourierMotion>;
+}
+export function makeVisual(name:string,View:(p:SceneViewProps)=>ReactNode,variant:string){return defineReact({name:`Scene${name}`,schema:defineSchema({beats:field.string({default:'[]'}),seconds:field.number({default:10,min:.1,max:180})}),component({props}){const beats=JSON.parse(props.beats);return <Shot.Provider value={{name,seconds:props.seconds,beats}}><View variant={variant} beats={beats} seconds={props.seconds}/></Shot.Provider>;},designPreview(){return {props:{beats:'[]',seconds:10},composition:{width:1920,height:1080,durationSeconds:10},player:{background:C.paper,loop:true}};}});}
+export function Appear({children,at=0,x=0,y=0,w,style={},scale=false}:{children:ReactNode;at?:number;x?:number;y?:number;w?:number;style?:CSSProperties;scale?:boolean}){return <motion.div initial={{opacity:0,y:scale?0:24,scale:scale?.82:.99,rotate:scale?-2:0}} animate={[{opacity:0,y:scale?0:24,scale:scale?.82:.99,rotate:scale?-2:0,offset:0},{opacity:1,y:-3,scale:scale?1.025:1,rotate:scale?.4:0,offset:.65},{opacity:1,y:0,scale:1,rotate:0,offset:1}]} transition={{delay:at,duration:scale?.5:.4,ease,fill:'both'}} style={{...abs,left:x,top:y,width:w,...style}}>{children}</motion.div>;}
+export function Timed({children,at=0,end,style={}}:{children:ReactNode;at?:number;end?:number;style?:CSSProperties}){const duration=end===undefined?.16:Math.max(.3,end-at);return <motion.div animate={end===undefined?[{opacity:0,offset:0},{opacity:1,offset:1}]:[{opacity:0,offset:0},{opacity:1,offset:Math.min(.1,.12/duration)},{opacity:1,offset:Math.max(.91,1-.1/duration)},{opacity:0,offset:1}]} transition={{delay:at,duration,ease:'linear',fill:'both'}} style={{...abs,inset:0,...style}}>{children}</motion.div>;}
+export function Word({children,x=0,y=0,size=64,color,at=0,w=1500,style={}}:{children:ReactNode;x?:number;y?:number;size?:number;color?:string;at?:number;w?:number;style?:CSSProperties}){return <Appear at={at} x={x} y={y} w={w} style={{fontSize:size,lineHeight:1.25,letterSpacing:'-.025em',color,zIndex:3,...style}}><span style={{display:'inline-block',padding:'.1em .23em .14em',background:'var(--label-surface)',borderRadius:9,boxShadow:'0 7px 18px #151a100a'}}>{children}</span></Appear>;}
+export function Draw({d,at=0,duration=.65,color=C.red,width=6}:{d:string;at?:number;duration?:number;color?:string;width?:number}){return <motion.path d={d} pathLength={1} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" initial={{strokeDashoffset:1}} animate={{strokeDashoffset:0}} transition={{delay:at,duration,ease,fill:'both'}} style={{strokeDasharray:1}}/>;}
+export function Arrow({x1,y1,x2,y2,at=0,color=C.red}:{x1:number;y1:number;x2:number;y2:number;at?:number;color?:string}){
+ const a=Math.atan2(y2-y1,x2-x1),n=18;
+ return <svg style={{...abs,inset:0,width:1920,height:926}}><Draw d={`M${x1} ${y1} C ${(x1+x2)/2} ${y1}, ${(x1+x2)/2} ${y2}, ${x2} ${y2}`} at={at} color={color}/><Draw d={`M${x2-n*Math.cos(a-.6)} ${y2-n*Math.sin(a-.6)} L${x2} ${y2} L${x2-n*Math.cos(a+.6)} ${y2-n*Math.sin(a+.6)}`} at={at+.45} duration={.22} color={color}/></svg>;
+}
+/** A compact piece of tape attached to a specific object, never a chapter title. */
+export function Tape({children,x,y,at=0,rotate=-3,color=C.green}:{children:ReactNode;x:number;y:number;at?:number;rotate?:number;color?:string}){return <motion.div initial={{scale:1.4,rotate:rotate-9,opacity:0}} animate={{scale:1,rotate,opacity:1}} transition={{delay:at,duration:.28,ease,fill:'both'}} style={{...abs,left:x,top:y,padding:'12px 22px',fontSize:36,color:C.ink,background:color,boxShadow:'5px 8px 0 #0002',whiteSpace:'nowrap'}}>{children}</motion.div>;}
+/** A reaction insert punctuates one narrated beat, then leaves the stage. */
+export function Insert({src,at=0,hold=2.4,x=1390,y=440,w=390,h,rotate=5,children}:{src:string;at?:number;hold?:number;x?:number;y?:number;w?:number;h?:number;rotate?:number;children?:ReactNode}){return <motion.div animate={[{opacity:0,y:55,scale:.72,rotate:rotate-10,offset:0,easing:'cubic-bezier(.16,1,.3,1)'},{opacity:1,y:-7,scale:1.035,rotate,offset:.12},{opacity:1,y:0,scale:1,rotate,offset:.2},{opacity:1,y:0,scale:1,rotate,offset:.85,easing:'cubic-bezier(.5,0,.8,.4)'},{opacity:0,y:65,scale:.9,rotate:rotate+8,offset:1}]} transition={{delay:at,duration:hold,ease:'linear',fill:'both'}} style={{...abs,left:x,top:y,width:w,zIndex:9,filter:'drop-shadow(0 14px 18px #0003)'}}><img src={src} style={{width:w,height:h,maxHeight:h??410,objectFit:h?'cover':'contain',objectPosition:'center bottom',background:C.paper,border:'7px solid #f4f0e7',borderRadius:10}}/>{children}</motion.div>;}
+export function Packet({children,from,to,at=0,duration=1,color=C.red}:{children?:ReactNode;from:[number,number];to:[number,number];at?:number;duration?:number;color?:string}){return <motion.div animate={[{x:0,y:0,scale:.6,opacity:0,offset:0},{x:0,y:0,scale:1,opacity:1,offset:.13},{x:to[0]-from[0],y:to[1]-from[1],scale:1,opacity:1,offset:.85},{x:to[0]-from[0],y:to[1]-from[1],scale:.7,opacity:0,offset:1}]} transition={{delay:at,duration,ease:'linear',fill:'both'}} style={{...abs,left:from[0],top:from[1],padding:children?'15px 24px':0,width:children?undefined:20,height:children?undefined:20,borderRadius:children?6:10,background:color,color:C.paper,fontSize:37,whiteSpace:'nowrap',zIndex:4}}>{children}</motion.div>;}
+export {motion};

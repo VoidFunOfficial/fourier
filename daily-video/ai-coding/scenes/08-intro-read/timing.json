@@ -1,0 +1,79 @@
+{
+  "id": "08-intro-read",
+  "family": "Intro",
+  "variant": "read",
+  "goal": "环境安装被推开，代码成为可拆解对象",
+  "firstParagraph": 28,
+  "lastParagraph": 32,
+  "durationFrames": 361,
+  "startFrame": 3543,
+  "beats": [
+    {
+      "paragraph": 28,
+      "start": 0.0,
+      "text": "咱们今天不装环境，不配编译器。"
+    },
+    {
+      "paragraph": 29,
+      "start": 3.066666666666667,
+      "text": "也不搞什么第一节课必须写出一个 Hello World 的仪式感。"
+    },
+    {
+      "paragraph": 30,
+      "start": 8.266666666666667,
+      "text": "就干一件事。"
+    },
+    {
+      "paragraph": 31,
+      "start": 9.633333333333333,
+      "text": "看懂代码。"
+    },
+    {
+      "paragraph": 32,
+      "start": 10.833333333333334,
+      "text": "你先别笑。"
+    }
+  ],
+  "cues": [
+    {
+      "id": "p028-00",
+      "paragraph": 28,
+      "text": "咱们今天不装环境，不配编译器。",
+      "startFrame": 0,
+      "durationFrames": 92,
+      "plateWidth": 696
+    },
+    {
+      "id": "p029-00",
+      "paragraph": 29,
+      "text": "也不搞什么第一节课必须写出一个 Hello World 的仪式感。",
+      "startFrame": 92,
+      "durationFrames": 156,
+      "plateWidth": 1124
+    },
+    {
+      "id": "p030-00",
+      "paragraph": 30,
+      "text": "就干一件事。",
+      "startFrame": 248,
+      "durationFrames": 41,
+      "plateWidth": 336
+    },
+    {
+      "id": "p031-00",
+      "paragraph": 31,
+      "text": "看懂代码。",
+      "startFrame": 289,
+      "durationFrames": 36,
+      "plateWidth": 296
+    },
+    {
+      "id": "p032-00",
+      "paragraph": 32,
+      "text": "你先别笑。",
+      "startFrame": 325,
+      "durationFrames": 36,
+      "plateWidth": 296
+    }
+  ]
+}

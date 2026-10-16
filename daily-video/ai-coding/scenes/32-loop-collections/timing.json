@@ -1,0 +1,92 @@
+{
+  "id": "32-loop-collections",
+  "family": "Loop",
+  "variant": "collections",
+  "goal": "名单、数字、图片相继进入同一个遍历动作",
+  "firstParagraph": 183,
+  "lastParagraph": 188,
+  "durationFrames": 602,
+  "startFrame": 16566,
+  "beats": [
+    {
+      "paragraph": 183,
+      "start": 0.0,
+      "text": "你以后再看到 for，不用一上来就想什么循环变量、迭代器。"
+    },
+    {
+      "paragraph": 184,
+      "start": 5.4,
+      "text": "先看它到底在遍历什么东西。"
+    },
+    {
+      "paragraph": 185,
+      "start": 8.233333333333333,
+      "text": "是学生名单？"
+    },
+    {
+      "paragraph": 186,
+      "start": 9.6,
+      "text": "是一堆数字？"
+    },
+    {
+      "paragraph": 187,
+      "start": 10.966666666666667,
+      "text": "还是一个文件夹里的所有图片？"
+    },
+    {
+      "paragraph": 188,
+      "start": 14.033333333333333,
+      "text": "很多时候，光把这件事看明白，你就知道这段代码大概在干什么了。"
+    }
+  ],
+  "cues": [
+    {
+      "id": "p183-00",
+      "paragraph": 183,
+      "text": "你以后再看到 for，不用一上来就想什么循环变量、迭代器。",
+      "startFrame": 0,
+      "durationFrames": 162,
+      "plateWidth": 1154
+    },
+    {
+      "id": "p184-00",
+      "paragraph": 184,
+      "text": "先看它到底在遍历什么东西。",
+      "startFrame": 162,
+      "durationFrames": 85,
+      "plateWidth": 616
+    },
+    {
+      "id": "p185-00",
+      "paragraph": 185,
+      "text": "是学生名单？",
+      "startFrame": 247,
+      "durationFrames": 41,
+      "plateWidth": 336
+    },
+    {
+      "id": "p186-00",
+      "paragraph": 186,
+      "text": "是一堆数字？",
+      "startFrame": 288,
+      "durationFrames": 41,
+      "plateWidth": 336
+    },
+    {
+      "id": "p187-00",
+      "paragraph": 187,
+      "text": "还是一个文件夹里的所有图片？",
+      "startFrame": 329,
+      "durationFrames": 92,
+      "plateWidth": 656
+    },
+    {
+      "id": "p188-00",
+      "paragraph": 188,
+      "text": "很多时候，光把这件事看明白，你就知道这段代码大概在干什么了。",
+      "startFrame": 421,
+      "durationFrames": 181,
+      "plateWidth": 1296
+    }
+  ]
+}

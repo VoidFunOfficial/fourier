@@ -44,6 +44,7 @@ describe("render manifest", () => {
     expect(result.manifest.snapshots).toHaveLength(1);
     expect(result.manifest.profiles).toHaveLength(1);
     expect(result.manifest).toMatchObject({
+      renderMode: "deterministic",
       schemaVersion: 2,
       engine: { version: "2.0.0" },
       sdk: { version: "1.2.0", abiVersion: SDK_ABI_VERSION },
@@ -60,5 +61,9 @@ describe("render manifest", () => {
       snapshots: [{ snapshotId: "snapshot-1" }],
     });
     expect(await Bun.file(result.manifestPath).exists()).toBe(true);
+    const fast = await writeRenderManifest({ output, projectId: "manifest-test", totalFrames: 3, fps: 30,
+      executionRevision: PROJECT_EXECUTION_REVISION, sourceFingerprint: "project-fingerprint-1",
+      artifacts: [], fastRender: true, fastRenderSpeed: 8 });
+    expect(fast.manifest).toMatchObject({ renderMode: "fast", fastRenderSpeed: 8 });
   });
 });

@@ -331,11 +331,23 @@ export interface RenderDiagnostic {
   details?: Record<string, unknown>;
 }
 
+export type VideoEncoder = "auto" | "libx264" | "h264_videotoolbox";
+
 export interface RenderOptions {
   output: string;
+  /** Experimental continuous capture. Defaults to the FAST_RENDER environment switch. */
+  fastRender?: boolean;
+  /** Logical clock multiplier. Defaults to FAST_RENDER_SPEED, then 4. */
+  fastRenderSpeed?: number;
   overwrite?: boolean;
   ffmpegPath?: string;
   ffprobePath?: string;
+  /** Defaults to libx264. Auto tries VideoToolbox on Apple Silicon unless crf/preset selects x264. */
+  videoEncoder?: VideoEncoder;
+  /** VideoToolbox quality, 1–100 (higher is better); independent of x264 CRF. */
+  videoQuality?: number;
+  /** FFmpeg filter threads; 0 uses FFmpeg's automatic selection. */
+  ffmpegThreads?: number;
   crf?: number;
   preset?: string;
   frameConcurrency?: number;

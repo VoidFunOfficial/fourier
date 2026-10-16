@@ -1,0 +1,100 @@
+{
+  "id": "10-language-human",
+  "family": "Language",
+  "variant": "human",
+  "goal": "符号与人类语言建立可视映射",
+  "firstParagraph": 39,
+  "lastParagraph": 44,
+  "durationFrames": 531,
+  "startFrame": 4488,
+  "beats": [
+    {
+      "paragraph": 39,
+      "start": 0.0,
+      "text": "但今天我们就试试，把这些东西直接翻译成人话。"
+    },
+    {
+      "paragraph": 40,
+      "start": 4.566666666666666,
+      "text": "看看它到底有多复杂。"
+    },
+    {
+      "paragraph": 41,
+      "start": 6.766666666666667,
+      "text": "先说编程。"
+    },
+    {
+      "paragraph": 42,
+      "start": 7.966666666666667,
+      "text": "Programming。"
+    },
+    {
+      "paragraph": 43,
+      "start": 9.166666666666666,
+      "text": "它到底是什么意思？"
+    },
+    {
+      "paragraph": 44,
+      "start": 11.166666666666666,
+      "text": "说白了，就是你想让电脑帮你干点什么事，你得想办法告诉它怎么干。"
+    }
+  ],
+  "cues": [
+    {
+      "id": "p039-00",
+      "paragraph": 39,
+      "text": "但今天我们就试试，把这些东西直接翻译成人话。",
+      "startFrame": 0,
+      "durationFrames": 137,
+      "plateWidth": 976
+    },
+    {
+      "id": "p040-00",
+      "paragraph": 40,
+      "text": "看看它到底有多复杂。",
+      "startFrame": 137,
+      "durationFrames": 66,
+      "plateWidth": 496
+    },
+    {
+      "id": "p041-00",
+      "paragraph": 41,
+      "text": "先说编程。",
+      "startFrame": 203,
+      "durationFrames": 36,
+      "plateWidth": 296
+    },
+    {
+      "id": "p042-00",
+      "paragraph": 42,
+      "text": "Programming。",
+      "startFrame": 239,
+      "durationFrames": 36,
+      "plateWidth": 375
+    },
+    {
+      "id": "p043-00",
+      "paragraph": 43,
+      "text": "它到底是什么意思？",
+      "startFrame": 275,
+      "durationFrames": 60,
+      "plateWidth": 456
+    },
+    {
+      "id": "p044-00",
+      "paragraph": 44,
+      "text": "说白了，就是你想让电脑帮你干点什么事，",
+      "startFrame": 335,
+      "durationFrames": 117,
+      "plateWidth": 856
+    },
+    {
+      "id": "p044-01",
+      "paragraph": 44,
+      "text": "你得想办法告诉它怎么干。",
+      "startFrame": 452,
+      "durationFrames": 79,
+      "plateWidth": 576
+    }
+  ]
+}

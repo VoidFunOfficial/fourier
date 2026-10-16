@@ -1,0 +1,74 @@
+{
+  "id": "46-ai-boundary",
+  "family": "AI",
+  "variant": "boundary",
+  "goal": "59、60、61过闸，修正小于等于的边界",
+  "firstParagraph": 271,
+  "lastParagraph": 274,
+  "durationFrames": 517,
+  "startFrame": 24763,
+  "beats": [
+    {
+      "paragraph": 271,
+      "start": 0.0,
+      "text": "你甚至可以跟 AI 说："
+    },
+    {
+      "paragraph": 272,
+      "start": 2.2,
+      "text": "等一下，我要的是小于60分的人，不是小于等于60分。"
+    },
+    {
+      "paragraph": 273,
+      "start": 7.4,
+      "text": "把这个条件改一下。"
+    },
+    {
+      "paragraph": 274,
+      "start": 9.4,
+      "text": "这跟你完全看不懂代码，只能反复跟 AI 说“怎么又错了，你再改改”，差别还是挺大的。"
+    }
+  ],
+  "cues": [
+    {
+      "id": "p271-00",
+      "paragraph": 271,
+      "text": "你甚至可以跟 AI 说：",
+      "startFrame": 0,
+      "durationFrames": 66,
+      "plateWidth": 476
+    },
+    {
+      "id": "p272-00",
+      "paragraph": 272,
+      "text": "等一下，我要的是小于60分的人，不是小于等于60分。",
+      "startFrame": 66,
+      "durationFrames": 156,
+      "plateWidth": 1065
+    },
+    {
+      "id": "p273-00",
+      "paragraph": 273,
+      "text": "把这个条件改一下。",
+      "startFrame": 222,
+      "durationFrames": 60,
+      "plateWidth": 456
+    },
+    {
+      "id": "p274-00",
+      "paragraph": 274,
+      "text": "这跟你完全看不懂代码，只能反复跟 AI 说“怎么又错了，",
+      "startFrame": 282,
+      "durationFrames": 156,
+      "plateWidth": 1116
+    },
+    {
+      "id": "p274-01",
+      "paragraph": 274,
+      "text": "你再改改”，差别还是挺大的。",
+      "startFrame": 438,
+      "durationFrames": 79,
+      "plateWidth": 656
+    }
+  ]
+}

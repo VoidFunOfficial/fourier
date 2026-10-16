@@ -1,0 +1,100 @@
+{
+  "id": "47-intro-start",
+  "family": "Intro",
+  "variant": "start",
+  "goal": "小鸭走近代码，书本压力退出",
+  "firstParagraph": 275,
+  "lastParagraph": 280,
+  "durationFrames": 956,
+  "startFrame": 25280,
+  "beats": [
+    {
+      "paragraph": 275,
+      "start": 0.0,
+      "text": "当然，只会读这几行代码，还远远谈不上能独立开发软件。"
+    },
+    {
+      "paragraph": 276,
+      "start": 5.2,
+      "text": "但它是个开始。"
+    },
+    {
+      "paragraph": 277,
+      "start": 6.766666666666667,
+      "text": "而且我觉得，这个开始完全可以比以前轻松很多。"
+    },
+    {
+      "paragraph": 278,
+      "start": 11.333333333333334,
+      "text": "你没必要因为自己没学过 C++，就觉得没资格做一个软件。"
+    },
+    {
+      "paragraph": 279,
+      "start": 16.733333333333334,
+      "text": "也没必要为了学编程，先把一本几百页的教材从头背到尾。"
+    },
+    {
+      "paragraph": 280,
+      "start": 22.133333333333333,
+      "text": "至少对于零基础入门来说，先搞清楚程序在表达什么，再去学习怎么写、怎么运行、怎么调试，是完全可行的。"
+    }
+  ],
+  "cues": [
+    {
+      "id": "p275-00",
+      "paragraph": 275,
+      "text": "当然，只会读这几行代码，还远远谈不上能独立开发软件。",
+      "startFrame": 0,
+      "durationFrames": 156,
+      "plateWidth": 1136
+    },
+    {
+      "id": "p276-00",
+      "paragraph": 276,
+      "text": "但它是个开始。",
+      "startFrame": 156,
+      "durationFrames": 47,
+      "plateWidth": 376
+    },
+    {
+      "id": "p277-00",
+      "paragraph": 277,
+      "text": "而且我觉得，这个开始完全可以比以前轻松很多。",
+      "startFrame": 203,
+      "durationFrames": 137,
+      "plateWidth": 976
+    },
+    {
+      "id": "p278-00",
+      "paragraph": 278,
+      "text": "你没必要因为自己没学过 C++，就觉得没资格做一个软件。",
+      "startFrame": 340,
+      "durationFrames": 162,
+      "plateWidth": 1143
+    },
+    {
+      "id": "p279-00",
+      "paragraph": 279,
+      "text": "也没必要为了学编程，先把一本几百页的教材从头背到尾。",
+      "startFrame": 502,
+      "durationFrames": 162,
+      "plateWidth": 1136
+    },
+    {
+      "id": "p280-00",
+      "paragraph": 280,
+      "text": "至少对于零基础入门来说，先搞清楚程序在表达什么，",
+      "startFrame": 664,
+      "durationFrames": 149,
+      "plateWidth": 1056
+    },
+    {
+      "id": "p280-01",
+      "paragraph": 280,
+      "text": "再去学习怎么写、怎么运行、怎么调试，是完全可行的。",
+      "startFrame": 813,
+      "durationFrames": 143,
+      "plateWidth": 1096
+    }
+  ]
+}

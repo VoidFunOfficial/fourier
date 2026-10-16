@@ -1,0 +1,364 @@
+[
+  {
+    "id": "01-archive-intro",
+    "family": "Archive",
+    "variant": "intro",
+    "goal": "老教学片与课堂投影快速匹配切换",
+    "firstParagraph": 0,
+    "lastParagraph": 2,
+    "durationFrames": 314,
+    "startFrame": 0,
+    "beats": [
+      {
+        "paragraph": 0,
+        "start": 0.0,
+        "text": "我不知道你们有没有看过一种东西。"
+      },
+      {
+        "paragraph": 1,
+        "start": 3.5,
+        "text": "叫清朝老片。"
+      },
+      {
+        "paragraph": 2,
+        "start": 4.866666666666666,
+        "text": "就是以前学校上物理课、化学课，老师给你放的那种实验视频。"
+      }
+    ],
+    "cues": [
+      {
+        "id": "p000-00",
+        "paragraph": 0,
+        "text": "我不知道你们有没有看过一种东西。",
+        "startFrame": 0,
+        "durationFrames": 105,
+        "plateWidth": 736
+      },
+      {
+        "id": "p001-00",
+        "paragraph": 1,
+        "text": "叫清朝老片。",
+        "startFrame": 105,
+        "durationFrames": 41,
+        "plateWidth": 336
+      },
+      {
+        "id": "p002-00",
+        "paragraph": 2,
+        "text": "就是以前学校上物理课、化学课，老师给你放的那种实验视频。",
+        "startFrame": 146,
+        "durationFrames": 168,
+        "plateWidth": 1216
+      }
+    ]
+  },
+  {
+    "id": "02-archive-lab",
+    "family": "Archive",
+    "variant": "lab",
+    "goal": "旧片细节推进，实验器材与噪点特写",
+    "firstParagraph": 3,
+    "lastParagraph": 6,
+    "durationFrames": 497,
+    "startFrame": 314,
+    "beats": [
+      {
+        "paragraph": 3,
+        "start": 0.0,
+        "text": "画质特别感人。"
+      },
+      {
+        "paragraph": 4,
+        "start": 1.5666666666666667,
+        "text": "整个画面灰蒙蒙的，里面的人穿着不知道哪个年代的实验服，拿着一套感觉已经快进博物馆的仪器。"
+      },
+      {
+        "paragraph": 5,
+        "start": 10.866666666666667,
+        "text": "然后老师在旁边特别认真地说："
+      },
+      {
+        "paragraph": 6,
+        "start": 13.933333333333334,
+        "text": "同学们，注意观察实验现象。"
+      }
+    ],
+    "cues": [
+      {
+        "id": "p003-00",
+        "paragraph": 3,
+        "text": "画质特别感人。",
+        "startFrame": 0,
+        "durationFrames": 47,
+        "plateWidth": 376
+      },
+      {
+        "id": "p004-00",
+        "paragraph": 4,
+        "text": "整个画面灰蒙蒙的，里面的人穿着不知道哪个年代的实验服，",
+        "startFrame": 47,
+        "durationFrames": 168,
+        "plateWidth": 1176
+      },
+      {
+        "id": "p004-01",
+        "paragraph": 4,
+        "text": "拿着一套感觉已经快进博物馆的仪器。",
+        "startFrame": 215,
+        "durationFrames": 111,
+        "plateWidth": 776
+      },
+      {
+        "id": "p005-00",
+        "paragraph": 5,
+        "text": "然后老师在旁边特别认真地说：",
+        "startFrame": 326,
+        "durationFrames": 92,
+        "plateWidth": 656
+      },
+      {
+        "id": "p006-00",
+        "paragraph": 6,
+        "text": "同学们，注意观察实验现象。",
+        "startFrame": 418,
+        "durationFrames": 79,
+        "plateWidth": 616
+      }
+    ]
+  },
+  {
+    "id": "03-reaction-noise",
+    "family": "Reaction",
+    "variant": "noise",
+    "goal": "放大噪点与困惑小鸭反应",
+    "firstParagraph": 7,
+    "lastParagraph": 8,
+    "durationFrames": 178,
+    "startFrame": 811,
+    "beats": [
+      {
+        "paragraph": 7,
+        "start": 0.0,
+        "text": "我观察什么？"
+      },
+      {
+        "paragraph": 8,
+        "start": 1.3666666666666667,
+        "text": "我连哪个是实验现象，哪个是视频噪点都分不清。"
+      }
+    ],
+    "cues": [
+      {
+        "id": "p007-00",
+        "paragraph": 7,
+        "text": "我观察什么？",
+        "startFrame": 0,
+        "durationFrames": 41,
+        "plateWidth": 336
+      },
+      {
+        "id": "p008-00",
+        "paragraph": 8,
+        "text": "我连哪个是实验现象，哪个是视频噪点都分不清。",
+        "startFrame": 41,
+        "durationFrames": 137,
+        "plateWidth": 976
+      }
+    ]
+  },
+  {
+    "id": "04-archive-ppt",
+    "family": "Archive",
+    "variant": "ppt",
+    "goal": "复刻课堂投影在透视中不断堆高",
+    "firstParagraph": 9,
+    "lastParagraph": 15,
+    "durationFrames": 597,
+    "startFrame": 989,
+    "beats": [
+      {
+        "paragraph": 9,
+        "start": 0.0,
+        "text": "还有一种东西，大学 C 语言 PPT。"
+      },
+      {
+        "paragraph": 10,
+        "start": 3.2666666666666666,
+        "text": "这个更重量级。"
+      },
+      {
+        "paragraph": 11,
+        "start": 4.833333333333333,
+        "text": "第一页，C 语言的发展历史。"
+      },
+      {
+        "paragraph": 12,
+        "start": 7.666666666666667,
+        "text": "第二页，C 语言的特点。"
+      },
+      {
+        "paragraph": 13,
+        "start": 10.1,
+        "text": "第三页，C 语言的数据类型。"
+      },
+      {
+        "paragraph": 14,
+        "start": 12.933333333333334,
+        "text": "然后 C89、C99，整型、浮点型、字符型。"
+      },
+      {
+        "paragraph": 15,
+        "start": 16.2,
+        "text": "再给你讲一大堆关键字、标识符、运算符。"
+      }
+    ],
+    "cues": [
+      {
+        "id": "p009-00",
+        "paragraph": 9,
+        "text": "还有一种东西，大学 C 语言 PPT。",
+        "startFrame": 0,
+        "durationFrames": 98,
+        "plateWidth": 716
+      },
+      {
+        "id": "p010-00",
+        "paragraph": 10,
+        "text": "这个更重量级。",
+        "startFrame": 98,
+        "durationFrames": 47,
+        "plateWidth": 376
+      },
+      {
+        "id": "p011-00",
+        "paragraph": 11,
+        "text": "第一页，C 语言的发展历史。",
+        "startFrame": 145,
+        "durationFrames": 85,
+        "plateWidth": 616
+      },
+      {
+        "id": "p012-00",
+        "paragraph": 12,
+        "text": "第二页，C 语言的特点。",
+        "startFrame": 230,
+        "durationFrames": 73,
+        "plateWidth": 536
+      },
+      {
+        "id": "p013-00",
+        "paragraph": 13,
+        "text": "第三页，C 语言的数据类型。",
+        "startFrame": 303,
+        "durationFrames": 85,
+        "plateWidth": 616
+      },
+      {
+        "id": "p014-00",
+        "paragraph": 14,
+        "text": "然后 C89、C99，整型、浮点型、字符型。",
+        "startFrame": 388,
+        "durationFrames": 98,
+        "plateWidth": 853
+      },
+      {
+        "id": "p015-00",
+        "paragraph": 15,
+        "text": "再给你讲一大堆关键字、标识符、运算符。",
+        "startFrame": 486,
+        "durationFrames": 111,
+        "plateWidth": 856
+      }
+    ]
+  },
+  {
+    "id": "05-reaction-archaeology",
+    "family": "Reaction",
+    "variant": "archaeology",
+    "goal": "C89与C99化作出土标签，困惑反应",
+    "firstParagraph": 16,
+    "lastParagraph": 19,
+    "durationFrames": 770,
+    "startFrame": 1586,
+    "beats": [
+      {
+        "paragraph": 16,
+        "start": 0.0,
+        "text": "我寻思，哥们儿，我就是想学个编程，怎么上来先给我讲计算机考古史？"
+      },
+      {
+        "paragraph": 17,
+        "start": 6.533333333333333,
+        "text": "不是说这些东西不重要啊。"
+      },
+      {
+        "paragraph": 18,
+        "start": 9.166666666666666,
+        "text": "C 语言当然重要，C99 也不是什么不能用的老古董。"
+      },
+      {
+        "paragraph": 19,
+        "start": 14.133333333333333,
+        "text": "主要是你得考虑一下，一个刚上大学，之前可能连代码长什么样都不知道的人，第一节课听这些东西，他到底能听进去多少？"
+      }
+    ],
+    "cues": [
+      {
+        "id": "p016-00",
+        "paragraph": 16,
+        "text": "我寻思，哥们儿，我就是想学个编程，",
+        "startFrame": 0,
+        "durationFrames": 98,
+        "plateWidth": 776
+      },
+      {
+        "id": "p016-01",
+        "paragraph": 16,
+        "text": "怎么上来先给我讲计算机考古史？",
+        "startFrame": 98,
+        "durationFrames": 98,
+        "plateWidth": 696
+      },
+      {
+        "id": "p017-00",
+        "paragraph": 17,
+        "text": "不是说这些东西不重要啊。",
+        "startFrame": 196,
+        "durationFrames": 79,
+        "plateWidth": 576
+      },
+      {
+        "id": "p018-00",
+        "paragraph": 18,
+        "text": "C 语言当然重要，C99 也不是什么不能用的老古董。",
+        "startFrame": 275,
+        "durationFrames": 149,
+        "plateWidth": 1020
+      },
+      {
+        "id": "p019-00",
+        "paragraph": 19,
+        "text": "主要是你得考虑一下，一个刚上大学，",
+        "startFrame": 424,
+        "durationFrames": 105,
+        "plateWidth": 776
+      },
+      {
+        "id": "p019-01",
+        "paragraph": 19,
+        "text": "之前可能连代码长什么样都不知道的人，第一节课听这些东西，",
+        "startFrame": 529,
+        "durationFrames": 175,
+        "plateWidth": 1216
+      },
+      {
+        "id": "p019-02",
+        "paragraph": 19,
+        "text": "他到底能听进去多少？",
+        "startFrame": 704,
+        "durationFrames": 66,
+        "plateWidth": 496
+      }
+    ]
+  }
+]

@@ -1,7 +1,8 @@
 import { existsSync } from "node:fs";
 import { mkdir, rename, rm } from "node:fs/promises";
 import { basename, dirname, extname, join, resolve } from "node:path";
-import { fail } from "./errors.ts";
+import { fail, RenderEngineError } from "./errors.ts";
+import { invalidateVideoToolboxProbe, probeVideoToolbox, resolveFfmpegEncoding, resolveFfmpegThreads, resolveVideoEncoder } from "./ffmpeg-encoding.ts";
 import { emitDiagnostic, traceOperation } from "./render-diagnostics.ts";
 import { evaluateVisualPlacement } from "./modifiers.ts";
 import {
@@ -121,7 +122,7 @@ function atempoFilters(rate: number): string[] {
   return factors.map((factor) => `atempo=${decimal(factor)}`);
 }
 
-function videoTimingFilters(project: ResolvedProject, node: VideoNode): string[] {
+function videoTimingFilters(project: ResolvedProject, node: VideoNode, pixelFormat = "rgba"): string[] {
   const sourceStart = node.inFrame / project.canvas.fps;
   const sourceDuration = (node.durationFrames / project.canvas.fps) * node.rate;
   return [
@@ -130,7 +131,7 @@ function videoTimingFilters(project: ResolvedProject, node: VideoNode): string[]
     `fps=${project.canvas.fpsSource}`,
     `trim=end_frame=${node.durationFrames}`,
     "setpts=PTS-STARTPTS",
-    "format=rgba",
+    `format=${pixelFormat}`,
     ...fitFilter(node.fit, node.width, node.height),
   ];
 }
@@ -231,7 +232,11 @@ function visualFilters(
       `scale=${preparedVisual.width}:${preparedVisual.height}`,
     );
   } else if (node.kind === "video") {
-    filters.push(...videoTimingFilters(project, node));
+    // Ordinary opaque clips already decode to YUV. Avoid an RGB round trip;
+    // keep alpha available for the existing overlay/contain semantics.
+    const nativeYuv = node.fit === "stretch" && node.width % 2 === 0 && node.height % 2 === 0 &&
+      placements.every((p) => p.opacity === 1 && p.rotation === 0 && p.scaleX === 1 && p.scaleY === 1);
+    filters.push(...videoTimingFilters(project, node, nativeYuv ? "yuva420p" : "rgba"));
   } else if (node.kind === "image") {
     filters.push(
       `trim=end_frame=${node.durationFrames}`,
@@ -258,9 +263,11 @@ function visualFilters(
     "N",
   );
   if (opacity !== "1") {
-    filters.push(
-      `geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='alpha(X,Y)*(${opacity})'`,
-    );
+    // A 256-entry alpha lookup table replaces four expressions per pixel for
+    // constant opacity. Animated opacity still evaluates at the exact frame.
+    filters.push(Number.isFinite(Number(opacity))
+      ? `lut=a='val*(${opacity})'`
+      : `geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='alpha(X,Y)*(${opacity})'`);
   }
   const scaleX = frameExpression(
     placements.map((placement) => placement.scaleX),
@@ -332,16 +339,21 @@ function renderModuleVisualFilters(
   const visual = `scene_visual_${node.declarationOrder}`;
   const canvas = `scene_canvas_${node.declarationOrder}`;
   const full = `scene_full_${node.declarationOrder}`;
-  return [
+  const filters = [
     `[${binding.inputIndex}:v]trim=end_frame=${node.durationFrames},` +
       `setpts=PTS-STARTPTS,fps=${project.canvas.fpsSource},format=rgba,` +
-      `colorchannelmixer=aa=${decimal(node.opacity)},` +
+      (node.opacity === 1 ? "" : `colorchannelmixer=aa=${decimal(node.opacity)},`) +
       `setpts=PTS+${node.startFrame}/${project.canvas.fpsSource}/TB[${visual}]`,
+  ];
+  // Normal layers can overlay the timed clip directly. Blend modes still need
+  // a full-length transparent surface for their alpha-mask merge.
+  if (node.blend === "normal") return filters;
+  return [...filters,
     `color=c=black@0:s=${project.canvas.width}x${project.canvas.height}:` +
       `r=${project.canvas.fpsSource}:d=${decimal(project.totalFrames / project.canvas.fps)},` +
       `format=rgba[${canvas}]`,
     `[${canvas}][${visual}]overlay=x=0:y=0:eof_action=pass:repeatlast=0:` +
-      `shortest=0:enable='between(n,${node.startFrame},${node.endFrame - 1})'[${full}]`,
+      `shortest=0:format=auto:enable='between(n,${node.startFrame},${node.endFrame - 1})'[${full}]`,
   ];
 }
 
@@ -379,6 +391,9 @@ export function buildFfmpegPlan(
   sceneUnits: ReadonlyMap<string, RenderModuleUnit> = new Map(),
   profile: FfmpegOutputProfile = "final",
 ): FfmpegPlan {
+  const encoding = profile === "final"
+    ? resolveFfmpegEncoding(options, project.canvas.width, project.canvas.height)
+    : undefined;
   const args: string[] = [
     "-hide_banner",
     "-loglevel",
@@ -389,7 +404,8 @@ export function buildFfmpegPlan(
     "-i",
     profile === "module"
       ? `color=c=black@0:s=${project.canvas.width}x${project.canvas.height}:r=${project.canvas.fpsSource},format=rgba`
-      : `color=c=${ffmpegColor(project.canvas.background)}:s=${project.canvas.width}x${project.canvas.height}:r=${project.canvas.fpsSource}`,
+      : `color=c=${ffmpegColor(project.canvas.background)}:s=${project.canvas.width}x${project.canvas.height}:r=${project.canvas.fpsSource}` +
+        (project.canvas.width % 2 || project.canvas.height % 2 ? ",format=rgba" : ""),
     "-f",
     "lavfi",
     "-i",
@@ -598,22 +614,38 @@ export function buildFfmpegPlan(
       const sceneLabel = `scene_full_${node.declarationOrder}`;
       if (node.blend === "normal") {
         filterLines.push(
-          `[${composite}][${sceneLabel}]overlay=x=0:y=0:` +
-            `eof_action=pass:repeatlast=0:shortest=0[${next}]`,
+          `[${composite}][scene_visual_${node.declarationOrder}]overlay=x=0:y=0:` +
+            `eof_action=pass:repeatlast=0:shortest=0:` +
+            `enable='between(n,${node.startFrame},${node.endFrame - 1})'[${next}]`,
         );
       } else {
         const baseKeep = `scene_base_keep_${index}`;
         const baseBlend = `scene_base_blend_${index}`;
+        const baseAlpha = `scene_base_alpha_${index}`;
+        const baseMask = `scene_base_mask_${index}`;
         const topBlend = `scene_top_blend_${index}`;
+        const topColor = `scene_top_color_${index}`;
         const topMask = `scene_top_mask_${index}`;
         const blended = `scene_blended_${index}`;
+        const mixed = `scene_mixed_${index}`;
+        const foreground = `scene_foreground_${index}`;
         const mask = `scene_mask_${index}`;
+        // Blend RGB channels, then apply source-over alpha once. YUV masks
+        // have neutral (128) chroma planes, which bleed colors outside the
+        // scene; dropping base alpha also breaks nested transparent modules.
         filterLines.push(
-          `[${composite}]split=2[${baseKeep}][${baseBlend}]`,
-          `[${sceneLabel}]split=2[${topBlend}][${topMask}]`,
-          `[${baseBlend}][${topBlend}]blend=all_mode=${node.blend}[${blended}]`,
+          `[${composite}]format=rgba,split=3[${baseKeep}][${baseBlend}][${baseAlpha}]`,
+          `[${sceneLabel}]format=rgba,split=3[${topBlend}][${topColor}][${topMask}]`,
+          `[${baseBlend}]format=gbrp[${baseBlend}_rgb]`,
+          `[${topBlend}]format=gbrp[${topBlend}_rgb]`,
+          `[${topColor}]format=gbrp[${topColor}_rgb]`,
+          `[${baseBlend}_rgb][${topBlend}_rgb]blend=all_mode=${node.blend}[${blended}]`,
+          `[${baseAlpha}]alphaextract,format=gbrp[${baseMask}]`,
+          `[${topColor}_rgb][${blended}][${baseMask}]maskedmerge[${mixed}]`,
           `[${topMask}]alphaextract[${mask}]`,
-          `[${baseKeep}][${blended}][${mask}]maskedmerge[${next}]`,
+          `[${mixed}][${mask}]alphamerge[${foreground}]`,
+          `[${baseKeep}][${foreground}]overlay=x=0:y=0:format=auto:` +
+            `eof_action=pass:repeatlast=0:shortest=0[${next}]`,
         );
       }
       composite = next;
@@ -647,7 +679,7 @@ export function buildFfmpegPlan(
     composite = next;
   }
   filterLines.push(
-    `[${composite}]format=${profile === "module" ? "argb" : "yuv444p"}[vout]`,
+    `[${composite}]format=${encoding?.pixelFormat ?? "argb"}[vout]`,
   );
 
   const audioBindings = bindings.filter(
@@ -696,8 +728,9 @@ export function buildFfmpegPlan(
   );
 
   const temporaryOutput = createTemporaryOutput(output);
-  const evenCanvas = project.canvas.width % 2 === 0 &&
-    project.canvas.height % 2 === 0;
+  const filterThreads = resolveFfmpegThreads(options.ffmpegThreads, process.env.FOURIER_FFMPEG_THREADS,
+    process.platform === "darwin" && process.arch === "arm64" && !filterLines.some((line) => line.includes("geq=")));
+  if (filterThreads !== undefined) args.unshift("-filter_complex_threads", String(filterThreads));
   args.push(
     "-filter_complex_script",
     "__FILTER_SCRIPT__",
@@ -721,14 +754,9 @@ export function buildFfmpegPlan(
     );
   } else {
     args.push(
-      "-c:v",
-      "libx264",
-      "-preset",
-      options.preset ?? "medium",
-      "-crf",
-      String(options.crf ?? 18),
+      ...encoding!.args,
       "-pix_fmt",
-      evenCanvas ? "yuv420p" : "yuv444p",
+      encoding!.pixelFormat,
       "-color_primaries",
       "bt709",
       "-color_trc",
@@ -810,6 +838,49 @@ export async function executeFfmpegPlan(
   sceneUnits: ReadonlyMap<string, RenderModuleUnit> = new Map(),
   profile: FfmpegOutputProfile = "final",
 ): Promise<string> {
+  if (options.signal?.aborted) fail("RENDER_CANCELLED", "渲染已取消");
+  if (profile === "module") {
+    return executeFfmpegAttempt(project, prepared, outputSource, temporaryDirectory, options, sceneUnits, profile);
+  }
+  const requested = resolveVideoEncoder(options.videoEncoder);
+  const encoding = resolveFfmpegEncoding(options, project.canvas.width, project.canvas.height);
+  const ffmpegPath = options.ffmpegPath ?? "ffmpeg";
+  const softwareOptions: RenderOptions = { ...options, videoEncoder: "libx264" };
+  delete softwareOptions.videoQuality;
+  if (encoding.encoder === "h264_videotoolbox" && requested === "auto") {
+    const probe = await probeVideoToolbox(ffmpegPath);
+    if (options.signal?.aborted) fail("RENDER_CANCELLED", "渲染已取消");
+    if (!probe.available) {
+      emitDiagnostic(options, { phase: "encoding", scope: "ffmpeg/encoder", status: "info",
+        message: "VideoToolbox 当前不可用，使用 libx264", details: { reason: probe.reason } });
+      return executeFfmpegAttempt(project, prepared, outputSource, temporaryDirectory, softwareOptions, sceneUnits, profile);
+    }
+  }
+  try {
+    return await executeFfmpegAttempt(project, prepared, outputSource, temporaryDirectory,
+      { ...options, videoEncoder: encoding.encoder }, sceneUnits, profile);
+  } catch (error) {
+    const stderr = error instanceof RenderEngineError ? String(error.details?.stderr ?? "") : "";
+    if (requested !== "auto" || encoding.encoder !== "h264_videotoolbox" || options.signal?.aborted ||
+      !(error instanceof RenderEngineError) || error.code !== "FFMPEG_FAILED" ||
+      !/\[h264_videotoolbox\b[^\n]*(?:session|not supported|failed|error|Error)/i.test(stderr)) throw error;
+    invalidateVideoToolboxProbe(ffmpegPath);
+    emitDiagnostic(options, { phase: "encoding", scope: "ffmpeg/encoder", status: "info",
+      message: "VideoToolbox 编码会话失败，使用 libx264 重试", details: { reason: stderr.slice(-2000) } });
+    return executeFfmpegAttempt(project, prepared, outputSource, temporaryDirectory, softwareOptions, sceneUnits, profile);
+  }
+}
+
+async function executeFfmpegAttempt(
+  project: ResolvedProject,
+  prepared: Map<string, PreparedVisual>,
+  outputSource: string,
+  temporaryDirectory: string,
+  options: RenderOptions,
+  sceneUnits: ReadonlyMap<string, RenderModuleUnit>,
+  profile: FfmpegOutputProfile,
+): Promise<string> {
+  if (options.signal?.aborted) fail("RENDER_CANCELLED", "渲染已取消");
   const output = resolve(outputSource);
   const supported = new Set([".mp4", ".mov", ".mkv"]);
   if (!supported.has(extname(output).toLowerCase())) {
@@ -847,6 +918,9 @@ export async function executeFfmpegPlan(
       temporaryOutput: plan.temporaryOutput,
       filterGraphPath: filterPath,
       filterGraphLines: plan.filterGraph.split("\n").length,
+      videoEncoder: plan.args[plan.args.indexOf("-c:v") + 1],
+      filterThreads: plan.args.includes("-filter_complex_threads")
+        ? Number(plan.args[plan.args.indexOf("-filter_complex_threads") + 1]) : "auto",
       command: [options.ffmpegPath ?? "ffmpeg", ...args],
     },
   });

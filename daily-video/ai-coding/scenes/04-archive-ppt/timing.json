@@ -1,0 +1,105 @@
+{
+  "id": "04-archive-ppt",
+  "family": "Archive",
+  "variant": "ppt",
+  "goal": "复刻课堂投影在透视中不断堆高",
+  "firstParagraph": 9,
+  "lastParagraph": 15,
+  "durationFrames": 597,
+  "startFrame": 989,
+  "beats": [
+    {
+      "paragraph": 9,
+      "start": 0.0,
+      "text": "还有一种东西，大学 C 语言 PPT。"
+    },
+    {
+      "paragraph": 10,
+      "start": 3.2666666666666666,
+      "text": "这个更重量级。"
+    },
+    {
+      "paragraph": 11,
+      "start": 4.833333333333333,
+      "text": "第一页，C 语言的发展历史。"
+    },
+    {
+      "paragraph": 12,
+      "start": 7.666666666666667,
+      "text": "第二页，C 语言的特点。"
+    },
+    {
+      "paragraph": 13,
+      "start": 10.1,
+      "text": "第三页，C 语言的数据类型。"
+    },
+    {
+      "paragraph": 14,
+      "start": 12.933333333333334,
+      "text": "然后 C89、C99，整型、浮点型、字符型。"
+    },
+    {
+      "paragraph": 15,
+      "start": 16.2,
+      "text": "再给你讲一大堆关键字、标识符、运算符。"
+    }
+  ],
+  "cues": [
+    {
+      "id": "p009-00",
+      "paragraph": 9,
+      "text": "还有一种东西，大学 C 语言 PPT。",
+      "startFrame": 0,
+      "durationFrames": 98,
+      "plateWidth": 716
+    },
+    {
+      "id": "p010-00",
+      "paragraph": 10,
+      "text": "这个更重量级。",
+      "startFrame": 98,
+      "durationFrames": 47,
+      "plateWidth": 376
+    },
+    {
+      "id": "p011-00",
+      "paragraph": 11,
+      "text": "第一页，C 语言的发展历史。",
+      "startFrame": 145,
+      "durationFrames": 85,
+      "plateWidth": 616
+    },
+    {
+      "id": "p012-00",
+      "paragraph": 12,
+      "text": "第二页，C 语言的特点。",
+      "startFrame": 230,
+      "durationFrames": 73,
+      "plateWidth": 536
+    },
+    {
+      "id": "p013-00",
+      "paragraph": 13,
+      "text": "第三页，C 语言的数据类型。",
+      "startFrame": 303,
+      "durationFrames": 85,
+      "plateWidth": 616
+    },
+    {
+      "id": "p014-00",
+      "paragraph": 14,
+      "text": "然后 C89、C99，整型、浮点型、字符型。",
+      "startFrame": 388,
+      "durationFrames": 98,
+      "plateWidth": 853
+    },
+    {
+      "id": "p015-00",
+      "paragraph": 15,
+      "text": "再给你讲一大堆关键字、标识符、运算符。",
+      "startFrame": 486,
+      "durationFrames": 111,
+      "plateWidth": 856
+    }
+  ]
+}

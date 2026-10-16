@@ -1,0 +1,126 @@
+{
+  "id": "27-branch-indent",
+  "family": "Branch",
+  "variant": "indent",
+  "goal": "冒号与四格缩进变成清楚的代码归属",
+  "firstParagraph": 143,
+  "lastParagraph": 150,
+  "durationFrames": 998,
+  "startFrame": 13247,
+  "beats": [
+    {
+      "paragraph": 143,
+      "start": 0.0,
+      "text": "你甚至不用懂编程，光看这几个英语单词，大概都能猜出来。"
+    },
+    {
+      "paragraph": 144,
+      "start": 5.4,
+      "text": "当然你可能会问，这个冒号是干什么的？"
+    },
+    {
+      "paragraph": 145,
+      "start": 9.1,
+      "text": "为什么下面还要空四格？"
+    },
+    {
+      "paragraph": 146,
+      "start": 11.533333333333333,
+      "text": "这是 Python 的语法规则。"
+    },
+    {
+      "paragraph": 147,
+      "start": 13.733333333333333,
+      "text": "冒号配合缩进，告诉它哪些代码属于这个判断分支。"
+    },
+    {
+      "paragraph": 148,
+      "start": 18.5,
+      "text": "就像我们写文章要分段，写数学公式要遵守符号规则一样。"
+    },
+    {
+      "paragraph": 149,
+      "start": 23.9,
+      "text": "程序也有自己的书写规范。"
+    },
+    {
+      "paragraph": 150,
+      "start": 26.533333333333335,
+      "text": "但我觉得，刚入门的时候，你先能读懂意思，比你能不能默写出来更重要。"
+    }
+  ],
+  "cues": [
+    {
+      "id": "p143-00",
+      "paragraph": 143,
+      "text": "你甚至不用懂编程，光看这几个英语单词，大概都能猜出来。",
+      "startFrame": 0,
+      "durationFrames": 162,
+      "plateWidth": 1176
+    },
+    {
+      "id": "p144-00",
+      "paragraph": 144,
+      "text": "当然你可能会问，这个冒号是干什么的？",
+      "startFrame": 162,
+      "durationFrames": 111,
+      "plateWidth": 816
+    },
+    {
+      "id": "p145-00",
+      "paragraph": 145,
+      "text": "为什么下面还要空四格？",
+      "startFrame": 273,
+      "durationFrames": 73,
+      "plateWidth": 536
+    },
+    {
+      "id": "p146-00",
+      "paragraph": 146,
+      "text": "这是 Python 的语法规则。",
+      "startFrame": 346,
+      "durationFrames": 66,
+      "plateWidth": 562
+    },
+    {
+      "id": "p147-00",
+      "paragraph": 147,
+      "text": "冒号配合缩进，告诉它哪些代码属于这个判断分支。",
+      "startFrame": 412,
+      "durationFrames": 143,
+      "plateWidth": 1016
+    },
+    {
+      "id": "p148-00",
+      "paragraph": 148,
+      "text": "就像我们写文章要分段，写数学公式要遵守符号规则一样。",
+      "startFrame": 555,
+      "durationFrames": 162,
+      "plateWidth": 1136
+    },
+    {
+      "id": "p149-00",
+      "paragraph": 149,
+      "text": "程序也有自己的书写规范。",
+      "startFrame": 717,
+      "durationFrames": 79,
+      "plateWidth": 576
+    },
+    {
+      "id": "p150-00",
+      "paragraph": 150,
+      "text": "但我觉得，刚入门的时候，你先能读懂意思，",
+      "startFrame": 796,
+      "durationFrames": 117,
+      "plateWidth": 896
+    },
+    {
+      "id": "p150-01",
+      "paragraph": 150,
+      "text": "比你能不能默写出来更重要。",
+      "startFrame": 913,
+      "durationFrames": 85,
+      "plateWidth": 616
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "id": "09-intro-fear",
+  "family": "Intro",
+  "variant": "fear",
+  "goal": "Python与C++代码围住小鸭，镜头穿入单词",
+  "firstParagraph": 33,
+  "lastParagraph": 38,
+  "durationFrames": 584,
+  "startFrame": 3904,
+  "beats": [
+    {
+      "paragraph": 33,
+      "start": 0.0,
+      "text": "我觉得很多人对编程的恐惧，其实就来自一个特别简单的原因。"
+    },
+    {
+      "paragraph": 34,
+      "start": 5.833333333333333,
+      "text": "他根本不知道屏幕上那些英文和符号在说什么。"
+    },
+    {
+      "paragraph": 35,
+      "start": 10.4,
+      "text": "你给他看一段 Python。"
+    },
+    {
+      "paragraph": 36,
+      "start": 12.4,
+      "text": "他看着像天书。"
+    },
+    {
+      "paragraph": 37,
+      "start": 13.966666666666667,
+      "text": "你给他看一段 C++。"
+    },
+    {
+      "paragraph": 38,
+      "start": 15.966666666666667,
+      "text": "他觉得自己这辈子跟计算机无缘了。"
+    }
+  ],
+  "cues": [
+    {
+      "id": "p033-00",
+      "paragraph": 33,
+      "text": "我觉得很多人对编程的恐惧，其实就来自一个特别简单的原因。",
+      "startFrame": 0,
+      "durationFrames": 175,
+      "plateWidth": 1216
+    },
+    {
+      "id": "p034-00",
+      "paragraph": 34,
+      "text": "他根本不知道屏幕上那些英文和符号在说什么。",
+      "startFrame": 175,
+      "durationFrames": 137,
+      "plateWidth": 936
+    },
+    {
+      "id": "p035-00",
+      "paragraph": 35,
+      "text": "你给他看一段 Python。",
+      "startFrame": 312,
+      "durationFrames": 60,
+      "plateWidth": 511
+    },
+    {
+      "id": "p036-00",
+      "paragraph": 36,
+      "text": "他看着像天书。",
+      "startFrame": 372,
+      "durationFrames": 47,
+      "plateWidth": 376
+    },
+    {
+      "id": "p037-00",
+      "paragraph": 37,
+      "text": "你给他看一段 C++。",
+      "startFrame": 419,
+      "durationFrames": 60,
+      "plateWidth": 463
+    },
+    {
+      "id": "p038-00",
+      "paragraph": 38,
+      "text": "他觉得自己这辈子跟计算机无缘了。",
+      "startFrame": 479,
+      "durationFrames": 105,
+      "plateWidth": 736
+    }
+  ]
+}

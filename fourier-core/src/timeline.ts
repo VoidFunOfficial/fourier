@@ -22,6 +22,7 @@ export {
   effectiveDomPageCount,
   VisualTimelineRuntime,
 } from "./visual-timeline-runtime.ts";
+export type { FastCaptureRequest, FastCaptureResult } from "./fast-render.ts";
 export {
   BROWSER_COMMIT_MODE,
   browserOperationTimeout,

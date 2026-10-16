@@ -1,0 +1,118 @@
+{
+  "id": "26-branch-else",
+  "family": "Branch",
+  "variant": "else",
+  "goal": "17岁走另一路径，未成年结果出现",
+  "firstParagraph": 135,
+  "lastParagraph": 142,
+  "durationFrames": 423,
+  "startFrame": 12824,
+  "beats": [
+    {
+      "paragraph": 135,
+      "start": 0.0,
+      "text": "那如果不满足呢？"
+    },
+    {
+      "paragraph": 136,
+      "start": 1.8,
+      "text": "再加一句。"
+    },
+    {
+      "paragraph": 137,
+      "start": 3.0,
+      "text": "else。"
+    },
+    {
+      "paragraph": 138,
+      "start": 4.2,
+      "text": "否则。"
+    },
+    {
+      "paragraph": 139,
+      "start": 5.4,
+      "text": "下面写："
+    },
+    {
+      "paragraph": 140,
+      "start": 6.6,
+      "text": "这样整个逻辑就完整了。"
+    },
+    {
+      "paragraph": 141,
+      "start": 9.033333333333333,
+      "text": "如果年龄大于等于18，输出成年。"
+    },
+    {
+      "paragraph": 142,
+      "start": 12.3,
+      "text": "否则，输出未成年。"
+    }
+  ],
+  "cues": [
+    {
+      "id": "p135-00",
+      "paragraph": 135,
+      "text": "那如果不满足呢？",
+      "startFrame": 0,
+      "durationFrames": 54,
+      "plateWidth": 416
+    },
+    {
+      "id": "p136-00",
+      "paragraph": 136,
+      "text": "再加一句。",
+      "startFrame": 54,
+      "durationFrames": 36,
+      "plateWidth": 296
+    },
+    {
+      "id": "p137-00",
+      "paragraph": 137,
+      "text": "else。",
+      "startFrame": 90,
+      "durationFrames": 36,
+      "plateWidth": 209
+    },
+    {
+      "id": "p138-00",
+      "paragraph": 138,
+      "text": "否则。",
+      "startFrame": 126,
+      "durationFrames": 36,
+      "plateWidth": 216
+    },
+    {
+      "id": "p139-00",
+      "paragraph": 139,
+      "text": "下面写：",
+      "startFrame": 162,
+      "durationFrames": 36,
+      "plateWidth": 256
+    },
+    {
+      "id": "p140-00",
+      "paragraph": 140,
+      "text": "这样整个逻辑就完整了。",
+      "startFrame": 198,
+      "durationFrames": 73,
+      "plateWidth": 536
+    },
+    {
+      "id": "p141-00",
+      "paragraph": 141,
+      "text": "如果年龄大于等于18，输出成年。",
+      "startFrame": 271,
+      "durationFrames": 98,
+      "plateWidth": 700
+    },
+    {
+      "id": "p142-00",
+      "paragraph": 142,
+      "text": "否则，输出未成年。",
+      "startFrame": 369,
+      "durationFrames": 54,
+      "plateWidth": 456
+    }
+  ]
+}

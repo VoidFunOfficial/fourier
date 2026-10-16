@@ -1,0 +1,241 @@
+[
+  {
+    "id": "47-intro-start",
+    "family": "Intro",
+    "variant": "start",
+    "goal": "小鸭走近代码，书本压力退出",
+    "firstParagraph": 275,
+    "lastParagraph": 280,
+    "durationFrames": 956,
+    "startFrame": 25280,
+    "beats": [
+      {
+        "paragraph": 275,
+        "start": 0.0,
+        "text": "当然，只会读这几行代码，还远远谈不上能独立开发软件。"
+      },
+      {
+        "paragraph": 276,
+        "start": 5.2,
+        "text": "但它是个开始。"
+      },
+      {
+        "paragraph": 277,
+        "start": 6.766666666666667,
+        "text": "而且我觉得，这个开始完全可以比以前轻松很多。"
+      },
+      {
+        "paragraph": 278,
+        "start": 11.333333333333334,
+        "text": "你没必要因为自己没学过 C++，就觉得没资格做一个软件。"
+      },
+      {
+        "paragraph": 279,
+        "start": 16.733333333333334,
+        "text": "也没必要为了学编程，先把一本几百页的教材从头背到尾。"
+      },
+      {
+        "paragraph": 280,
+        "start": 22.133333333333333,
+        "text": "至少对于零基础入门来说，先搞清楚程序在表达什么，再去学习怎么写、怎么运行、怎么调试，是完全可行的。"
+      }
+    ],
+    "cues": [
+      {
+        "id": "p275-00",
+        "paragraph": 275,
+        "text": "当然，只会读这几行代码，还远远谈不上能独立开发软件。",
+        "startFrame": 0,
+        "durationFrames": 156,
+        "plateWidth": 1136
+      },
+      {
+        "id": "p276-00",
+        "paragraph": 276,
+        "text": "但它是个开始。",
+        "startFrame": 156,
+        "durationFrames": 47,
+        "plateWidth": 376
+      },
+      {
+        "id": "p277-00",
+        "paragraph": 277,
+        "text": "而且我觉得，这个开始完全可以比以前轻松很多。",
+        "startFrame": 203,
+        "durationFrames": 137,
+        "plateWidth": 976
+      },
+      {
+        "id": "p278-00",
+        "paragraph": 278,
+        "text": "你没必要因为自己没学过 C++，就觉得没资格做一个软件。",
+        "startFrame": 340,
+        "durationFrames": 162,
+        "plateWidth": 1143
+      },
+      {
+        "id": "p279-00",
+        "paragraph": 279,
+        "text": "也没必要为了学编程，先把一本几百页的教材从头背到尾。",
+        "startFrame": 502,
+        "durationFrames": 162,
+        "plateWidth": 1136
+      },
+      {
+        "id": "p280-00",
+        "paragraph": 280,
+        "text": "至少对于零基础入门来说，先搞清楚程序在表达什么，",
+        "startFrame": 664,
+        "durationFrames": 149,
+        "plateWidth": 1056
+      },
+      {
+        "id": "p280-01",
+        "paragraph": 280,
+        "text": "再去学习怎么写、怎么运行、怎么调试，是完全可行的。",
+        "startFrame": 813,
+        "durationFrames": 143,
+        "plateWidth": 1096
+      }
+    ]
+  },
+  {
+    "id": "48-recap-practice",
+    "family": "Recap",
+    "variant": "practice",
+    "goal": "原文代码被读、被标注，再提问",
+    "firstParagraph": 281,
+    "lastParagraph": 289,
+    "durationFrames": 969,
+    "startFrame": 26236,
+    "beats": [
+      {
+        "paragraph": 281,
+        "start": 0.0,
+        "text": "所以这节课到这里，你不需要记住多少术语。"
+      },
+      {
+        "paragraph": 282,
+        "start": 4.133333333333334,
+        "text": "我反而想让你做个小实验。"
+      },
+      {
+        "paragraph": 283,
+        "start": 6.766666666666667,
+        "text": "以后你在网上看到一段代码，或者让 AI 帮你生成了一段代码。"
+      },
+      {
+        "paragraph": 284,
+        "start": 12.6,
+        "text": "先别急着复制运行。"
+      },
+      {
+        "paragraph": 285,
+        "start": 14.6,
+        "text": "试着自己读一遍。"
+      },
+      {
+        "paragraph": 286,
+        "start": 16.4,
+        "text": "把认识的英语单词翻译出来。"
+      },
+      {
+        "paragraph": 287,
+        "start": 19.233333333333334,
+        "text": "看看它想保存什么、判断什么、重复什么。"
+      },
+      {
+        "paragraph": 288,
+        "start": 22.933333333333334,
+        "text": "看不懂的地方，再去问 AI。"
+      },
+      {
+        "paragraph": 289,
+        "start": 25.566666666666666,
+        "text": "你会发现，很多以前觉得特别吓人的东西，其实是可以一点点读明白的。"
+      }
+    ],
+    "cues": [
+      {
+        "id": "p281-00",
+        "paragraph": 281,
+        "text": "所以这节课到这里，你不需要记住多少术语。",
+        "startFrame": 0,
+        "durationFrames": 124,
+        "plateWidth": 896
+      },
+      {
+        "id": "p282-00",
+        "paragraph": 282,
+        "text": "我反而想让你做个小实验。",
+        "startFrame": 124,
+        "durationFrames": 79,
+        "plateWidth": 576
+      },
+      {
+        "id": "p283-00",
+        "paragraph": 283,
+        "text": "以后你在网上看到一段代码，或者让 AI 帮你生成了一段代码。",
+        "startFrame": 203,
+        "durationFrames": 175,
+        "plateWidth": 1196
+      },
+      {
+        "id": "p284-00",
+        "paragraph": 284,
+        "text": "先别急着复制运行。",
+        "startFrame": 378,
+        "durationFrames": 60,
+        "plateWidth": 456
+      },
+      {
+        "id": "p285-00",
+        "paragraph": 285,
+        "text": "试着自己读一遍。",
+        "startFrame": 438,
+        "durationFrames": 54,
+        "plateWidth": 416
+      },
+      {
+        "id": "p286-00",
+        "paragraph": 286,
+        "text": "把认识的英语单词翻译出来。",
+        "startFrame": 492,
+        "durationFrames": 85,
+        "plateWidth": 616
+      },
+      {
+        "id": "p287-00",
+        "paragraph": 287,
+        "text": "看看它想保存什么、判断什么、重复什么。",
+        "startFrame": 577,
+        "durationFrames": 111,
+        "plateWidth": 856
+      },
+      {
+        "id": "p288-00",
+        "paragraph": 288,
+        "text": "看不懂的地方，再去问 AI。",
+        "startFrame": 688,
+        "durationFrames": 79,
+        "plateWidth": 585
+      },
+      {
+        "id": "p289-00",
+        "paragraph": 289,
+        "text": "你会发现，很多以前觉得特别吓人的东西，",
+        "startFrame": 767,
+        "durationFrames": 117,
+        "plateWidth": 856
+      },
+      {
+        "id": "p289-01",
+        "paragraph": 289,
+        "text": "其实是可以一点点读明白的。",
+        "startFrame": 884,
+        "durationFrames": 85,
+        "plateWidth": 616
+      }
+    ]
+  }
+]

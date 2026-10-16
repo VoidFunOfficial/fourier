@@ -2610,6 +2610,8 @@ interface RecursiveLoadContext {
   options: LoadProjectOptions;
   projectsByKey: Map<string, Promise<LoadedRenderModule>>;
   executionSession: ProjectExecutionSession;
+  abortController: AbortController;
+  moduleConcurrency: number;
 }
 
 function canonicalBindings(bindings: Readonly<Record<string, TemplatePropValue>>): string {
@@ -2675,7 +2677,9 @@ async function loadRenderModuleSource(
       declaration.kind,
       parentTemplateDir,
       peerModuleDirectories,
-      context,
+      // Each admitted branch traverses its descendants serially. Giving every
+      // nested template its own parallel pool would multiply evaluator demand.
+      { ...context, moduleConcurrency: 1 },
       [...stack, declaration.sourcePath],
     );
     return {
@@ -2711,7 +2715,7 @@ async function loadResolvedProject(
   ])];
   const sceneProjects = new Map<string, PreloadedSceneProject>();
   const templateProjects = new Map<string, PreloadedTemplateProject>();
-  await Promise.all(declarations.map(async (declaration) => {
+  const loadDeclaration = async (declaration: RenderModuleDeclaration): Promise<void> => {
     try {
       const loaded = await loadRenderModuleSource(
         declaration,
@@ -2739,7 +2743,37 @@ async function loadResolvedProject(
     } catch (error) {
       wrapRenderModuleError(error, declaration);
     }
-  }));
+  };
+  // Submit only two module branches at a time instead of filling the secure
+  // evaluator's bounded queue with every scene (and every nested template).
+  let cursor = 0;
+  let failure: { error: unknown } | undefined;
+  const workers = Array.from(
+    { length: Math.min(context.moduleConcurrency, declarations.length) },
+    async () => {
+      try {
+        while (failure === undefined) {
+          if (context.options.signal?.aborted) {
+            fail("ARTIFACT_EXECUTION_FAILED", "安全执行已取消");
+          }
+          const declaration = declarations[cursor++];
+          if (declaration === undefined) return;
+          await loadDeclaration(declaration);
+        }
+      } catch (error) {
+        if (failure === undefined) {
+          failure = { error };
+          // Only the outer pool cancels siblings, after the original error has
+          // been decorated with its complete Scene/Template module stack.
+          if (context.moduleConcurrency > 1) context.abortController.abort();
+        }
+      }
+    },
+  );
+  // Wait for cancellation to settle before exposing the failure to a caller
+  // that may immediately retry or remove temporary project files.
+  await Promise.all(workers);
+  if (failure !== undefined) throw failure.error;
   const validateAssets = context.options.validateAssets ?? true;
   const ttsSpecs = collectSubtitleTtsSpecs(
     authorProject,
@@ -2802,13 +2836,22 @@ export async function resolveProjectDefinition(
 ): Promise<ResolvedProject> {
   const sourcePath = resolve(projectPath);
   const projectDir = dirname(sourcePath);
-  const executionSession = new ProjectExecutionSession(projectDir, options.signal);
+  const abortController = new AbortController();
+  const loadOptions: LoadProjectOptions = {
+    ...options,
+    signal: options.signal === undefined
+      ? abortController.signal
+      : AbortSignal.any([options.signal, abortController.signal]),
+  };
+  const executionSession = new ProjectExecutionSession(projectDir, loadOptions.signal);
   const materialized = projectElement(definition);
   const context: RecursiveLoadContext = {
     rootProjectDir: projectDir,
-    options,
+    options: loadOptions,
     projectsByKey: new Map(),
     executionSession,
+    abortController,
+    moduleConcurrency: 2,
   };
   const project = await loadResolvedProject(
     materialized.project,

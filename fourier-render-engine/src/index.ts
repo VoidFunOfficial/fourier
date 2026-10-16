@@ -60,6 +60,7 @@ export type {
   ShaderNode,
   RenderContext,
   RenderOptions,
+  VideoEncoder,
   RenderProgress,
   RenderModuleNode,
   RenderModuleNodeBase,

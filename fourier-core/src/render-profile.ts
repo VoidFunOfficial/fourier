@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { arch, platform } from "node:os";
 import { BROWSER_COMMIT_MODE } from "./browser-platform.ts";
+import { FAST_RENDER_PLAYBACK_RATE } from "./fast-render.ts";
 
 export interface RenderProfile {
   readonly adapter: "legacy-satori" | "dom-timeline";
@@ -9,7 +10,8 @@ export interface RenderProfile {
   readonly playwright?: typeof PLAYWRIGHT_VERSION;
   readonly chromiumRevision?: typeof CHROMIUM_REVISION;
   readonly chromiumVersion?: typeof CHROMIUM_VERSION;
-  readonly commitMode?: typeof BROWSER_COMMIT_MODE;
+  readonly commitMode?: typeof BROWSER_COMMIT_MODE | "fast-screencast";
+  readonly playbackRate?: number;
   readonly runtimeRevision?: string;
 }
 
@@ -42,3 +44,16 @@ export const DOM_RENDER_PROFILE = profile({
   // frame caches from the previous runtime are never reused.
   runtimeRevision: "6",
 });
+
+export const fastRenderProfile = (playbackRate = FAST_RENDER_PLAYBACK_RATE): RenderProfile => profile({
+  adapter: "dom-timeline",
+  platform: hostPlatform,
+  playwright: PLAYWRIGHT_VERSION,
+  chromiumRevision: CHROMIUM_REVISION,
+  chromiumVersion: CHROMIUM_VERSION,
+  commitMode: "fast-screencast",
+  playbackRate,
+  runtimeRevision: "fast-2",
+});
+
+export const FAST_RENDER_PROFILE = fastRenderProfile();

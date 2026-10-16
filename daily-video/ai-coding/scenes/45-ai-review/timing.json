@@ -1,0 +1,118 @@
+{
+  "id": "45-ai-review",
+  "family": "AI",
+  "variant": "review",
+  "goal": "逐行检查条件、遍历与输出",
+  "firstParagraph": 263,
+  "lastParagraph": 270,
+  "durationFrames": 603,
+  "startFrame": 24160,
+  "beats": [
+    {
+      "paragraph": 263,
+      "start": 0.0,
+      "text": "所以你至少得能看懂它在干什么。"
+    },
+    {
+      "paragraph": 264,
+      "start": 3.2666666666666666,
+      "text": "比如你看到："
+    },
+    {
+      "paragraph": 265,
+      "start": 4.633333333333334,
+      "text": "你知道它在判断成绩是不是小于60。"
+    },
+    {
+      "paragraph": 266,
+      "start": 8.333333333333334,
+      "text": "你看到："
+    },
+    {
+      "paragraph": 267,
+      "start": 9.533333333333333,
+      "text": "你知道它在逐个处理学生。"
+    },
+    {
+      "paragraph": 268,
+      "start": 12.166666666666666,
+      "text": "你看到："
+    },
+    {
+      "paragraph": 269,
+      "start": 13.366666666666667,
+      "text": "你知道它准备输出一个结果。"
+    },
+    {
+      "paragraph": 270,
+      "start": 16.2,
+      "text": "那你就有能力去检查一些最基本的逻辑。"
+    }
+  ],
+  "cues": [
+    {
+      "id": "p263-00",
+      "paragraph": 263,
+      "text": "所以你至少得能看懂它在干什么。",
+      "startFrame": 0,
+      "durationFrames": 98,
+      "plateWidth": 696
+    },
+    {
+      "id": "p264-00",
+      "paragraph": 264,
+      "text": "比如你看到：",
+      "startFrame": 98,
+      "durationFrames": 41,
+      "plateWidth": 336
+    },
+    {
+      "id": "p265-00",
+      "paragraph": 265,
+      "text": "你知道它在判断成绩是不是小于60。",
+      "startFrame": 139,
+      "durationFrames": 111,
+      "plateWidth": 740
+    },
+    {
+      "id": "p266-00",
+      "paragraph": 266,
+      "text": "你看到：",
+      "startFrame": 250,
+      "durationFrames": 36,
+      "plateWidth": 256
+    },
+    {
+      "id": "p267-00",
+      "paragraph": 267,
+      "text": "你知道它在逐个处理学生。",
+      "startFrame": 286,
+      "durationFrames": 79,
+      "plateWidth": 576
+    },
+    {
+      "id": "p268-00",
+      "paragraph": 268,
+      "text": "你看到：",
+      "startFrame": 365,
+      "durationFrames": 36,
+      "plateWidth": 256
+    },
+    {
+      "id": "p269-00",
+      "paragraph": 269,
+      "text": "你知道它准备输出一个结果。",
+      "startFrame": 401,
+      "durationFrames": 85,
+      "plateWidth": 616
+    },
+    {
+      "id": "p270-00",
+      "paragraph": 270,
+      "text": "那你就有能力去检查一些最基本的逻辑。",
+      "startFrame": 486,
+      "durationFrames": 117,
+      "plateWidth": 816
+    }
+  ]
+}

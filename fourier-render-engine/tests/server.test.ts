@@ -44,6 +44,35 @@ export default defineProject(
     });
   });
 
+  test("编译子进程继承宿主的安全执行开关", async () => {
+    const previousMode = process.env.FOURIER_SECURE_EXECUTION;
+    process.env.FOURIER_SECURE_EXECUTION = "0";
+    const entry = join(directory, "local-worker", "main.tsx");
+    await mkdir(join(directory, "local-worker", "images"), { recursive: true });
+    await Bun.write(join(directory, "local-worker", "images", "placeholder.png"), "asset");
+    await Bun.write(entry, `
+      import { Canvas, defineProject, Image, Project, Timeline } from "@fourier-video/sdk/project";
+      if (typeof globalThis["pro" + "cess"] !== "object") throw new Error("expected local worker");
+      export default defineProject(<Project id="local-worker" version="1.0" audioSampleRate={48000}>
+        <Canvas width={64} height={64} fps={10} background="#000" colorSpace="sRGB" />
+        <Timeline><Image id="image" at="0f" duration="1f" src="images/placeholder.png"
+          fit="stretch" x={32} y={32} width={64} height={64} layer={0} /></Timeline>
+      </Project>);
+    `);
+    try {
+      const response = await handleRequest(new Request("http://local/v1/validate", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ project: entry }),
+      }));
+      expect({ status: response.status, body: await response.json() })
+        .toMatchObject({ status: 200, body: { valid: true } });
+    } finally {
+      if (previousMode === undefined) delete process.env.FOURIER_SECURE_EXECUTION;
+      else process.env.FOURIER_SECURE_EXECUTION = previousMode;
+    }
+  }, 15_000);
+
   test("请求格式错误返回 400", async () => {
     const response = await handleRequest(new Request("http://local/v1/validate", {
       method: "POST",
@@ -54,6 +83,16 @@ export default defineProject(
     expect(await response.json()).toMatchObject({
       error: { code: "BAD_REQUEST" },
     });
+  });
+
+  test("render rejects unknown encoder names before queuing a job", async () => {
+    const response = await handleRequest(new Request("http://local/v1/render", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ project: join(directory, "main.tsx"), videoEncoder: "unknown", videoQuality: 80, ffmpegThreads: 8 }),
+    }));
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({ error: { code: "INVALID_REQUEST" } });
   });
 
   test("远程监听缺少 TLS/token/roots 时在 bind 前 fail closed", () => {

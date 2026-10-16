@@ -1,0 +1,448 @@
+[
+  {
+    "id": "29-loop-words",
+    "family": "Loop",
+    "variant": "words",
+    "goal": "for student in students逐词拆解",
+    "firstParagraph": 159,
+    "lastParagraph": 167,
+    "durationFrames": 587,
+    "startFrame": 14834,
+    "beats": [
+      {
+        "paragraph": 159,
+        "start": 0.0,
+        "text": "好，那再往下。"
+      },
+      {
+        "paragraph": 160,
+        "start": 1.3666666666666667,
+        "text": "这句看着是不是又有点吓人了？"
+      },
+      {
+        "paragraph": 161,
+        "start": 4.433333333333334,
+        "text": "没事，咱们拆开。"
+      },
+      {
+        "paragraph": 162,
+        "start": 6.0,
+        "text": "student，学生。"
+      },
+      {
+        "paragraph": 163,
+        "start": 7.2,
+        "text": "students，学生们。"
+      },
+      {
+        "paragraph": 164,
+        "start": 8.566666666666666,
+        "text": "in，在……里面。"
+      },
+      {
+        "paragraph": 165,
+        "start": 9.933333333333334,
+        "text": "for，在这里你可以理解成，对于里面的每一个。"
+      },
+      {
+        "paragraph": 166,
+        "start": 14.266666666666667,
+        "text": "所以整句话就是："
+      },
+      {
+        "paragraph": 167,
+        "start": 16.066666666666666,
+        "text": "对于 students 这份名单里的每一个 student。"
+      }
+    ],
+    "cues": [
+      {
+        "id": "p159-00",
+        "paragraph": 159,
+        "text": "好，那再往下。",
+        "startFrame": 0,
+        "durationFrames": 41,
+        "plateWidth": 376
+      },
+      {
+        "id": "p160-00",
+        "paragraph": 160,
+        "text": "这句看着是不是又有点吓人了？",
+        "startFrame": 41,
+        "durationFrames": 92,
+        "plateWidth": 656
+      },
+      {
+        "id": "p161-00",
+        "paragraph": 161,
+        "text": "没事，咱们拆开。",
+        "startFrame": 133,
+        "durationFrames": 47,
+        "plateWidth": 416
+      },
+      {
+        "id": "p162-00",
+        "paragraph": 162,
+        "text": "student，学生。",
+        "startFrame": 180,
+        "durationFrames": 36,
+        "plateWidth": 387
+      },
+      {
+        "id": "p163-00",
+        "paragraph": 163,
+        "text": "students，学生们。",
+        "startFrame": 216,
+        "durationFrames": 41,
+        "plateWidth": 447
+      },
+      {
+        "id": "p164-00",
+        "paragraph": 164,
+        "text": "in，在……里面。",
+        "startFrame": 257,
+        "durationFrames": 41,
+        "plateWidth": 407
+      },
+      {
+        "id": "p165-00",
+        "paragraph": 165,
+        "text": "for，在这里你可以理解成，对于里面的每一个。",
+        "startFrame": 298,
+        "durationFrames": 130,
+        "plateWidth": 943
+      },
+      {
+        "id": "p166-00",
+        "paragraph": 166,
+        "text": "所以整句话就是：",
+        "startFrame": 428,
+        "durationFrames": 54,
+        "plateWidth": 416
+      },
+      {
+        "id": "p167-00",
+        "paragraph": 167,
+        "text": "对于 students 这份名单里的每一个 student。",
+        "startFrame": 482,
+        "durationFrames": 105,
+        "plateWidth": 891
+      }
+    ]
+  },
+  {
+    "id": "30-loop-homework",
+    "family": "Loop",
+    "variant": "homework",
+    "goal": "张三李四王五经过检查，未交作业被留下",
+    "firstParagraph": 168,
+    "lastParagraph": 176,
+    "durationFrames": 649,
+    "startFrame": 15421,
+    "beats": [
+      {
+        "paragraph": 168,
+        "start": 0.0,
+        "text": "听起来有点别扭。"
+      },
+      {
+        "paragraph": 169,
+        "start": 1.8,
+        "text": "换成人话，就是把名单里面的学生挨个拿出来处理。"
+      },
+      {
+        "paragraph": 170,
+        "start": 6.566666666666666,
+        "text": "比如说，我们班40个人。"
+      },
+      {
+        "paragraph": 171,
+        "start": 9.0,
+        "text": "现在辅导员让我统计一下谁没交作业。"
+      },
+      {
+        "paragraph": 172,
+        "start": 12.7,
+        "text": "我是不是得挨个看？"
+      },
+      {
+        "paragraph": 173,
+        "start": 14.7,
+        "text": "张三交了，跳过。"
+      },
+      {
+        "paragraph": 174,
+        "start": 16.266666666666666,
+        "text": "李四没交，记下来。"
+      },
+      {
+        "paragraph": 175,
+        "start": 18.066666666666666,
+        "text": "王五交了，跳过。"
+      },
+      {
+        "paragraph": 176,
+        "start": 19.633333333333333,
+        "text": "一直到最后一个人。"
+      }
+    ],
+    "cues": [
+      {
+        "id": "p168-00",
+        "paragraph": 168,
+        "text": "听起来有点别扭。",
+        "startFrame": 0,
+        "durationFrames": 54,
+        "plateWidth": 416
+      },
+      {
+        "id": "p169-00",
+        "paragraph": 169,
+        "text": "换成人话，就是把名单里面的学生挨个拿出来处理。",
+        "startFrame": 54,
+        "durationFrames": 143,
+        "plateWidth": 1016
+      },
+      {
+        "id": "p170-00",
+        "paragraph": 170,
+        "text": "比如说，我们班40个人。",
+        "startFrame": 197,
+        "durationFrames": 73,
+        "plateWidth": 540
+      },
+      {
+        "id": "p171-00",
+        "paragraph": 171,
+        "text": "现在辅导员让我统计一下谁没交作业。",
+        "startFrame": 270,
+        "durationFrames": 111,
+        "plateWidth": 776
+      },
+      {
+        "id": "p172-00",
+        "paragraph": 172,
+        "text": "我是不是得挨个看？",
+        "startFrame": 381,
+        "durationFrames": 60,
+        "plateWidth": 456
+      },
+      {
+        "id": "p173-00",
+        "paragraph": 173,
+        "text": "张三交了，跳过。",
+        "startFrame": 441,
+        "durationFrames": 47,
+        "plateWidth": 416
+      },
+      {
+        "id": "p174-00",
+        "paragraph": 174,
+        "text": "李四没交，记下来。",
+        "startFrame": 488,
+        "durationFrames": 54,
+        "plateWidth": 456
+      },
+      {
+        "id": "p175-00",
+        "paragraph": 175,
+        "text": "王五交了，跳过。",
+        "startFrame": 542,
+        "durationFrames": 47,
+        "plateWidth": 416
+      },
+      {
+        "id": "p176-00",
+        "paragraph": 176,
+        "text": "一直到最后一个人。",
+        "startFrame": 589,
+        "durationFrames": 60,
+        "plateWidth": 456
+      }
+    ]
+  },
+  {
+    "id": "31-loop-repeat",
+    "family": "Loop",
+    "variant": "repeat",
+    "goal": "固定检查动作处理整份名单",
+    "firstParagraph": 177,
+    "lastParagraph": 182,
+    "durationFrames": 496,
+    "startFrame": 16070,
+    "beats": [
+      {
+        "paragraph": 177,
+        "start": 0.0,
+        "text": "如果你自己干，那就是拿着名单一个一个检查。"
+      },
+      {
+        "paragraph": 178,
+        "start": 4.333333333333333,
+        "text": "计算机也一样。"
+      },
+      {
+        "paragraph": 179,
+        "start": 5.9,
+        "text": "我们就可以让它重复执行这套操作。"
+      },
+      {
+        "paragraph": 180,
+        "start": 9.4,
+        "text": "这就叫循环。"
+      },
+      {
+        "paragraph": 181,
+        "start": 10.766666666666667,
+        "text": "Loop。"
+      },
+      {
+        "paragraph": 182,
+        "start": 11.966666666666667,
+        "text": "而 for，就是编程里面特别常见的一种循环写法。"
+      }
+    ],
+    "cues": [
+      {
+        "id": "p177-00",
+        "paragraph": 177,
+        "text": "如果你自己干，那就是拿着名单一个一个检查。",
+        "startFrame": 0,
+        "durationFrames": 130,
+        "plateWidth": 936
+      },
+      {
+        "id": "p178-00",
+        "paragraph": 178,
+        "text": "计算机也一样。",
+        "startFrame": 130,
+        "durationFrames": 47,
+        "plateWidth": 376
+      },
+      {
+        "id": "p179-00",
+        "paragraph": 179,
+        "text": "我们就可以让它重复执行这套操作。",
+        "startFrame": 177,
+        "durationFrames": 105,
+        "plateWidth": 736
+      },
+      {
+        "id": "p180-00",
+        "paragraph": 180,
+        "text": "这就叫循环。",
+        "startFrame": 282,
+        "durationFrames": 41,
+        "plateWidth": 336
+      },
+      {
+        "id": "p181-00",
+        "paragraph": 181,
+        "text": "Loop。",
+        "startFrame": 323,
+        "durationFrames": 36,
+        "plateWidth": 225
+      },
+      {
+        "id": "p182-00",
+        "paragraph": 182,
+        "text": "而 for，就是编程里面特别常见的一种循环写法。",
+        "startFrame": 359,
+        "durationFrames": 137,
+        "plateWidth": 954
+      }
+    ]
+  },
+  {
+    "id": "32-loop-collections",
+    "family": "Loop",
+    "variant": "collections",
+    "goal": "名单、数字、图片相继进入同一个遍历动作",
+    "firstParagraph": 183,
+    "lastParagraph": 188,
+    "durationFrames": 602,
+    "startFrame": 16566,
+    "beats": [
+      {
+        "paragraph": 183,
+        "start": 0.0,
+        "text": "你以后再看到 for，不用一上来就想什么循环变量、迭代器。"
+      },
+      {
+        "paragraph": 184,
+        "start": 5.4,
+        "text": "先看它到底在遍历什么东西。"
+      },
+      {
+        "paragraph": 185,
+        "start": 8.233333333333333,
+        "text": "是学生名单？"
+      },
+      {
+        "paragraph": 186,
+        "start": 9.6,
+        "text": "是一堆数字？"
+      },
+      {
+        "paragraph": 187,
+        "start": 10.966666666666667,
+        "text": "还是一个文件夹里的所有图片？"
+      },
+      {
+        "paragraph": 188,
+        "start": 14.033333333333333,
+        "text": "很多时候，光把这件事看明白，你就知道这段代码大概在干什么了。"
+      }
+    ],
+    "cues": [
+      {
+        "id": "p183-00",
+        "paragraph": 183,
+        "text": "你以后再看到 for，不用一上来就想什么循环变量、迭代器。",
+        "startFrame": 0,
+        "durationFrames": 162,
+        "plateWidth": 1154
+      },
+      {
+        "id": "p184-00",
+        "paragraph": 184,
+        "text": "先看它到底在遍历什么东西。",
+        "startFrame": 162,
+        "durationFrames": 85,
+        "plateWidth": 616
+      },
+      {
+        "id": "p185-00",
+        "paragraph": 185,
+        "text": "是学生名单？",
+        "startFrame": 247,
+        "durationFrames": 41,
+        "plateWidth": 336
+      },
+      {
+        "id": "p186-00",
+        "paragraph": 186,
+        "text": "是一堆数字？",
+        "startFrame": 288,
+        "durationFrames": 41,
+        "plateWidth": 336
+      },
+      {
+        "id": "p187-00",
+        "paragraph": 187,
+        "text": "还是一个文件夹里的所有图片？",
+        "startFrame": 329,
+        "durationFrames": 92,
+        "plateWidth": 656
+      },
+      {
+        "id": "p188-00",
+        "paragraph": 188,
+        "text": "很多时候，光把这件事看明白，你就知道这段代码大概在干什么了。",
+        "startFrame": 421,
+        "durationFrames": 181,
+        "plateWidth": 1296
+      }
+    ]
+  }
+]

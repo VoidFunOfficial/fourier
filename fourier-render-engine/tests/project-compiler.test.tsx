@@ -223,6 +223,37 @@ describe("Project JSX compiler", () => {
     }
   });
 
+  test("超过安全执行队列容量的 Scene 工程可以完整编译", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "fourier-project-many-scenes-"));
+    temporaryDirectories.push(directory);
+    const sceneIds = Array.from({ length: 24 }, (_, index) => `scene-${index}`);
+    for (const id of sceneIds) {
+      await mkdir(join(directory, id));
+      await Bun.write(join(directory, id, "main.tsx"), `
+        import { Canvas, defineProject, Image, Project, Timeline } from "@fourier-video/sdk/project";
+        export default defineProject(<Project id="${id}" version="1.0" audioSampleRate={48000} duration="1f">
+          <Canvas width={32} height={32} fps={10} background="#000" colorSpace="sRGB" />
+          <Timeline><Image id="image" at="0f" duration="1f" src="missing.png"
+            fit="stretch" x={16} y={16} width={32} height={32} layer={1} /></Timeline>
+        </Project>);
+      `);
+    }
+    const entry = join(directory, "main.tsx");
+    await Bun.write(entry, `
+      import { Canvas, defineProject, Project, Scene, Timeline } from "@fourier-video/sdk/project";
+      export default defineProject(<Project id="many-scenes" version="1.0" audioSampleRate={48000}>
+        <Canvas width={32} height={32} fps={10} background="#000" colorSpace="sRGB" />
+        <Timeline>${sceneIds.map((id, index) =>
+          `<Scene id="${id}" src="${id}" ${index === 0 ? 'at="0f"' : `after="${sceneIds[index - 1]}"`} />`
+        ).join("")}</Timeline>
+      </Project>);
+    `);
+
+    const project = await loadProject(entry, { validateAssets: false });
+    expect(project.totalFrames).toBe(sceneIds.length);
+    expect(project.sceneNodes.map((node) => node.id)).toEqual(sceneIds);
+  }, 30_000);
+
   test("bundle 本地静态依赖并拒绝外部或动态依赖", async () => {
     const directory = await mkdtemp(join(tmpdir(), "fourier-project-imports-"));
     temporaryDirectories.push(directory);

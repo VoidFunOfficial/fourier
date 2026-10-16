@@ -1,0 +1,92 @@
+{
+  "id": "31-loop-repeat",
+  "family": "Loop",
+  "variant": "repeat",
+  "goal": "固定检查动作处理整份名单",
+  "firstParagraph": 177,
+  "lastParagraph": 182,
+  "durationFrames": 496,
+  "startFrame": 16070,
+  "beats": [
+    {
+      "paragraph": 177,
+      "start": 0.0,
+      "text": "如果你自己干，那就是拿着名单一个一个检查。"
+    },
+    {
+      "paragraph": 178,
+      "start": 4.333333333333333,
+      "text": "计算机也一样。"
+    },
+    {
+      "paragraph": 179,
+      "start": 5.9,
+      "text": "我们就可以让它重复执行这套操作。"
+    },
+    {
+      "paragraph": 180,
+      "start": 9.4,
+      "text": "这就叫循环。"
+    },
+    {
+      "paragraph": 181,
+      "start": 10.766666666666667,
+      "text": "Loop。"
+    },
+    {
+      "paragraph": 182,
+      "start": 11.966666666666667,
+      "text": "而 for，就是编程里面特别常见的一种循环写法。"
+    }
+  ],
+  "cues": [
+    {
+      "id": "p177-00",
+      "paragraph": 177,
+      "text": "如果你自己干，那就是拿着名单一个一个检查。",
+      "startFrame": 0,
+      "durationFrames": 130,
+      "plateWidth": 936
+    },
+    {
+      "id": "p178-00",
+      "paragraph": 178,
+      "text": "计算机也一样。",
+      "startFrame": 130,
+      "durationFrames": 47,
+      "plateWidth": 376
+    },
+    {
+      "id": "p179-00",
+      "paragraph": 179,
+      "text": "我们就可以让它重复执行这套操作。",
+      "startFrame": 177,
+      "durationFrames": 105,
+      "plateWidth": 736
+    },
+    {
+      "id": "p180-00",
+      "paragraph": 180,
+      "text": "这就叫循环。",
+      "startFrame": 282,
+      "durationFrames": 41,
+      "plateWidth": 336
+    },
+    {
+      "id": "p181-00",
+      "paragraph": 181,
+      "text": "Loop。",
+      "startFrame": 323,
+      "durationFrames": 36,
+      "plateWidth": 225
+    },
+    {
+      "id": "p182-00",
+      "paragraph": 182,
+      "text": "而 for，就是编程里面特别常见的一种循环写法。",
+      "startFrame": 359,
+      "durationFrames": 137,
+      "plateWidth": 954
+    }
+  ]
+}

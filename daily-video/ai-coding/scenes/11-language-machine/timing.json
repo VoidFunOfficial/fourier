@@ -1,0 +1,113 @@
+{
+  "id": "11-language-machine",
+  "family": "Language",
+  "variant": "machine",
+  "goal": "表达、语言、机器指令逐层接通",
+  "firstParagraph": 45,
+  "lastParagraph": 51,
+  "durationFrames": 805,
+  "startFrame": 5019,
+  "beats": [
+    {
+      "paragraph": 45,
+      "start": 0.0,
+      "text": "你平时跟人交流，用中文、英文。"
+    },
+    {
+      "paragraph": 46,
+      "start": 2.8333333333333335,
+      "text": "那跟计算机交流呢？"
+    },
+    {
+      "paragraph": 47,
+      "start": 4.833333333333333,
+      "text": "我们就设计了编程语言。"
+    },
+    {
+      "paragraph": 48,
+      "start": 7.266666666666667,
+      "text": "当然，这只是个方便理解的说法。"
+    },
+    {
+      "paragraph": 49,
+      "start": 10.333333333333334,
+      "text": "计算机底层真正执行的是机器指令，不是直接理解我们写的那些英文单词。"
+    },
+    {
+      "paragraph": 50,
+      "start": 17.533333333333335,
+      "text": "但我们没必要一上来就钻进底层。"
+    },
+    {
+      "paragraph": 51,
+      "start": 20.8,
+      "text": "你就先把编程语言理解成，人用来描述计算任务的一套表达方式。"
+    }
+  ],
+  "cues": [
+    {
+      "id": "p045-00",
+      "paragraph": 45,
+      "text": "你平时跟人交流，用中文、英文。",
+      "startFrame": 0,
+      "durationFrames": 85,
+      "plateWidth": 696
+    },
+    {
+      "id": "p046-00",
+      "paragraph": 46,
+      "text": "那跟计算机交流呢？",
+      "startFrame": 85,
+      "durationFrames": 60,
+      "plateWidth": 456
+    },
+    {
+      "id": "p047-00",
+      "paragraph": 47,
+      "text": "我们就设计了编程语言。",
+      "startFrame": 145,
+      "durationFrames": 73,
+      "plateWidth": 536
+    },
+    {
+      "id": "p048-00",
+      "paragraph": 48,
+      "text": "当然，这只是个方便理解的说法。",
+      "startFrame": 218,
+      "durationFrames": 92,
+      "plateWidth": 696
+    },
+    {
+      "id": "p049-00",
+      "paragraph": 49,
+      "text": "计算机底层真正执行的是机器指令，",
+      "startFrame": 310,
+      "durationFrames": 105,
+      "plateWidth": 736
+    },
+    {
+      "id": "p049-01",
+      "paragraph": 49,
+      "text": "不是直接理解我们写的那些英文单词。",
+      "startFrame": 415,
+      "durationFrames": 111,
+      "plateWidth": 776
+    },
+    {
+      "id": "p050-00",
+      "paragraph": 50,
+      "text": "但我们没必要一上来就钻进底层。",
+      "startFrame": 526,
+      "durationFrames": 98,
+      "plateWidth": 696
+    },
+    {
+      "id": "p051-00",
+      "paragraph": 51,
+      "text": "你就先把编程语言理解成，人用来描述计算任务的一套表达方式。",
+      "startFrame": 624,
+      "durationFrames": 181,
+      "plateWidth": 1256
+    }
+  ]
+}

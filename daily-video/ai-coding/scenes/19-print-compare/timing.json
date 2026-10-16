@@ -1,0 +1,79 @@
+{
+  "id": "19-print-compare",
+  "family": "Print",
+  "variant": "compare",
+  "goal": "三种写法流向同一个Hello World",
+  "firstParagraph": 88,
+  "lastParagraph": 92,
+  "durationFrames": 535,
+  "startFrame": 9020,
+  "beats": [
+    {
+      "paragraph": 88,
+      "start": 0.0,
+      "text": "当然，这三个东西在不同语言里的具体行为和规则有区别。"
+    },
+    {
+      "paragraph": 89,
+      "start": 5.4,
+      "text": "但对于我们现在的目的来说，你只需要知道："
+    },
+    {
+      "paragraph": 90,
+      "start": 9.533333333333333,
+      "text": "它们都能用来输出一段文字。"
+    },
+    {
+      "paragraph": 91,
+      "start": 12.366666666666667,
+      "text": "你看，三个语言，写法不一样。"
+    },
+    {
+      "paragraph": 92,
+      "start": 15.0,
+      "text": "但是你想做的事情是一样的。"
+    }
+  ],
+  "cues": [
+    {
+      "id": "p088-00",
+      "paragraph": 88,
+      "text": "当然，这三个东西在不同语言里的具体行为和规则有区别。",
+      "startFrame": 0,
+      "durationFrames": 162,
+      "plateWidth": 1136
+    },
+    {
+      "id": "p089-00",
+      "paragraph": 89,
+      "text": "但对于我们现在的目的来说，你只需要知道：",
+      "startFrame": 162,
+      "durationFrames": 124,
+      "plateWidth": 896
+    },
+    {
+      "id": "p090-00",
+      "paragraph": 90,
+      "text": "它们都能用来输出一段文字。",
+      "startFrame": 286,
+      "durationFrames": 85,
+      "plateWidth": 616
+    },
+    {
+      "id": "p091-00",
+      "paragraph": 91,
+      "text": "你看，三个语言，写法不一样。",
+      "startFrame": 371,
+      "durationFrames": 79,
+      "plateWidth": 656
+    },
+    {
+      "id": "p092-00",
+      "paragraph": 92,
+      "text": "但是你想做的事情是一样的。",
+      "startFrame": 450,
+      "durationFrames": 85,
+      "plateWidth": 616
+    }
+  ]
+}

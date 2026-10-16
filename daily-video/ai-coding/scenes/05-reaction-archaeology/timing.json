@@ -1,0 +1,90 @@
+{
+  "id": "05-reaction-archaeology",
+  "family": "Reaction",
+  "variant": "archaeology",
+  "goal": "C89与C99化作出土标签，困惑反应",
+  "firstParagraph": 16,
+  "lastParagraph": 19,
+  "durationFrames": 770,
+  "startFrame": 1586,
+  "beats": [
+    {
+      "paragraph": 16,
+      "start": 0.0,
+      "text": "我寻思，哥们儿，我就是想学个编程，怎么上来先给我讲计算机考古史？"
+    },
+    {
+      "paragraph": 17,
+      "start": 6.533333333333333,
+      "text": "不是说这些东西不重要啊。"
+    },
+    {
+      "paragraph": 18,
+      "start": 9.166666666666666,
+      "text": "C 语言当然重要，C99 也不是什么不能用的老古董。"
+    },
+    {
+      "paragraph": 19,
+      "start": 14.133333333333333,
+      "text": "主要是你得考虑一下，一个刚上大学，之前可能连代码长什么样都不知道的人，第一节课听这些东西，他到底能听进去多少？"
+    }
+  ],
+  "cues": [
+    {
+      "id": "p016-00",
+      "paragraph": 16,
+      "text": "我寻思，哥们儿，我就是想学个编程，",
+      "startFrame": 0,
+      "durationFrames": 98,
+      "plateWidth": 776
+    },
+    {
+      "id": "p016-01",
+      "paragraph": 16,
+      "text": "怎么上来先给我讲计算机考古史？",
+      "startFrame": 98,
+      "durationFrames": 98,
+      "plateWidth": 696
+    },
+    {
+      "id": "p017-00",
+      "paragraph": 17,
+      "text": "不是说这些东西不重要啊。",
+      "startFrame": 196,
+      "durationFrames": 79,
+      "plateWidth": 576
+    },
+    {
+      "id": "p018-00",
+      "paragraph": 18,
+      "text": "C 语言当然重要，C99 也不是什么不能用的老古董。",
+      "startFrame": 275,
+      "durationFrames": 149,
+      "plateWidth": 1020
+    },
+    {
+      "id": "p019-00",
+      "paragraph": 19,
+      "text": "主要是你得考虑一下，一个刚上大学，",
+      "startFrame": 424,
+      "durationFrames": 105,
+      "plateWidth": 776
+    },
+    {
+      "id": "p019-01",
+      "paragraph": 19,
+      "text": "之前可能连代码长什么样都不知道的人，第一节课听这些东西，",
+      "startFrame": 529,
+      "durationFrames": 175,
+      "plateWidth": 1216
+    },
+    {
+      "id": "p019-02",
+      "paragraph": 19,
+      "text": "他到底能听进去多少？",
+      "startFrame": 704,
+      "durationFrames": 66,
+      "plateWidth": 496
+    }
+  ]
+}

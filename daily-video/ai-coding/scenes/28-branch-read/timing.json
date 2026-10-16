@@ -1,0 +1,118 @@
+{
+  "id": "28-branch-read",
+  "family": "Branch",
+  "variant": "read",
+  "goal": "代码逐行激活，结果可见",
+  "firstParagraph": 151,
+  "lastParagraph": 158,
+  "durationFrames": 589,
+  "startFrame": 14245,
+  "beats": [
+    {
+      "paragraph": 151,
+      "start": 0.0,
+      "text": "你看，现在我们就已经能读懂一个最简单的程序了。"
+    },
+    {
+      "paragraph": 152,
+      "start": 4.766666666666667,
+      "text": "而且你有没有发现，我们刚才其实没学多少东西。"
+    },
+    {
+      "paragraph": 153,
+      "start": 9.333333333333334,
+      "text": "就认识了几个英语单词。"
+    },
+    {
+      "paragraph": 154,
+      "start": 11.766666666666667,
+      "text": "print，输出。"
+    },
+    {
+      "paragraph": 155,
+      "start": 12.966666666666667,
+      "text": "age，年龄。"
+    },
+    {
+      "paragraph": 156,
+      "start": 14.166666666666666,
+      "text": "if，如果。"
+    },
+    {
+      "paragraph": 157,
+      "start": 15.366666666666667,
+      "text": "else，否则。"
+    },
+    {
+      "paragraph": 158,
+      "start": 16.566666666666666,
+      "text": "剩下的无非就是一些符号规则。"
+    }
+  ],
+  "cues": [
+    {
+      "id": "p151-00",
+      "paragraph": 151,
+      "text": "你看，现在我们就已经能读懂一个最简单的程序了。",
+      "startFrame": 0,
+      "durationFrames": 143,
+      "plateWidth": 1016
+    },
+    {
+      "id": "p152-00",
+      "paragraph": 152,
+      "text": "而且你有没有发现，我们刚才其实没学多少东西。",
+      "startFrame": 143,
+      "durationFrames": 137,
+      "plateWidth": 976
+    },
+    {
+      "id": "p153-00",
+      "paragraph": 153,
+      "text": "就认识了几个英语单词。",
+      "startFrame": 280,
+      "durationFrames": 73,
+      "plateWidth": 536
+    },
+    {
+      "id": "p154-00",
+      "paragraph": 154,
+      "text": "print，输出。",
+      "startFrame": 353,
+      "durationFrames": 36,
+      "plateWidth": 334
+    },
+    {
+      "id": "p155-00",
+      "paragraph": 155,
+      "text": "age，年龄。",
+      "startFrame": 389,
+      "durationFrames": 36,
+      "plateWidth": 323
+    },
+    {
+      "id": "p156-00",
+      "paragraph": 156,
+      "text": "if，如果。",
+      "startFrame": 425,
+      "durationFrames": 36,
+      "plateWidth": 276
+    },
+    {
+      "id": "p157-00",
+      "paragraph": 157,
+      "text": "else，否则。",
+      "startFrame": 461,
+      "durationFrames": 36,
+      "plateWidth": 329
+    },
+    {
+      "id": "p158-00",
+      "paragraph": 158,
+      "text": "剩下的无非就是一些符号规则。",
+      "startFrame": 497,
+      "durationFrames": 92,
+      "plateWidth": 656
+    }
+  ]
+}

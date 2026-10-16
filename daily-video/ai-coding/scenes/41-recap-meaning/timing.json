@@ -1,0 +1,113 @@
+{
+  "id": "41-recap-meaning",
+  "family": "Recap",
+  "variant": "meaning",
+  "goal": "信息、分支、循环、功能重新组装",
+  "firstParagraph": 240,
+  "lastParagraph": 246,
+  "durationFrames": 876,
+  "startFrame": 21535,
+  "beats": [
+    {
+      "paragraph": 240,
+      "start": 0.0,
+      "text": "你可能还不会自己写。"
+    },
+    {
+      "paragraph": 241,
+      "start": 2.2,
+      "text": "没关系。"
+    },
+    {
+      "paragraph": 242,
+      "start": 3.4,
+      "text": "我今天也没打算让你写。"
+    },
+    {
+      "paragraph": 243,
+      "start": 5.833333333333333,
+      "text": "你先知道，这些代码里面，有些东西是在保存信息，有些是在判断条件，有些是在重复操作，还有些是在定义功能。"
+    },
+    {
+      "paragraph": 244,
+      "start": 16.0,
+      "text": "至于这些东西在教材里叫什么，先放一边。"
+    },
+    {
+      "paragraph": 245,
+      "start": 19.9,
+      "text": "咱们今天的目的，不是让你背下来什么叫变量、什么叫循环。"
+    },
+    {
+      "paragraph": 246,
+      "start": 25.3,
+      "text": "是让你以后再看到代码，至少敢去读一读。"
+    }
+  ],
+  "cues": [
+    {
+      "id": "p240-00",
+      "paragraph": 240,
+      "text": "你可能还不会自己写。",
+      "startFrame": 0,
+      "durationFrames": 66,
+      "plateWidth": 496
+    },
+    {
+      "id": "p241-00",
+      "paragraph": 241,
+      "text": "没关系。",
+      "startFrame": 66,
+      "durationFrames": 36,
+      "plateWidth": 256
+    },
+    {
+      "id": "p242-00",
+      "paragraph": 242,
+      "text": "我今天也没打算让你写。",
+      "startFrame": 102,
+      "durationFrames": 73,
+      "plateWidth": 536
+    },
+    {
+      "id": "p243-00",
+      "paragraph": 243,
+      "text": "你先知道，这些代码里面，有些东西是在保存信息，",
+      "startFrame": 175,
+      "durationFrames": 137,
+      "plateWidth": 1016
+    },
+    {
+      "id": "p243-01",
+      "paragraph": 243,
+      "text": "有些是在判断条件，有些是在重复操作，还有些是在定义功能。",
+      "startFrame": 312,
+      "durationFrames": 168,
+      "plateWidth": 1216
+    },
+    {
+      "id": "p244-00",
+      "paragraph": 244,
+      "text": "至于这些东西在教材里叫什么，先放一边。",
+      "startFrame": 480,
+      "durationFrames": 117,
+      "plateWidth": 856
+    },
+    {
+      "id": "p245-00",
+      "paragraph": 245,
+      "text": "咱们今天的目的，不是让你背下来什么叫变量、什么叫循环。",
+      "startFrame": 597,
+      "durationFrames": 162,
+      "plateWidth": 1176
+    },
+    {
+      "id": "p246-00",
+      "paragraph": 246,
+      "text": "是让你以后再看到代码，至少敢去读一读。",
+      "startFrame": 759,
+      "durationFrames": 117,
+      "plateWidth": 856
+    }
+  ]
+}

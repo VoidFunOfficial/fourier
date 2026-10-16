@@ -1,0 +1,634 @@
+[
+  {
+    "file": "assets/video/water-experiment.mp4",
+    "source": "https://www.bilibili.com/video/BV1A94y1H7rc/?p=1",
+    "kind": "bilibili-download",
+    "sha256": "4379015277fd2b53b6cb929718fefeebb9116ae222d48e07a000ef10b58235fa",
+    "notes": "仅本片实验教学评论引用；未推定第三方素材授权。",
+    "activeInV5": true
+  },
+  {
+    "file": "assets/memes/drake.jpg",
+    "source": "https://imgflip.com/memetemplate/181913649",
+    "kind": "public-meme-template",
+    "sha256": "09dd77b5bc0a2d3ac717bb3b309bdbd5ad584e19be2843b0dc714a1e387d7926",
+    "notes": "来源及检索见 search-results.json；授权状态未确定。 v5 未引用，保留作为旧版来源记录或角色参考。",
+    "activeInV5": false
+  },
+  {
+    "file": "assets/memes/two-buttons.jpg",
+    "source": "https://imgflip.com/memetemplate/87743020",
+    "kind": "public-meme-template",
+    "sha256": "08687760b78d7ae87731865c631ddf414c6a0b0fe349e54947290ecc7fd19e07",
+    "notes": "来源及检索见 search-results.json；授权状态未确定。 v5 未引用，保留作为旧版来源记录或角色参考。",
+    "activeInV5": false
+  },
+  {
+    "file": "assets/memes/disaster-girl.jpg",
+    "source": "https://imgflip.com/memetemplate/97984",
+    "kind": "public-meme-template",
+    "sha256": "e49921d81a803159d4720ab9f94a6d025890395bdd9e348bf48e4592599957c4",
+    "notes": "来源及检索见 search-results.json；授权状态未确定。 v5 未引用，保留作为旧版来源记录或角色参考。",
+    "activeInV5": false
+  },
+  {
+    "file": "assets/memes/pigeon.jpg",
+    "source": "https://imgflip.com/memetemplate/100777631",
+    "kind": "public-meme-template-v3",
+    "sha256": "30a50b473a83a9cf0277bd9660a07d86f4d6477fd49e83f96b3e63e46e371242",
+    "notes": "实验现象还是视频噪点；现有 meme_search 检索，见 search-v3.json。 v5 未引用，保留作为旧版来源记录或角色参考。",
+    "activeInV5": false
+  },
+  {
+    "file": "assets/memes/harold.jpg",
+    "source": "https://imgflip.com/memetemplate/27813981",
+    "kind": "public-meme-template-v3",
+    "sha256": "e94749daeb308b15a9feaa90bd3cbcd8559b2b6dfa30755894d068377c15ef8d",
+    "notes": "第一节课听不懂；现有 meme_search 检索，见 search-v3.json。 v5 未引用，保留作为旧版来源记录或角色参考。",
+    "activeInV5": false
+  },
+  {
+    "file": "assets/memes/brain.jpg",
+    "source": "https://imgflip.com/memetemplate/93895088",
+    "kind": "public-meme-template-v3",
+    "sha256": "a6c69ad43f409fd250db1072edf8d2e51f7c9b1290f286da9fa4f6654000a8c2",
+    "notes": "同一个功能三种语言；现有 meme_search 检索，见 search-v3.json。 v5 未引用，保留作为旧版来源记录或角色参考。",
+    "activeInV5": false
+  },
+  {
+    "file": "assets/memes/skeleton.jpg",
+    "source": "https://imgflip.com/memetemplate/4087833",
+    "kind": "public-meme-template-v3",
+    "sha256": "67eb6e0c9b7d4785d364d4a3f4713de7980750fa2b6ba227cc75e7dffb6fd39e",
+    "notes": "复制一千遍；现有 meme_search 检索，见 search-v3.json。 v5 未引用，保留作为旧版来源记录或角色参考。",
+    "activeInV5": false
+  },
+  {
+    "file": "assets/memes/fine.jpg",
+    "source": "https://imgflip.com/memetemplate/55311130",
+    "kind": "public-meme-template-v3",
+    "sha256": "35b6aab01999cd2249178d006cb31a7b2aca278c7e3dc3c424851f8e4e9b9f8b",
+    "notes": "AI修改后程序崩溃；现有 meme_search 检索，见 search-v3.json。 v5 未引用，保留作为旧版来源记录或角色参考。",
+    "activeInV5": false
+  },
+  {
+    "file": "assets/memes/roll-safe.jpg",
+    "source": "https://imgflip.com/memetemplate/89370399",
+    "kind": "public-meme-template-v3",
+    "sha256": "c6b0bcbe4e6476bb87ad2cf0ab42e4786abc42e7809f5edb466b4edd7db689bd",
+    "notes": "不用背下来先读懂；现有 meme_search 检索，见 search-v3.json。 v5 未引用，保留作为旧版来源记录或角色参考。",
+    "activeInV5": false
+  },
+  {
+    "file": "assets/memes/pikachu.jpg",
+    "source": "https://imgflip.com/memetemplate/155067746",
+    "kind": "public-meme-template-v3",
+    "sha256": "4c420b3b1bb093530cb088bb84a2409e8b386648c8422f517eb7fa8462bcad97",
+    "notes": "函数居然这么简单；现有 meme_search 检索，见 search-v3.json。 v5 未引用，保留作为旧版来源记录或角色参考。",
+    "activeInV5": false
+  },
+  {
+    "file": "assets/memes/same-picture.jpg",
+    "source": "https://imgflip.com/memetemplate/180190441",
+    "kind": "public-meme-template-v3",
+    "sha256": "1d5ccb28f4776f54d2e8e2fba6b8bbe6be3e695ae7fa3d91302f639addaa93c9",
+    "notes": "不同语言相同输出；现有 meme_search 检索，见 search-v3.json。 v5 未引用，保留作为旧版来源记录或角色参考。",
+    "activeInV5": false
+  },
+  {
+    "file": "assets/images/crt.png",
+    "source": "image_gen",
+    "kind": "generated-image",
+    "sha256": "410685bbe2987454e0562fd5fcced9b4c8aadc3eeb7cd62cd41ca0fb004afd36",
+    "notes": "内置生图；提示词见 image-prompts.json。 v5 未引用，保留作为旧版来源记录或角色参考。",
+    "activeInV5": false
+  },
+  {
+    "file": "assets/images/confused-duck.png",
+    "source": "image_gen",
+    "kind": "generated-image",
+    "sha256": "c91331650f0a9bea9b1fbb27e916631f25405bc5f03aaf669b282da2e8fb1937",
+    "notes": "内置生图；提示词见 image-prompts.json。 v5 未引用，保留作为旧版来源记录或角色参考。",
+    "activeInV5": false
+  },
+  {
+    "file": "assets/images/function-machine.png",
+    "source": "image_gen",
+    "kind": "generated-image",
+    "sha256": "c3a287d3715c4ec9486f2cf4d48d8af7e8fd88d7e5253acbf8e9c465dbdda573",
+    "notes": "内置生图；提示词见 image-prompts.json。 v5 未引用，保留作为旧版来源记录或角色参考。",
+    "activeInV5": false
+  },
+  {
+    "file": "assets/images/software-city.png",
+    "source": "image_gen",
+    "kind": "generated-image",
+    "sha256": "006f4e9d658c8fa086bf0c3df2d2e7e9352b18b9cf1da44d5041082ceedc3455",
+    "notes": "内置生图；提示词见 image-prompts.json。 v5 未引用，保留作为旧版来源记录或角色参考。",
+    "activeInV5": false
+  },
+  {
+    "file": "assets/generated/book-avalanche.png",
+    "source": "built-in image_gen",
+    "kind": "generated-image-v3",
+    "sha256": "2535de5edec58209e961a86e9670f2d08cf658ba96a0fe48c88b59dab8057f36",
+    "notes": "本轮独立生成，原始完整提示词见 assets/generated/prompts.json。 v5 未引用，保留作为旧版来源记录或角色参考。",
+    "activeInV5": false
+  },
+  {
+    "file": "assets/generated/archaeologist-duck.png",
+    "source": "built-in image_gen",
+    "kind": "generated-image-v3",
+    "sha256": "aee6b950bfae48fdfbd02c0ab47673c949419231ed894c3b1c8b933e8c7b161c",
+    "notes": "本轮独立生成，原始完整提示词见 assets/generated/prompts.json。 v5 未引用，保留作为旧版来源记录或角色参考。",
+    "activeInV5": false
+  },
+  {
+    "file": "assets/generated/rice-bowl.png",
+    "source": "built-in image_gen",
+    "kind": "generated-image-v3",
+    "sha256": "f24a9357f34a29dbd90c1d313d9efba1b7dde9280497524e0d9c73d0cf22fad3",
+    "notes": "本轮独立生成，原始完整提示词见 assets/generated/prompts.json。 v5 未引用，保留作为旧版来源记录或角色参考。",
+    "activeInV5": false
+  },
+  {
+    "file": "assets/generated/score-ledger.png",
+    "source": "built-in image_gen",
+    "kind": "generated-image-v3",
+    "sha256": "5e0e184aeeb170f9834394d09a84b8ec2eacc3796476e70f8e6bcb0ba7265d3e",
+    "notes": "本轮独立生成，原始完整提示词见 assets/generated/prompts.json。 v5 未引用，保留作为旧版来源记录或角色参考。",
+    "activeInV5": false
+  },
+  {
+    "file": "assets/generated/memory-drawer.png",
+    "source": "built-in image_gen",
+    "kind": "generated-image-v3",
+    "sha256": "be114ad8e785a6e980d60fb756e118f12a2658b360028d73354613d1a62cc463",
+    "notes": "本轮独立生成，原始完整提示词见 assets/generated/prompts.json。 v5 未引用，保留作为旧版来源记录或角色参考。",
+    "activeInV5": false
+  },
+  {
+    "file": "assets/generated/paper-printer.png",
+    "source": "built-in image_gen",
+    "kind": "generated-image-v3",
+    "sha256": "0a8db2af4537be384108e66ed27cce11dba6a7f4dc03de67f6ee67f5554e1991",
+    "notes": "本轮独立生成，原始完整提示词见 assets/generated/prompts.json。 v5 未引用，保留作为旧版来源记录或角色参考。",
+    "activeInV5": false
+  },
+  {
+    "file": "assets/generated/loop-conveyor.png",
+    "source": "built-in image_gen",
+    "kind": "generated-image-v3",
+    "sha256": "c9ae91616a1e0da9671652470013828934a6112760c703fac549bff038ebfc04",
+    "notes": "本轮独立生成，原始完整提示词见 assets/generated/prompts.json。 v5 未引用，保留作为旧版来源记录或角色参考。",
+    "activeInV5": false
+  },
+  {
+    "file": "assets/generated/greet-machine.png",
+    "source": "built-in image_gen",
+    "kind": "generated-image-v3",
+    "sha256": "ce6667cedde133a8757e13bd9496e687e5b4ad9dcbbce8aab2eced9b157d0c9a",
+    "notes": "本轮独立生成，原始完整提示词见 assets/generated/prompts.json。 v5 未引用，保留作为旧版来源记录或角色参考。",
+    "activeInV5": false
+  },
+  {
+    "file": "assets/generated/camera-optics.png",
+    "source": "built-in image_gen",
+    "kind": "generated-image-v3",
+    "sha256": "cd7ff5bf41e231c7160699b7f1ccffec4c477626e5578547106490b71ba67ab0",
+    "notes": "本轮独立生成，原始完整提示词见 assets/generated/prompts.json。 v5 未引用，保留作为旧版来源记录或角色参考。",
+    "activeInV5": false
+  },
+  {
+    "file": "assets/generated/software-district.png",
+    "source": "built-in image_gen",
+    "kind": "generated-image-v3",
+    "sha256": "b9f1bdc9f28f075021d02a0e3266fe1a57496c4e7d39b00edf9a80fc5204975b",
+    "notes": "本轮独立生成，原始完整提示词见 assets/generated/prompts.json。 v5 未引用，保留作为旧版来源记录或角色参考。",
+    "activeInV5": false
+  },
+  {
+    "file": "assets/nailong/student-laptop.png",
+    "source": "built-in image_gen; user-supplied Nailong identity references",
+    "kind": "generated-nailong-v4",
+    "sha256": "9762f54cef90c805532ab38e8e3c8771ce5ad388227d015e0f0d9d0aeb86069f",
+    "notes": "原创大学生情境和姿势；完整提示词见 assets/nailong/prompts.json。",
+    "activeInV5": true
+  },
+  {
+    "file": "assets/nailong/student-shock.png",
+    "source": "built-in image_gen; user-supplied Nailong identity references",
+    "kind": "generated-nailong-v4",
+    "sha256": "5eabe93863346947faed4f9acca7784e6fe979276ff95ece9746b1fc38c6a400",
+    "notes": "原创大学生情境和姿势；完整提示词见 assets/nailong/prompts.json。",
+    "activeInV5": true
+  },
+  {
+    "file": "assets/nailong/student-thumbs-up.png",
+    "source": "built-in image_gen; user-supplied Nailong identity references",
+    "kind": "generated-nailong-v4",
+    "sha256": "4799a47118bcce456113a00e05b44816d899bf555dfdf8cb87628d525a0f927e",
+    "notes": "原创大学生情境和姿势；完整提示词见 assets/nailong/prompts.json。",
+    "activeInV5": true
+  },
+  {
+    "file": "assets/nailong/student-laugh.png",
+    "source": "built-in image_gen; user-supplied Nailong identity references",
+    "kind": "generated-nailong-v4",
+    "sha256": "2b078bdc38df18f28fcd6d70f77e8f959b508b09db0c28bb0bd793b62e5b81d9",
+    "notes": "原创大学生情境和姿势；完整提示词见 assets/nailong/prompts.json。",
+    "activeInV5": true
+  },
+  {
+    "file": "assets/nailong/student-books.png",
+    "source": "built-in image_gen; user-supplied Nailong identity references",
+    "kind": "generated-nailong-v4",
+    "sha256": "63bffa469fb0f011792fe04bb170473a70cec2651479b7dd4823c11c49661a1c",
+    "notes": "原创大学生情境和姿势；完整提示词见 assets/nailong/prompts.json。",
+    "activeInV5": true
+  },
+  {
+    "file": "assets/nailong/student-archaeologist.png",
+    "source": "built-in image_gen; user-supplied Nailong identity references",
+    "kind": "generated-nailong-v4",
+    "sha256": "bb60d296292d975244449e45122be4891ad98c074285e0cf484ee6f662d27368",
+    "notes": "原创大学生情境和姿势；完整提示词见 assets/nailong/prompts.json。",
+    "activeInV5": true
+  },
+  {
+    "file": "assets/nailong/student-lab.png",
+    "source": "built-in image_gen; user-supplied Nailong identity references",
+    "kind": "generated-nailong-v4",
+    "sha256": "2b3736f6e7bc2a85ce0af11cf13b419766ca0208e434237fd7b2338b0404a55f",
+    "notes": "原创大学生情境和姿势；完整提示词见 assets/nailong/prompts.json。 v5 未引用，保留作为旧版来源记录或角色参考。",
+    "activeInV5": false
+  },
+  {
+    "file": "assets/nailong-v5/web-builder.png",
+    "source": "built-in image_gen; user-supplied Nailong identity references",
+    "kind": "generated-nailong-v5",
+    "sha256": "140abab496cb1d62b80fa326ebf93401db394f4ece4d081e73ce49c417efff12",
+    "notes": "本轮新绘制；完整提示词见 assets/nailong-v5/prompts.json。",
+    "activeInV5": true
+  },
+  {
+    "file": "assets/nailong-v5/web-homework.png",
+    "source": "built-in image_gen; user-supplied Nailong identity references",
+    "kind": "generated-nailong-v5",
+    "sha256": "ea15426edadfba29733f6e57d01007c15c2826649dc7a74cb689088c13473369",
+    "notes": "本轮新绘制；完整提示词见 assets/nailong-v5/prompts.json。",
+    "activeInV5": true
+  },
+  {
+    "file": "assets/nailong-v5/score-tool.png",
+    "source": "built-in image_gen; user-supplied Nailong identity references",
+    "kind": "generated-nailong-v5",
+    "sha256": "b67dfecedfbe70b108632ec6d942bf67b96a08da17d45bcabedb51b93829d94e",
+    "notes": "本轮新绘制；完整提示词见 assets/nailong-v5/prompts.json。",
+    "activeInV5": true
+  },
+  {
+    "file": "assets/nailong-v5/student-controller.png",
+    "source": "built-in image_gen; user-supplied Nailong identity references",
+    "kind": "generated-nailong-v5",
+    "sha256": "c98df7824608e27695524b320b4cee4a321c188566815ed83f417dc48e67dc84",
+    "notes": "本轮新绘制；完整提示词见 assets/nailong-v5/prompts.json。",
+    "activeInV5": true
+  },
+  {
+    "file": "assets/nailong-v5/ask-ai.png",
+    "source": "built-in image_gen; user-supplied Nailong identity references",
+    "kind": "generated-nailong-v5",
+    "sha256": "1b89caa83eb6bc456584d20ff1ccaba297fa582f51511aeef8aee0a5b828aa64",
+    "notes": "本轮新绘制；完整提示词见 assets/nailong-v5/prompts.json。",
+    "activeInV5": true
+  },
+  {
+    "file": "assets/nailong-v5/read-code.png",
+    "source": "built-in image_gen; user-supplied Nailong identity references",
+    "kind": "generated-nailong-v5",
+    "sha256": "354d3ef0fb9f637275f44e1d29d3849ad2a7f5e056aa16f9ec0f36e1deff2d88",
+    "notes": "本轮新绘制；完整提示词见 assets/nailong-v5/prompts.json。",
+    "activeInV5": true
+  },
+  {
+    "file": "assets/nailong-v5/debug-student.png",
+    "source": "built-in image_gen; user-supplied Nailong identity references",
+    "kind": "generated-nailong-v5",
+    "sha256": "933541043efa8ce02d34270307bf5908164da0881609ff0640bb1795c51c543b",
+    "notes": "本轮新绘制；完整提示词见 assets/nailong-v5/prompts.json。",
+    "activeInV5": true
+  },
+  {
+    "file": "assets/nailong-v5/boundary-student.png",
+    "source": "built-in image_gen; user-supplied Nailong identity references",
+    "kind": "generated-nailong-v5",
+    "sha256": "c15b8d7e8f3d56cd12e87c0ecd4025d2ddee3af87b1e87cc736c48257e79959f",
+    "notes": "本轮新绘制；完整提示词见 assets/nailong-v5/prompts.json。",
+    "activeInV5": true
+  },
+  {
+    "file": "assets/nailong-v5/language-translator.png",
+    "source": "built-in image_gen; user-supplied Nailong identity references",
+    "kind": "generated-nailong-v5",
+    "sha256": "df05f0ccfc0e0fb519434fba388ead6162536dacfa5e8c0bc65c834d79dc525a",
+    "notes": "本轮新绘制；完整提示词见 assets/nailong-v5/prompts.json。",
+    "activeInV5": true
+  },
+  {
+    "file": "assets/nailong-v5/cpu-helper.png",
+    "source": "built-in image_gen; user-supplied Nailong identity references",
+    "kind": "generated-nailong-v5",
+    "sha256": "ebd680c31e1711cfec6a6459ed54ca9beeac6ced337da78880d74e32ec1a7c0d",
+    "notes": "本轮新绘制；完整提示词见 assets/nailong-v5/prompts.json。",
+    "activeInV5": true
+  },
+  {
+    "file": "assets/nailong-v5/rice-student.png",
+    "source": "built-in image_gen; user-supplied Nailong identity references",
+    "kind": "generated-nailong-v5",
+    "sha256": "60982eb175ebbfbf551074956ef0aa2a0e93652b5634d1452f2f9bf735808472",
+    "notes": "本轮新绘制；完整提示词见 assets/nailong-v5/prompts.json。",
+    "activeInV5": true
+  },
+  {
+    "file": "assets/nailong-v5/grade-pile.png",
+    "source": "built-in image_gen; user-supplied Nailong identity references",
+    "kind": "generated-nailong-v5",
+    "sha256": "3d03d2bef29edb24ea7a79562d81b5d2d572e80e2ae096518fe20770f829228a",
+    "notes": "本轮新绘制；完整提示词见 assets/nailong-v5/prompts.json。",
+    "activeInV5": true
+  },
+  {
+    "file": "assets/nailong-v5/grade-ledger.png",
+    "source": "built-in image_gen; user-supplied Nailong identity references",
+    "kind": "generated-nailong-v5",
+    "sha256": "cf9d4ce295db45d72ae54d4f663a395471811279fa24ede482cd673c2a001275",
+    "notes": "本轮新绘制；完整提示词见 assets/nailong-v5/prompts.json。",
+    "activeInV5": true
+  },
+  {
+    "file": "assets/nailong-v5/memory-box.png",
+    "source": "built-in image_gen; user-supplied Nailong identity references",
+    "kind": "generated-nailong-v5",
+    "sha256": "825559994b601fec926c7216daf0177c338d3c3ff41227a0cf59070c4b0c72f0",
+    "notes": "本轮新绘制；完整提示词见 assets/nailong-v5/prompts.json。",
+    "activeInV5": true
+  },
+  {
+    "file": "assets/nailong-v5/score-box.png",
+    "source": "built-in image_gen; user-supplied Nailong identity references",
+    "kind": "generated-nailong-v5",
+    "sha256": "4a90514ff19c06c1a95a78347c97e0d50375abca15e260094624990fc9ba42c8",
+    "notes": "本轮新绘制；完整提示词见 assets/nailong-v5/prompts.json。",
+    "activeInV5": true
+  },
+  {
+    "file": "assets/nailong-v5/name-box.png",
+    "source": "built-in image_gen; user-supplied Nailong identity references",
+    "kind": "generated-nailong-v5",
+    "sha256": "679f88e22954421344a720edf49fba7283eb92fe9d82284f1671a04696d32a46",
+    "notes": "本轮新绘制；完整提示词见 assets/nailong-v5/prompts.json。",
+    "activeInV5": true
+  },
+  {
+    "file": "assets/nailong-v5/age-box.png",
+    "source": "built-in image_gen; user-supplied Nailong identity references",
+    "kind": "generated-nailong-v5",
+    "sha256": "125a0568de6d03136035e73cda1f30294db375d0b783ef8c7d8b98a397827cc6",
+    "notes": "本轮新绘制；完整提示词见 assets/nailong-v5/prompts.json。",
+    "activeInV5": true
+  },
+  {
+    "file": "assets/nailong-v5/variable-swap.png",
+    "source": "built-in image_gen; user-supplied Nailong identity references",
+    "kind": "generated-nailong-v5",
+    "sha256": "297c43be847373414cfb431aa202f9fefabff87db29175e5217ca6c7c92a9647",
+    "notes": "本轮新绘制；完整提示词见 assets/nailong-v5/prompts.json。",
+    "activeInV5": true
+  },
+  {
+    "file": "assets/nailong-v5/condition-gate.png",
+    "source": "built-in image_gen; user-supplied Nailong identity references",
+    "kind": "generated-nailong-v5",
+    "sha256": "00530c1bbdf25bb26fdfa5f117f4d7ea687264b6b32e85adda428d54bb020f28",
+    "notes": "本轮新绘制；完整提示词见 assets/nailong-v5/prompts.json。",
+    "activeInV5": true
+  },
+  {
+    "file": "assets/nailong-v5/homework-checker.png",
+    "source": "built-in image_gen; user-supplied Nailong identity references",
+    "kind": "generated-nailong-v5",
+    "sha256": "36ee2bbc423d871d0c4652804660090996619853f105da457e03be141bdd624b",
+    "notes": "本轮新绘制；完整提示词见 assets/nailong-v5/prompts.json。",
+    "activeInV5": true
+  },
+  {
+    "file": "assets/nailong-v5/loop-belt.png",
+    "source": "built-in image_gen; user-supplied Nailong identity references",
+    "kind": "generated-nailong-v5",
+    "sha256": "60fb02d807af5ccde99cf5a4f3730d2a0a17b5e0033fb52a77c66943cd5d1fcc",
+    "notes": "本轮新绘制；完整提示词见 assets/nailong-v5/prompts.json。",
+    "activeInV5": true
+  },
+  {
+    "file": "assets/nailong-v5/student-crowd.png",
+    "source": "built-in image_gen; user-supplied Nailong identity references",
+    "kind": "generated-nailong-v5",
+    "sha256": "1e58b76ae8d00c48095df35f101b27f16f865c4a40f3547cd75d20c32488bd7f",
+    "notes": "本轮新绘制；完整提示词见 assets/nailong-v5/prompts.json。",
+    "activeInV5": true
+  },
+  {
+    "file": "assets/nailong-v5/print-helper.png",
+    "source": "built-in image_gen; user-supplied Nailong identity references",
+    "kind": "generated-nailong-v5",
+    "sha256": "3ee8cb767f1cce5992533a1d2771c1c27caf804a3c2f95553bfffcc3b005a281",
+    "notes": "本轮新绘制；完整提示词见 assets/nailong-v5/prompts.json。",
+    "activeInV5": true
+  },
+  {
+    "file": "assets/nailong-v5/greeting-booth.png",
+    "source": "built-in image_gen; user-supplied Nailong identity references",
+    "kind": "generated-nailong-v5",
+    "sha256": "64e5422dd5e30714b44ee1e6feb64033331c6766efec5ab19c534734a507778f",
+    "notes": "本轮新绘制；完整提示词见 assets/nailong-v5/prompts.json。",
+    "activeInV5": true
+  },
+  {
+    "file": "assets/nailong-v5/greeting-wave.png",
+    "source": "built-in image_gen; user-supplied Nailong identity references",
+    "kind": "generated-nailong-v5",
+    "sha256": "8e44be93f051d458819cb8f1aa9b051a6b652113a1191f990263d4303728d848",
+    "notes": "本轮新绘制；完整提示词见 assets/nailong-v5/prompts.json。",
+    "activeInV5": true
+  },
+  {
+    "file": "assets/nailong-v5/greeting-card.png",
+    "source": "built-in image_gen; user-supplied Nailong identity references",
+    "kind": "generated-nailong-v5",
+    "sha256": "40c4a84be9c9683dbab7a0428390dd24fea57f6c9be112027b584382c72717b3",
+    "notes": "本轮新绘制；完整提示词见 assets/nailong-v5/prompts.json。",
+    "activeInV5": true
+  },
+  {
+    "file": "assets/nailong-v5/camera-optics.png",
+    "source": "built-in image_gen; user-supplied Nailong identity references",
+    "kind": "generated-nailong-v5",
+    "sha256": "e260239950f83d61fa25c708f516d9e7882d943c409340d792fdfe7682a9b1b9",
+    "notes": "本轮新绘制；完整提示词见 assets/nailong-v5/prompts.json。",
+    "activeInV5": true
+  },
+  {
+    "file": "assets/nailong-v5/camera-subject.png",
+    "source": "built-in image_gen; user-supplied Nailong identity references",
+    "kind": "generated-nailong-v5",
+    "sha256": "01ec2d7859335e3fc50683d9c34ac57034330cebe39fa9f66bb56952776533c1",
+    "notes": "本轮新绘制；完整提示词见 assets/nailong-v5/prompts.json。",
+    "activeInV5": true
+  },
+  {
+    "file": "assets/nailong-v5/function-workbench.png",
+    "source": "built-in image_gen; user-supplied Nailong identity references",
+    "kind": "generated-nailong-v5",
+    "sha256": "31082e3ac1f660923df9102d66888e660dd3b59eb1858d45c02bbfa0bb5b67ad",
+    "notes": "本轮新绘制；完整提示词见 assets/nailong-v5/prompts.json。",
+    "activeInV5": true
+  },
+  {
+    "file": "assets/nailong-v5/outro-study-app.png",
+    "source": "built-in image_gen; user-supplied Nailong identity references",
+    "kind": "generated-nailong-v5",
+    "sha256": "391ae41820e7722a9aa4b95f3d36065d6e2e32772513e062de681e3d54b78b20",
+    "notes": "本轮新绘制；完整提示词见 assets/nailong-v5/prompts.json。",
+    "activeInV5": true
+  },
+  {
+    "file": "assets/nailong-v5/module-builder.png",
+    "source": "built-in image_gen; user-supplied Nailong identity references",
+    "kind": "generated-nailong-v5",
+    "sha256": "375e0448d3b046e4dceeafecf682e7f8334640e5b99b9d6ee7a9d3ea32d72287",
+    "notes": "本轮新绘制；完整提示词见 assets/nailong-v5/prompts.json。",
+    "activeInV5": true
+  },
+  {
+    "file": "assets/nailong-v5/recap-toolbox.png",
+    "source": "built-in image_gen; user-supplied Nailong identity references",
+    "kind": "generated-nailong-v5",
+    "sha256": "a9968a5543f431a53cd009210c587cde2f2ef1e166ebddc47f05665bbce82b49",
+    "notes": "本轮新绘制；完整提示词见 assets/nailong-v5/prompts.json。",
+    "activeInV5": true
+  },
+  {
+    "file": "assets/nailong-v5/class-monitor.png",
+    "source": "built-in image_gen; user-supplied Nailong identity references",
+    "kind": "generated-nailong-v5",
+    "sha256": "9586fbc6e442c6e40ed91801bb623f9bd24c5ca39bd14a4178d9cccc309266a1",
+    "notes": "本轮新绘制；完整提示词见 assets/nailong-v5/prompts.json。",
+    "activeInV5": true
+  },
+  {
+    "file": "assets/nailong/references/shock.png",
+    "source": "user-supplied screenshot",
+    "kind": "character-reference",
+    "sha256": "4e58749b4f14ac5fa4d83552ee9fdf5381959912a8caa7cdb8bf7746556b81eb",
+    "notes": "仅用于角色外观参考，不直接插入成片。 v5 未引用，保留作为旧版来源记录或角色参考。",
+    "activeInV5": false
+  },
+  {
+    "file": "assets/nailong/references/laugh.png",
+    "source": "user-supplied screenshot",
+    "kind": "character-reference",
+    "sha256": "26e56e2ad7ce1522d8049d2ea2048cd11e9a550189f3a63a4ef1d6a8157f092b",
+    "notes": "仅用于角色外观参考，不直接插入成片。 v5 未引用，保留作为旧版来源记录或角色参考。",
+    "activeInV5": false
+  },
+  {
+    "file": "assets/nailong/references/thumbs-up.png",
+    "source": "user-supplied screenshot",
+    "kind": "character-reference",
+    "sha256": "97ac8811247ce95d909dbbf8a499ffb9e56c836d5759890bb0c01c43602e85a8",
+    "notes": "仅用于角色外观参考，不直接插入成片。 v5 未引用，保留作为旧版来源记录或角色参考。",
+    "activeInV5": false
+  },
+  {
+    "file": "assets/images/archive-frame.png",
+    "source": "assets/video/water-experiment.mp4 @ 00:18",
+    "kind": "video-still",
+    "sha256": "0e6b65ef44932e2157541fe77ceca4ce25be955bcd1c8ea2b500ded260984b0f",
+    "notes": "",
+    "activeInV5": true
+  },
+  {
+    "file": "assets/images/subtitle-plate.svg",
+    "source": "project source",
+    "kind": "authored-vector",
+    "sha256": "c9393dea7acbec765e7cde8df12cd900f9a55d73383747a21c40553cec5e8443",
+    "notes": "字幕实色底板；宽度随字形度量，原生 Image 跟随 Subtitle 的 with 依赖。",
+    "activeInV5": true
+  },
+  {
+    "file": "assets/fonts/heiti-subset.ttf",
+    "source": "assets/fonts/方正黑体简体.ttf",
+    "kind": "font-subset",
+    "sha256": "25bb368884d41277886c6450748fa5de69317ba1ebce66108e517eb02e2c316e",
+    "notes": "fontTools 字符子集，覆盖原文及本片画面字符。",
+    "activeInV5": true
+  },
+  {
+    "file": "assets/fonts/song-subset.ttf",
+    "source": "assets/fonts/方正书宋简体.ttf",
+    "kind": "font-subset",
+    "sha256": "e9e80f6f87dcf3dff62df39d232db3c83b79c39091d573922c44f14fb9a5be13",
+    "notes": "fontTools 字符子集，覆盖原文及本片画面字符。",
+    "activeInV5": true
+  },
+  {
+    "file": "assets/fonts/montserrat-subset.ttf",
+    "source": "assets/fonts/Montserrat-Medium.ttf",
+    "kind": "font-subset",
+    "sha256": "16e80560ed1cc35de44c17fde1617270446b57556818787fb3b12186850a5af5",
+    "notes": "fontTools 字符子集，覆盖原文及本片画面字符。",
+    "activeInV5": true
+  },
+  {
+    "file": "assets/fonts/方正黑体简体.ttf",
+    "source": "../fonts/方正黑体简体.ttf",
+    "kind": "user-supplied-font",
+    "sha256": "bd99fe368b31c62e29ee8456c8fdeb86277786a17e8e40be00ecbe5e4fc7c275",
+    "notes": " v5 未引用，保留作为旧版来源记录或角色参考。",
+    "activeInV5": false
+  },
+  {
+    "file": "assets/fonts/方正书宋简体.ttf",
+    "source": "../fonts/方正书宋简体.ttf",
+    "kind": "user-supplied-font",
+    "sha256": "b5e4a745d7132abc8bbc482c3c096d30ef4c36fe3260a630fc12cfb16394e675",
+    "notes": " v5 未引用，保留作为旧版来源记录或角色参考。",
+    "activeInV5": false
+  },
+  {
+    "file": "assets/fonts/Montserrat-Medium.ttf",
+    "source": "../fonts/Montserrat-Medium.ttf",
+    "kind": "user-supplied-font",
+    "sha256": "cd161cba3a3cdcf68ad721920fcd164c87e7b7cc9e6bad510278c3fa378d91d2",
+    "notes": " v5 未引用，保留作为旧版来源记录或角色参考。",
+    "activeInV5": false
+  },
+  {
+    "file": "assets/audio/whoosh.wav",
+    "source": "../../example-ad-apple/assets/audio/sources/woosh.mp3",
+    "kind": "reused-project-audio",
+    "sha256": "77b972fb6d3f2fc22f368d6b6b222b52e8652616f307b58e283ba00c2d1ac653",
+    "notes": "截短、补齐长度并淡出。",
+    "activeInV5": true
+  },
+  {
+    "file": "assets/audio/click.wav",
+    "source": "../../example-ad-apple/assets/audio/sources/click_sfx.mp3",
+    "kind": "reused-project-audio",
+    "sha256": "3fa316b09b846e6dc94ae9520d642c3da1e25a584ec1848025efcc78d97768b6",
+    "notes": "截短、补齐长度并淡出。",
+    "activeInV5": true
+  }
+]

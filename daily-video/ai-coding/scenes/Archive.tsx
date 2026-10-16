@@ -1,0 +1,12 @@
+import {NailongReaction as Insert} from '../components/Nailong';
+import {Stage,Appear,Timed,Word,C,S,abs,motion,cue,type SceneViewProps} from '../components/Stage';
+import crt from '../assets/nailong-v5/class-monitor.png';
+import student from '../assets/nailong/student-laptop.png';
+export function LectureSheet({page=0}:{page?:number}){
+ const rows=[['C 语言的发展历史','1972 → C89 → C99','Dennis Ritchie · Bell Labs'],['C 语言的特点','结构化 · 高效率 · 可移植','关键字  标识符  运算符'],['C 语言的数据类型','int   float   char','整型   浮点型   字符型']];const v=rows[page%3]!;
+ return <div style={{width:1080,height:650,background:'#e8e9e1',border:'22px solid #444740',boxShadow:'0 50px 90px #0003',padding:'55px 60px',fontFamily:S,color:'#333734'}}><div style={{fontSize:53,borderBottom:'5px solid #7d8480',paddingBottom:30}}>{v[0]}</div><div style={{fontSize:43,lineHeight:2,marginTop:45}}>{v[1]}</div><div style={{fontSize:32,color:'#777c75',marginTop:35}}>{v[2]}</div><div style={{fontSize:24,textAlign:'right',marginTop:70}}>{page+1}</div></div>;
+}
+export function Archive({variant,beats,seconds}:SceneViewProps){
+ if(variant==='intro'||variant==='lab')return <Stage><img src={crt} style={{width:1920,height:1080,objectFit:'cover'}}/>{variant==='lab'&&<><Word x={100} y={190} size={31} color={C.gray} w={350}>实验录像</Word><Word x={100} y={235} size={28} color={C.gray} w={350}>384 × 288</Word><svg style={{...abs,width:1920,height:920}}><motion.path d="M430 280 L570 340" stroke={C.red} strokeWidth={5} initial={{opacity:0}} animate={{opacity:1}} transition={{delay:1,duration:.4}}/></svg></>}</Stage>;
+ return <Stage dark><Insert src={student} x={65} y={300} w={350} h={420} at={cue(beats,15,seconds-3.5)} hold={3.3} rotate={-5}/><motion.div initial={{scale:.95,rotate:-3}} animate={{scale:1.05,rotate:1}} transition={{duration:seconds,ease:'linear'}} style={{...abs,left:420,top:115}}>{[0,1,2].map((p)=><Timed key={p} at={cue(beats,11+p,p*3)}><motion.div initial={{y:150,rotate:9,opacity:0}} animate={{y:p*8,rotate:p*2-2,opacity:1}} transition={{delay:cue(beats,11+p,p*3),duration:.55}}><LectureSheet page={p}/></motion.div></Timed>)}</motion.div><Word x={80} y={710} size={92} color="#ebe4d7" at={cue(beats,14,10)} w={350}>C89</Word><Word x={1420} y={140} size={110} color="#ebe4d7" at={cue(beats,14,10)+.5} w={400}>C99</Word><Word x={1300} y={700} size={45} color="#b2b0a2" at={cue(beats,15,14)} w={480}>int　float　char</Word></Stage>;
+}

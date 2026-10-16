@@ -70,6 +70,29 @@ afterAll(async () => {
 });
 
 describe("Fourier CLI 参数接口", () => {
+  test("FFmpeg encoder, hardware quality and filter threads reach render options", () => {
+    expect(parseCli(["render", "main.tsx", "-o", "out.mp4", "--video-encoder", "h264_videotoolbox", "--video-quality", "80", "--ffmpeg-threads", "0"]))
+      .toMatchObject({ options: { videoEncoder: "h264_videotoolbox", videoQuality: 80, ffmpegThreads: 0 } });
+    for (const args of [["--video-encoder", "bad"], ["--video-quality", "101"], ["--ffmpeg-threads", "-1"]]) {
+      expect(() => parseCli(["render", "main.tsx", "-o", "out.mp4", ...args])).toThrow();
+    }
+  });
+  test("FAST_RENDER accepts opt-in and an explicit opt-out without affecting preview", () => {
+    expect(parseCli(["render", "main.tsx", "-o", "out.mp4", "--fast-render"]))
+      .toMatchObject({ kind: "render", options: { fastRender: true } });
+    expect(parseCli(["render", "main.tsx", "-o", "out.mp4", "--no-fast-render"]))
+      .toMatchObject({ kind: "render", options: { fastRender: false } });
+    expect(() => parseCli(["render", "main.tsx", "-o", "out.mp4", "--fast-render", "--no-fast-render"]))
+      .toThrow();
+    const defaultRender = parseCli(["render", "main.tsx", "-o", "out.mp4"]);
+    if (defaultRender.kind !== "render") throw new Error("expected render");
+    expect(defaultRender.options.fastRender).toBeUndefined();
+    expect(parseCli(["render", "main.tsx", "-o", "out.mp4", "--fast-render", "--fast-render-speed", "8"]))
+      .toMatchObject({ options: { fastRender: true, fastRenderSpeed: 8 } });
+    for (const speed of ["0", "-2", "Infinity", "bad"]) {
+      expect(() => parseCli(["render", "main.tsx", "-o", "out.mp4", "--fast-render-speed", speed])).toThrow();
+    }
+  });
   test("路由七个子命令并把输出路径规范化为绝对路径", () => {
     const check = parseCli(["check", "Artifact.tsx"]);
     const render = parseCli(["render", "main.tsx", "-o", "output.mp4"]);

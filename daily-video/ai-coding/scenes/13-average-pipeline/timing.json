@@ -1,0 +1,61 @@
+{
+  "id": "13-average-pipeline",
+  "family": "Average",
+  "variant": "pipeline",
+  "goal": "数据来源、运算、结果在连续通道中移动",
+  "firstParagraph": 56,
+  "lastParagraph": 58,
+  "durationFrames": 495,
+  "startFrame": 6134,
+  "beats": [
+    {
+      "paragraph": 56,
+      "start": 0.0,
+      "text": "但你要是用传统程序实现，就得把成绩从哪里来、怎么算、结果放在哪里，这些事情交代清楚。"
+    },
+    {
+      "paragraph": 57,
+      "start": 8.466666666666667,
+      "text": "所以代码本身不是什么魔法。"
+    },
+    {
+      "paragraph": 58,
+      "start": 11.3,
+      "text": "它就是把我们想做的事情，按照一套确定的规则写出来。"
+    }
+  ],
+  "cues": [
+    {
+      "id": "p056-00",
+      "paragraph": 56,
+      "text": "但你要是用传统程序实现，",
+      "startFrame": 0,
+      "durationFrames": 79,
+      "plateWidth": 576
+    },
+    {
+      "id": "p056-01",
+      "paragraph": 56,
+      "text": "就得把成绩从哪里来、怎么算、结果放在哪里，这些事情交代清楚。",
+      "startFrame": 79,
+      "durationFrames": 175,
+      "plateWidth": 1296
+    },
+    {
+      "id": "p057-00",
+      "paragraph": 57,
+      "text": "所以代码本身不是什么魔法。",
+      "startFrame": 254,
+      "durationFrames": 85,
+      "plateWidth": 616
+    },
+    {
+      "id": "p058-00",
+      "paragraph": 58,
+      "text": "它就是把我们想做的事情，按照一套确定的规则写出来。",
+      "startFrame": 339,
+      "durationFrames": 156,
+      "plateWidth": 1096
+    }
+  ]
+}

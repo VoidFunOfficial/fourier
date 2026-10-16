@@ -1,0 +1,131 @@
+{
+  "id": "29-loop-words",
+  "family": "Loop",
+  "variant": "words",
+  "goal": "for student in students逐词拆解",
+  "firstParagraph": 159,
+  "lastParagraph": 167,
+  "durationFrames": 587,
+  "startFrame": 14834,
+  "beats": [
+    {
+      "paragraph": 159,
+      "start": 0.0,
+      "text": "好，那再往下。"
+    },
+    {
+      "paragraph": 160,
+      "start": 1.3666666666666667,
+      "text": "这句看着是不是又有点吓人了？"
+    },
+    {
+      "paragraph": 161,
+      "start": 4.433333333333334,
+      "text": "没事，咱们拆开。"
+    },
+    {
+      "paragraph": 162,
+      "start": 6.0,
+      "text": "student，学生。"
+    },
+    {
+      "paragraph": 163,
+      "start": 7.2,
+      "text": "students，学生们。"
+    },
+    {
+      "paragraph": 164,
+      "start": 8.566666666666666,
+      "text": "in，在……里面。"
+    },
+    {
+      "paragraph": 165,
+      "start": 9.933333333333334,
+      "text": "for，在这里你可以理解成，对于里面的每一个。"
+    },
+    {
+      "paragraph": 166,
+      "start": 14.266666666666667,
+      "text": "所以整句话就是："
+    },
+    {
+      "paragraph": 167,
+      "start": 16.066666666666666,
+      "text": "对于 students 这份名单里的每一个 student。"
+    }
+  ],
+  "cues": [
+    {
+      "id": "p159-00",
+      "paragraph": 159,
+      "text": "好，那再往下。",
+      "startFrame": 0,
+      "durationFrames": 41,
+      "plateWidth": 376
+    },
+    {
+      "id": "p160-00",
+      "paragraph": 160,
+      "text": "这句看着是不是又有点吓人了？",
+      "startFrame": 41,
+      "durationFrames": 92,
+      "plateWidth": 656
+    },
+    {
+      "id": "p161-00",
+      "paragraph": 161,
+      "text": "没事，咱们拆开。",
+      "startFrame": 133,
+      "durationFrames": 47,
+      "plateWidth": 416
+    },
+    {
+      "id": "p162-00",
+      "paragraph": 162,
+      "text": "student，学生。",
+      "startFrame": 180,
+      "durationFrames": 36,
+      "plateWidth": 387
+    },
+    {
+      "id": "p163-00",
+      "paragraph": 163,
+      "text": "students，学生们。",
+      "startFrame": 216,
+      "durationFrames": 41,
+      "plateWidth": 447
+    },
+    {
+      "id": "p164-00",
+      "paragraph": 164,
+      "text": "in，在……里面。",
+      "startFrame": 257,
+      "durationFrames": 41,
+      "plateWidth": 407
+    },
+    {
+      "id": "p165-00",
+      "paragraph": 165,
+      "text": "for，在这里你可以理解成，对于里面的每一个。",
+      "startFrame": 298,
+      "durationFrames": 130,
+      "plateWidth": 943
+    },
+    {
+      "id": "p166-00",
+      "paragraph": 166,
+      "text": "所以整句话就是：",
+      "startFrame": 428,
+      "durationFrames": 54,
+      "plateWidth": 416
+    },
+    {
+      "id": "p167-00",
+      "paragraph": 167,
+      "text": "对于 students 这份名单里的每一个 student。",
+      "startFrame": 482,
+      "durationFrames": 105,
+      "plateWidth": 891
+    }
+  ]
+}

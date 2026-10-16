@@ -1,0 +1,118 @@
+{
+  "id": "24-branch-if",
+  "family": "Branch",
+  "variant": "if",
+  "goal": "年龄数据流经18岁判断闸门",
+  "firstParagraph": 123,
+  "lastParagraph": 130,
+  "durationFrames": 491,
+  "startFrame": 12009,
+  "beats": [
+    {
+      "paragraph": 123,
+      "start": 0.0,
+      "text": "那假设我们想让电脑判断一下，这个人有没有成年。"
+    },
+    {
+      "paragraph": 124,
+      "start": 4.766666666666667,
+      "text": "怎么写？"
+    },
+    {
+      "paragraph": 125,
+      "start": 5.966666666666667,
+      "text": "先别急着看符号。"
+    },
+    {
+      "paragraph": 126,
+      "start": 7.766666666666667,
+      "text": "if，英语里面的如果。"
+    },
+    {
+      "paragraph": 127,
+      "start": 9.966666666666667,
+      "text": "age，年龄。"
+    },
+    {
+      "paragraph": 128,
+      "start": 11.166666666666666,
+      "text": "大于等于18。"
+    },
+    {
+      "paragraph": 129,
+      "start": 12.733333333333333,
+      "text": "直接翻译。"
+    },
+    {
+      "paragraph": 130,
+      "start": 13.933333333333334,
+      "text": "如果年龄大于等于18。"
+    }
+  ],
+  "cues": [
+    {
+      "id": "p123-00",
+      "paragraph": 123,
+      "text": "那假设我们想让电脑判断一下，这个人有没有成年。",
+      "startFrame": 0,
+      "durationFrames": 143,
+      "plateWidth": 1016
+    },
+    {
+      "id": "p124-00",
+      "paragraph": 124,
+      "text": "怎么写？",
+      "startFrame": 143,
+      "durationFrames": 36,
+      "plateWidth": 256
+    },
+    {
+      "id": "p125-00",
+      "paragraph": 125,
+      "text": "先别急着看符号。",
+      "startFrame": 179,
+      "durationFrames": 54,
+      "plateWidth": 416
+    },
+    {
+      "id": "p126-00",
+      "paragraph": 126,
+      "text": "if，英语里面的如果。",
+      "startFrame": 233,
+      "durationFrames": 66,
+      "plateWidth": 476
+    },
+    {
+      "id": "p127-00",
+      "paragraph": 127,
+      "text": "age，年龄。",
+      "startFrame": 299,
+      "durationFrames": 36,
+      "plateWidth": 323
+    },
+    {
+      "id": "p128-00",
+      "paragraph": 128,
+      "text": "大于等于18。",
+      "startFrame": 335,
+      "durationFrames": 47,
+      "plateWidth": 340
+    },
+    {
+      "id": "p129-00",
+      "paragraph": 129,
+      "text": "直接翻译。",
+      "startFrame": 382,
+      "durationFrames": 36,
+      "plateWidth": 296
+    },
+    {
+      "id": "p130-00",
+      "paragraph": 130,
+      "text": "如果年龄大于等于18。",
+      "startFrame": 418,
+      "durationFrames": 73,
+      "plateWidth": 500
+    }
+  ]
+}

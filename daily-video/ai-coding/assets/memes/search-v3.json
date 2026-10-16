@@ -1,0 +1,343 @@
+{
+  "catalogue_url": "https://api.imgflip.com/get_memes",
+  "retrieval": "curl; existing meme_search.providers.Imgflip ranking on exact downloaded catalogue",
+  "results": [
+    {
+      "id": "imgflip:100777631",
+      "source": "imgflip",
+      "title": "Is This A Pigeon",
+      "image_url": "https://i.imgflip.com/1o00in.jpg",
+      "source_url": "https://imgflip.com/memetemplate/100777631",
+      "thumbnail_url": "https://i.imgflip.com/1o00in.jpg",
+      "width": 1587,
+      "height": 1425,
+      "media_type": "image",
+      "origin_kind": "live",
+      "license": "unknown",
+      "usage_rights": "not_verified",
+      "safety": "unknown",
+      "tags": [
+        "is",
+        "this",
+        "a",
+        "pigeon",
+        "confused",
+        "疑惑",
+        "懵"
+      ],
+      "content_sha256": null,
+      "score": 9.0,
+      "matched_terms": [
+        "pigeon",
+        "this"
+      ],
+      "retrieved_at": "2026-10-16T07:25:11.596691+00:00",
+      "provenance": [
+        {
+          "source": "imgflip",
+          "source_url": "https://imgflip.com/memetemplate/100777631",
+          "origin_kind": "live"
+        }
+      ],
+      "file": "assets/memes/pigeon.jpg",
+      "purpose": "实验现象还是视频噪点",
+      "query": "Is This A Pigeon"
+    },
+    {
+      "id": "imgflip:27813981",
+      "source": "imgflip",
+      "title": "Hide the Pain Harold",
+      "image_url": "https://i.imgflip.com/gk5el.jpg",
+      "source_url": "https://imgflip.com/memetemplate/27813981",
+      "thumbnail_url": "https://i.imgflip.com/gk5el.jpg",
+      "width": 480,
+      "height": 601,
+      "media_type": "image",
+      "origin_kind": "live",
+      "license": "unknown",
+      "usage_rights": "not_verified",
+      "safety": "unknown",
+      "tags": [
+        "hide",
+        "the",
+        "pain",
+        "harold",
+        "fine",
+        "awkward",
+        "假装没事",
+        "强颜欢笑",
+        "尴尬"
+      ],
+      "content_sha256": null,
+      "score": 10.5,
+      "matched_terms": [
+        "harold",
+        "hide",
+        "pain"
+      ],
+      "retrieved_at": "2026-10-16T07:25:11.598362+00:00",
+      "provenance": [
+        {
+          "source": "imgflip",
+          "source_url": "https://imgflip.com/memetemplate/27813981",
+          "origin_kind": "live"
+        }
+      ],
+      "file": "assets/memes/harold.jpg",
+      "purpose": "第一节课听不懂",
+      "query": "Hide the Pain Harold"
+    },
+    {
+      "id": "imgflip:93895088",
+      "source": "imgflip",
+      "title": "Expanding Brain",
+      "image_url": "https://i.imgflip.com/1jwhww.jpg",
+      "source_url": "https://imgflip.com/memetemplate/93895088",
+      "thumbnail_url": "https://i.imgflip.com/1jwhww.jpg",
+      "width": 857,
+      "height": 1202,
+      "media_type": "image",
+      "origin_kind": "live",
+      "license": "unknown",
+      "usage_rights": "not_verified",
+      "safety": "unknown",
+      "tags": [
+        "expanding",
+        "brain",
+        "confused",
+        "聪明",
+        "认知",
+        "brain"
+      ],
+      "content_sha256": null,
+      "score": 9.0,
+      "matched_terms": [
+        "brain",
+        "expanding"
+      ],
+      "retrieved_at": "2026-10-16T07:25:11.599397+00:00",
+      "provenance": [
+        {
+          "source": "imgflip",
+          "source_url": "https://imgflip.com/memetemplate/93895088",
+          "origin_kind": "live"
+        }
+      ],
+      "file": "assets/memes/brain.jpg",
+      "purpose": "同一个功能三种语言",
+      "query": "Expanding Brain"
+    },
+    {
+      "id": "imgflip:4087833",
+      "source": "imgflip",
+      "title": "Waiting Skeleton",
+      "image_url": "https://i.imgflip.com/2fm6x.jpg",
+      "source_url": "https://imgflip.com/memetemplate/4087833",
+      "thumbnail_url": "https://i.imgflip.com/2fm6x.jpg",
+      "width": 298,
+      "height": 403,
+      "media_type": "image",
+      "origin_kind": "live",
+      "license": "unknown",
+      "usage_rights": "not_verified",
+      "safety": "unknown",
+      "tags": [
+        "waiting",
+        "skeleton",
+        "waiting",
+        "tired",
+        "等待"
+      ],
+      "content_sha256": null,
+      "score": 11.0,
+      "matched_terms": [
+        "skeleton",
+        "waiting",
+        "等待"
+      ],
+      "retrieved_at": "2026-10-16T07:25:11.600243+00:00",
+      "provenance": [
+        {
+          "source": "imgflip",
+          "source_url": "https://imgflip.com/memetemplate/4087833",
+          "origin_kind": "live"
+        }
+      ],
+      "file": "assets/memes/skeleton.jpg",
+      "purpose": "复制一千遍",
+      "query": "Waiting Skeleton"
+    },
+    {
+      "id": "imgflip:55311130",
+      "source": "imgflip",
+      "title": "This Is Fine",
+      "image_url": "https://i.imgflip.com/wxica.jpg",
+      "source_url": "https://imgflip.com/memetemplate/55311130",
+      "thumbnail_url": "https://i.imgflip.com/wxica.jpg",
+      "width": 580,
+      "height": 282,
+      "media_type": "image",
+      "origin_kind": "live",
+      "license": "unknown",
+      "usage_rights": "not_verified",
+      "safety": "unknown",
+      "tags": [
+        "this",
+        "is",
+        "fine",
+        "fine",
+        "tired",
+        "假装没事",
+        "崩溃",
+        "故作镇定"
+      ],
+      "content_sha256": null,
+      "score": 13.0,
+      "matched_terms": [
+        "fine",
+        "this",
+        "this is fine",
+        "假装没事",
+        "故作镇定"
+      ],
+      "retrieved_at": "2026-10-16T07:25:11.601897+00:00",
+      "provenance": [
+        {
+          "source": "imgflip",
+          "source_url": "https://imgflip.com/memetemplate/55311130",
+          "origin_kind": "live"
+        }
+      ],
+      "file": "assets/memes/fine.jpg",
+      "purpose": "AI修改后程序崩溃",
+      "query": "This Is Fine"
+    },
+    {
+      "id": "imgflip:89370399",
+      "source": "imgflip",
+      "title": "Roll Safe Think About It",
+      "image_url": "https://i.imgflip.com/1h7in3.jpg",
+      "source_url": "https://imgflip.com/memetemplate/89370399",
+      "thumbnail_url": "https://i.imgflip.com/1h7in3.jpg",
+      "width": 702,
+      "height": 395,
+      "media_type": "image",
+      "origin_kind": "live",
+      "license": "unknown",
+      "usage_rights": "not_verified",
+      "safety": "unknown",
+      "tags": [
+        "roll",
+        "safe",
+        "think",
+        "about",
+        "it",
+        "sarcasm",
+        "confused",
+        "聪明",
+        "反讽"
+      ],
+      "content_sha256": null,
+      "score": 12.0,
+      "matched_terms": [
+        "about",
+        "roll",
+        "safe",
+        "think"
+      ],
+      "retrieved_at": "2026-10-16T07:25:11.603493+00:00",
+      "provenance": [
+        {
+          "source": "imgflip",
+          "source_url": "https://imgflip.com/memetemplate/89370399",
+          "origin_kind": "live"
+        }
+      ],
+      "file": "assets/memes/roll-safe.jpg",
+      "purpose": "不用背下来先读懂",
+      "query": "Roll Safe Think About It"
+    },
+    {
+      "id": "imgflip:155067746",
+      "source": "imgflip",
+      "title": "Surprised Pikachu",
+      "image_url": "https://i.imgflip.com/2kbn1e.jpg",
+      "source_url": "https://imgflip.com/memetemplate/155067746",
+      "thumbnail_url": "https://i.imgflip.com/2kbn1e.jpg",
+      "width": 1893,
+      "height": 1893,
+      "media_type": "image",
+      "origin_kind": "live",
+      "license": "unknown",
+      "usage_rights": "not_verified",
+      "safety": "unknown",
+      "tags": [
+        "surprised",
+        "pikachu",
+        "shocked",
+        "震惊",
+        "惊讶"
+      ],
+      "content_sha256": null,
+      "score": 13.0,
+      "matched_terms": [
+        "pikachu",
+        "shocked",
+        "surprised",
+        "惊讶",
+        "震惊"
+      ],
+      "retrieved_at": "2026-10-16T07:25:11.605188+00:00",
+      "provenance": [
+        {
+          "source": "imgflip",
+          "source_url": "https://imgflip.com/memetemplate/155067746",
+          "origin_kind": "live"
+        }
+      ],
+      "file": "assets/memes/pikachu.jpg",
+      "purpose": "函数居然这么简单",
+      "query": "Surprised Pikachu"
+    },
+    {
+      "id": "imgflip:180190441",
+      "source": "imgflip",
+      "title": "They're The Same Picture",
+      "image_url": "https://i.imgflip.com/2za3u1.jpg",
+      "source_url": "https://imgflip.com/memetemplate/180190441",
+      "thumbnail_url": "https://i.imgflip.com/2za3u1.jpg",
+      "width": 1363,
+      "height": 1524,
+      "media_type": "image",
+      "origin_kind": "live",
+      "license": "unknown",
+      "usage_rights": "not_verified",
+      "safety": "unknown",
+      "tags": [
+        "they're",
+        "the",
+        "same",
+        "picture"
+      ],
+      "content_sha256": null,
+      "score": 12.0,
+      "matched_terms": [
+        "picture",
+        "re",
+        "same",
+        "they"
+      ],
+      "retrieved_at": "2026-10-16T07:25:11.606039+00:00",
+      "provenance": [
+        {
+          "source": "imgflip",
+          "source_url": "https://imgflip.com/memetemplate/180190441",
+          "origin_kind": "live"
+        }
+      ],
+      "file": "assets/memes/same-picture.jpg",
+      "purpose": "不同语言相同输出",
+      "query": "They're The Same Picture"
+    }
+  ]
+}

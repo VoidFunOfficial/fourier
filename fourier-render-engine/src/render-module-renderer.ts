@@ -19,10 +19,14 @@ import {
   prepareGeneratedVisuals,
 } from "./visual-renderer.ts";
 import type { VisualTimelineRuntime } from "./visual-timeline-runtime.ts";
+import { fastRenderProfile, resolveFastRenderSpeed } from "./render-profile.ts";
 
 export interface PrepareRenderModuleOptions {
+  fastRender?: boolean;
+  fastRenderSpeed?: number;
   temporaryDirectory: string;
   ffmpegPath?: string;
+  ffmpegThreads?: number;
   frameConcurrency?: number;
   domPages?: number;
   timelineRuntime?: VisualTimelineRuntime;
@@ -33,7 +37,7 @@ export interface PrepareRenderModuleOptions {
 
 export type PrepareSceneOptions = PrepareRenderModuleOptions;
 
-const CACHE_SCHEMA_VERSION = "v3";
+const CACHE_SCHEMA_VERSION = "v4";
 const RENDERER_VERSION = "2.0.0";
 const EXCLUDED_DIRECTORIES = new Set([".render-cache", "output", "node_modules"]);
 
@@ -120,6 +124,8 @@ export async function renderModuleContentKey(
   node: RenderModuleNode,
   childUnits: ReadonlyMap<string, RenderModuleUnit> = new Map(),
   onDiagnostic?: RenderOptions["onDiagnostic"],
+  fastRender = false,
+  fastRenderSpeed?: number,
 ): Promise<string> {
   const diagnosticTarget = {
     ...(onDiagnostic === undefined ? {} : { onDiagnostic }),
@@ -127,6 +133,7 @@ export async function renderModuleContentKey(
   const hash = createHash("sha256");
   hash.update(cacheSchema(node));
   hash.update(RENDERER_VERSION);
+  if (fastRender) hash.update(fastRenderProfile(fastRenderSpeed).hash);
   hash.update(node.project.sourceFingerprint ?? "");
   hash.update(JSON.stringify({
     canvas: node.project.canvas,
@@ -365,6 +372,8 @@ async function renderRawModule(
   const candidate = join(staging, "raw.mov");
   try {
     const prepared = await prepareGeneratedVisuals(node.project, {
+      fastRender: options.fastRender ?? false,
+      ...(options.fastRenderSpeed === undefined ? {} : { fastRenderSpeed: options.fastRenderSpeed }),
       temporaryDirectory: workingDirectory,
       ...(options.ffmpegPath === undefined ? {} : { ffmpegPath: options.ffmpegPath }),
       ...(options.frameConcurrency === undefined
@@ -386,6 +395,9 @@ async function renderRawModule(
       workingDirectory,
       {
         output: candidate,
+        ...(options.ffmpegThreads === undefined ? {} : { ffmpegThreads: options.ffmpegThreads }),
+        fastRender: options.fastRender ?? false,
+        ...(options.fastRenderSpeed === undefined ? {} : { fastRenderSpeed: options.fastRenderSpeed }),
         overwrite: true,
         ...(options.ffmpegPath === undefined ? {} : { ffmpegPath: options.ffmpegPath }),
         ...(options.onDiagnostic === undefined
@@ -637,7 +649,7 @@ async function prepareProjectRenderModuleUnits(
               scope: `module/${node.kind}/${node.id}/hash`,
               message: "计算模块内容哈希",
             },
-            () => renderModuleContentKey(node, childUnits, options.onDiagnostic),
+            () => renderModuleContentKey(node, childUnits, options.onDiagnostic, options.fastRender, options.fastRenderSpeed),
           );
           const unitKey = unitKeyFor(node, contentKey);
           const unitIdentity = `${node.kind}\0${unitKey}`;
@@ -705,6 +717,12 @@ export async function prepareRenderModuleUnits(
   project: ResolvedProject,
   options: PrepareRenderModuleOptions,
 ): Promise<Map<string, RenderModuleUnit>> {
+  const fastRender = options.fastRender ?? options.timelineRuntime?.fastRender ?? false;
+  const fastRenderSpeed = resolveFastRenderSpeed(
+    options.fastRenderSpeed ?? options.timelineRuntime?.fastRenderSpeed,
+    fastRender ? process.env.FAST_RENDER_SPEED : "",
+  );
+  options = { ...options, fastRender, fastRenderSpeed };
   return prepareProjectRenderModuleUnits(project, options, {
     rawPromises: new Map(),
     unitPromises: new Map(),

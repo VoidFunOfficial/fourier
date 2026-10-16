@@ -1,0 +1,118 @@
+{
+  "id": "16-print-syntax",
+  "family": "Print",
+  "variant": "syntax",
+  "goal": "打印机退场，括号收拢文字，引号框定字符串",
+  "firstParagraph": 72,
+  "lastParagraph": 79,
+  "durationFrames": 724,
+  "startFrame": 7724,
+  "beats": [
+    {
+      "paragraph": 72,
+      "start": 0.0,
+      "text": "这里的打印，不是让打印机给你打张纸。"
+    },
+    {
+      "paragraph": 73,
+      "start": 3.7,
+      "text": "一般就是显示在终端上。"
+    },
+    {
+      "paragraph": 74,
+      "start": 6.133333333333334,
+      "text": "那括号是干什么的？"
+    },
+    {
+      "paragraph": 75,
+      "start": 8.133333333333333,
+      "text": "括号里面放的是你要交给这个功能处理的内容。"
+    },
+    {
+      "paragraph": 76,
+      "start": 12.7,
+      "text": "引号呢？"
+    },
+    {
+      "paragraph": 77,
+      "start": 13.9,
+      "text": "引号告诉 Python，这是一段文字。"
+    },
+    {
+      "paragraph": 78,
+      "start": 16.733333333333334,
+      "text": "所以你看，括号、引号不是为了显得程序很高级。"
+    },
+    {
+      "paragraph": 79,
+      "start": 21.066666666666666,
+      "text": "它们就是用来区分不同东西的。"
+    }
+  ],
+  "cues": [
+    {
+      "id": "p072-00",
+      "paragraph": 72,
+      "text": "这里的打印，不是让打印机给你打张纸。",
+      "startFrame": 0,
+      "durationFrames": 111,
+      "plateWidth": 816
+    },
+    {
+      "id": "p073-00",
+      "paragraph": 73,
+      "text": "一般就是显示在终端上。",
+      "startFrame": 111,
+      "durationFrames": 73,
+      "plateWidth": 536
+    },
+    {
+      "id": "p074-00",
+      "paragraph": 74,
+      "text": "那括号是干什么的？",
+      "startFrame": 184,
+      "durationFrames": 60,
+      "plateWidth": 456
+    },
+    {
+      "id": "p075-00",
+      "paragraph": 75,
+      "text": "括号里面放的是你要交给这个功能处理的内容。",
+      "startFrame": 244,
+      "durationFrames": 137,
+      "plateWidth": 936
+    },
+    {
+      "id": "p076-00",
+      "paragraph": 76,
+      "text": "引号呢？",
+      "startFrame": 381,
+      "durationFrames": 36,
+      "plateWidth": 256
+    },
+    {
+      "id": "p077-00",
+      "paragraph": 77,
+      "text": "引号告诉 Python，这是一段文字。",
+      "startFrame": 417,
+      "durationFrames": 85,
+      "plateWidth": 711
+    },
+    {
+      "id": "p078-00",
+      "paragraph": 78,
+      "text": "所以你看，括号、引号不是为了显得程序很高级。",
+      "startFrame": 502,
+      "durationFrames": 130,
+      "plateWidth": 976
+    },
+    {
+      "id": "p079-00",
+      "paragraph": 79,
+      "text": "它们就是用来区分不同东西的。",
+      "startFrame": 632,
+      "durationFrames": 92,
+      "plateWidth": 656
+    }
+  ]
+}

@@ -16,14 +16,14 @@ afterEach(async () => {
 });
 
 describeIntegration("Core artifact MP4", () => {
-  test("通过确定性 DOM timeline 渲染并编码 H.264 MP4", async () => {
+  test.each([false, true])("DOM timeline / FAST_RENDER=%s 编码相同帧数和时长的 H.264 MP4", async (fastRender) => {
     const directory = await mkdtemp(join(tmpdir(), "fourier-artifact-video-test-"));
     directories.push(directory);
     const output = join(directory, "preview.mp4");
 
     const result = await renderVisualArtifactVideo({
       entryPath: componentFixture("DomTimelinePanel.tsx"),
-    }, { output, crf: 30, preset: "ultrafast", domPages: 3 });
+    }, { output, crf: 30, preset: "ultrafast", domPages: 3, fastRender, fastRenderSpeed: 8 });
 
     expect(result).toMatchObject({
       output,

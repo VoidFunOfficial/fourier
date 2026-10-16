@@ -1,0 +1,105 @@
+{
+  "id": "35-function-define",
+  "family": "Function",
+  "variant": "define",
+  "goal": "def greet(name)与实体功能机器建立对应",
+  "firstParagraph": 200,
+  "lastParagraph": 206,
+  "durationFrames": 442,
+  "startFrame": 18147,
+  "beats": [
+    {
+      "paragraph": 200,
+      "start": 0.0,
+      "text": "好，现在我再给你看一个。"
+    },
+    {
+      "paragraph": 201,
+      "start": 2.433333333333333,
+      "text": "这个就更有意思了。"
+    },
+    {
+      "paragraph": 202,
+      "start": 4.433333333333334,
+      "text": "def，来自 define。"
+    },
+    {
+      "paragraph": 203,
+      "start": 6.0,
+      "text": "定义。"
+    },
+    {
+      "paragraph": 204,
+      "start": 7.2,
+      "text": "greet，打招呼。"
+    },
+    {
+      "paragraph": 205,
+      "start": 8.566666666666666,
+      "text": "name，名字。"
+    },
+    {
+      "paragraph": 206,
+      "start": 9.766666666666667,
+      "text": "合起来，就是定义一个叫 greet 的功能，它接收一个名字。"
+    }
+  ],
+  "cues": [
+    {
+      "id": "p200-00",
+      "paragraph": 200,
+      "text": "好，现在我再给你看一个。",
+      "startFrame": 0,
+      "durationFrames": 73,
+      "plateWidth": 576
+    },
+    {
+      "id": "p201-00",
+      "paragraph": 201,
+      "text": "这个就更有意思了。",
+      "startFrame": 73,
+      "durationFrames": 60,
+      "plateWidth": 456
+    },
+    {
+      "id": "p202-00",
+      "paragraph": 202,
+      "text": "def，来自 define。",
+      "startFrame": 133,
+      "durationFrames": 47,
+      "plateWidth": 431
+    },
+    {
+      "id": "p203-00",
+      "paragraph": 203,
+      "text": "定义。",
+      "startFrame": 180,
+      "durationFrames": 36,
+      "plateWidth": 216
+    },
+    {
+      "id": "p204-00",
+      "paragraph": 204,
+      "text": "greet，打招呼。",
+      "startFrame": 216,
+      "durationFrames": 41,
+      "plateWidth": 387
+    },
+    {
+      "id": "p205-00",
+      "paragraph": 205,
+      "text": "name，名字。",
+      "startFrame": 257,
+      "durationFrames": 36,
+      "plateWidth": 356
+    },
+    {
+      "id": "p206-00",
+      "paragraph": 206,
+      "text": "合起来，就是定义一个叫 greet 的功能，它接收一个名字。",
+      "startFrame": 293,
+      "durationFrames": 149,
+      "plateWidth": 1129
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "id": "42-ai-before",
+  "family": "AI",
+  "variant": "before",
+  "goal": "网站、表格、嵌入式对应旧学习路径",
+  "firstParagraph": 247,
+  "lastParagraph": 254,
+  "durationFrames": 881,
+  "startFrame": 22411,
+  "beats": [
+    {
+      "paragraph": 247,
+      "start": 0.0,
+      "text": "而且说到这里，就不得不聊一下 AI 了。"
+    },
+    {
+      "paragraph": 248,
+      "start": 3.7,
+      "text": "因为以前学编程，确实有一件很麻烦的事。"
+    },
+    {
+      "paragraph": 249,
+      "start": 7.6,
+      "text": "你想让电脑帮你做个东西，得先学会怎么用编程语言表达出来。"
+    },
+    {
+      "paragraph": 250,
+      "start": 13.433333333333334,
+      "text": "比如你想做一个网站。"
+    },
+    {
+      "paragraph": 251,
+      "start": 15.633333333333333,
+      "text": "你可能得学 HTML、CSS、JavaScript。"
+    },
+    {
+      "paragraph": 252,
+      "start": 18.266666666666666,
+      "text": "你想处理 Excel 表格，可能得学 Python。"
+    },
+    {
+      "paragraph": 253,
+      "start": 21.533333333333335,
+      "text": "想做嵌入式，又得接触 C 或者 C++。"
+    },
+    {
+      "paragraph": 254,
+      "start": 25.033333333333335,
+      "text": "你光是熟悉这些语言的语法，就得花不少时间。"
+    }
+  ],
+  "cues": [
+    {
+      "id": "p247-00",
+      "paragraph": 247,
+      "text": "而且说到这里，就不得不聊一下 AI 了。",
+      "startFrame": 0,
+      "durationFrames": 111,
+      "plateWidth": 796
+    },
+    {
+      "id": "p248-00",
+      "paragraph": 248,
+      "text": "因为以前学编程，确实有一件很麻烦的事。",
+      "startFrame": 111,
+      "durationFrames": 117,
+      "plateWidth": 856
+    },
+    {
+      "id": "p249-00",
+      "paragraph": 249,
+      "text": "你想让电脑帮你做个东西，得先学会怎么用编程语言表达出来。",
+      "startFrame": 228,
+      "durationFrames": 175,
+      "plateWidth": 1216
+    },
+    {
+      "id": "p250-00",
+      "paragraph": 250,
+      "text": "比如你想做一个网站。",
+      "startFrame": 403,
+      "durationFrames": 66,
+      "plateWidth": 496
+    },
+    {
+      "id": "p251-00",
+      "paragraph": 251,
+      "text": "你可能得学 HTML、CSS、JavaScript。",
+      "startFrame": 469,
+      "durationFrames": 79,
+      "plateWidth": 804
+    },
+    {
+      "id": "p252-00",
+      "paragraph": 252,
+      "text": "你想处理 Excel 表格，可能得学 Python。",
+      "startFrame": 548,
+      "durationFrames": 98,
+      "plateWidth": 831
+    },
+    {
+      "id": "p253-00",
+      "paragraph": 253,
+      "text": "想做嵌入式，又得接触 C 或者 C++。",
+      "startFrame": 646,
+      "durationFrames": 105,
+      "plateWidth": 753
+    },
+    {
+      "id": "p254-00",
+      "paragraph": 254,
+      "text": "你光是熟悉这些语言的语法，就得花不少时间。",
+      "startFrame": 751,
+      "durationFrames": 130,
+      "plateWidth": 936
+    }
+  ]
+}

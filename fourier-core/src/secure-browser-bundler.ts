@@ -56,8 +56,8 @@ export interface SecureBrowserBundleOptions {
 }
 
 /**
- * The only author-code bundler used by Core. It always produces browser data;
- * no generated module is imported by the Node/Bun host process.
+ * The only author-code bundler used by Core. It produces browser-compatible
+ * bundles for the configured evaluator, never imports into the caller context.
  */
 export async function buildSecureBrowserBundle(
   options: SecureBrowserBundleOptions,

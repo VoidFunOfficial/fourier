@@ -1,0 +1,66 @@
+{
+  "id": "36-function-hello",
+  "family": "Function",
+  "variant": "hello",
+  "goal": "Zhang San进入机器，Hello Zhang San出来",
+  "firstParagraph": 207,
+  "lastParagraph": 210,
+  "durationFrames": 291,
+  "startFrame": 18589,
+  "beats": [
+    {
+      "paragraph": 207,
+      "start": 0.0,
+      "text": "下面我们写："
+    },
+    {
+      "paragraph": 208,
+      "start": 1.3666666666666667,
+      "text": "也就是输出 Hello，再加上这个名字。"
+    },
+    {
+      "paragraph": 209,
+      "start": 4.633333333333334,
+      "text": "比如你给它一个 Zhang San。"
+    },
+    {
+      "paragraph": 210,
+      "start": 7.266666666666667,
+      "text": "它就输出 Hello Zhang San。"
+    }
+  ],
+  "cues": [
+    {
+      "id": "p207-00",
+      "paragraph": 207,
+      "text": "下面我们写：",
+      "startFrame": 0,
+      "durationFrames": 41,
+      "plateWidth": 336
+    },
+    {
+      "id": "p208-00",
+      "paragraph": 208,
+      "text": "也就是输出 Hello，再加上这个名字。",
+      "startFrame": 41,
+      "durationFrames": 98,
+      "plateWidth": 758
+    },
+    {
+      "id": "p209-00",
+      "paragraph": 209,
+      "text": "比如你给它一个 Zhang San。",
+      "startFrame": 139,
+      "durationFrames": 79,
+      "plateWidth": 622
+    },
+    {
+      "id": "p210-00",
+      "paragraph": 210,
+      "text": "它就输出 Hello Zhang San。",
+      "startFrame": 218,
+      "durationFrames": 73,
+      "plateWidth": 604
+    }
+  ]
+}

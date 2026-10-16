@@ -3,6 +3,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { executeFfmpegPlan } from "./ffmpeg.ts";
+import { resolveFfmpegEncoding, resolveFfmpegThreads, resolveVideoEncoder } from "./ffmpeg-encoding.ts";
 import { fail } from "./errors.ts";
 import {
   assertFfmpegTools,
@@ -23,6 +24,7 @@ import {
   VisualTimelineRuntime,
 } from "./visual-timeline-runtime.ts";
 import { writeRenderManifest } from "./render-manifest.ts";
+import { resolveFastRender, resolveFastRenderSpeed } from "./render-profile.ts";
 
 function validateRenderOptions(options: RenderOptions): void {
   if (
@@ -73,6 +75,11 @@ export async function renderProject(
   options: RenderOptions,
   resolvedProject?: ResolvedProject,
 ): Promise<RenderResult> {
+  const fastRender = resolveFastRender(options.fastRender);
+  const fastRenderSpeed = resolveFastRenderSpeed(options.fastRenderSpeed, fastRender ? process.env.FAST_RENDER_SPEED : "");
+  const videoEncoder = resolveVideoEncoder(options.videoEncoder);
+  resolveFfmpegThreads(options.ffmpegThreads);
+  options = { ...options, fastRender, fastRenderSpeed, videoEncoder };
   validateRenderOptions(options);
   const startedAt = performance.now();
   options.onProgress?.({
@@ -94,6 +101,7 @@ export async function renderProject(
       ...(options.signal === undefined ? {} : { signal: options.signal }),
     }),
   );
+  resolveFfmpegEncoding(options, project.canvas.width, project.canvas.height);
   for (const message of missingRecordingWarnings(project)) {
     if (options.onDiagnostic) emitDiagnostic(options, {
       phase: "validating", scope: "subtitle/recording", status: "info", message,
@@ -141,6 +149,8 @@ export async function renderProject(
     message: "渲染配置已解析",
     details: {
       projectId: project.metadata.id,
+      fastRender,
+      fastRenderSpeed,
       totalFrames: project.totalFrames,
       scenes: project.sceneNodes.length,
       templates: project.templateNodes.length,
@@ -152,9 +162,14 @@ export async function renderProject(
   });
   const timelineRuntime = new VisualTimelineRuntime({
     maximumDomPages: effectiveDomPageCount(options.domPages),
+    fastRender,
+    fastRenderSpeed,
   });
   try {
     const prepareOptions = {
+      fastRender,
+      fastRenderSpeed,
+      ...(options.ffmpegThreads === undefined ? {} : { ffmpegThreads: options.ffmpegThreads }),
       temporaryDirectory,
       timelineRuntime,
       ...(options.ffmpegPath === undefined
@@ -203,6 +218,8 @@ export async function renderProject(
       (visual) => visual.timelineArtifacts ?? [],
     );
     const { manifestPath } = await writeRenderManifest({
+      fastRender,
+      fastRenderSpeed,
       output,
       projectId: project.metadata.id,
       totalFrames: project.totalFrames,

@@ -1,0 +1,105 @@
+{
+  "id": "37-function-call",
+  "family": "Function",
+  "variant": "call",
+  "goal": "greet名称固定，Li Si替换输入",
+  "firstParagraph": 211,
+  "lastParagraph": 217,
+  "durationFrames": 481,
+  "startFrame": 18880,
+  "beats": [
+    {
+      "paragraph": 211,
+      "start": 0.0,
+      "text": "这玩意儿叫什么？"
+    },
+    {
+      "paragraph": 212,
+      "start": 1.8,
+      "text": "函数。"
+    },
+    {
+      "paragraph": 213,
+      "start": 3.0,
+      "text": "Function。"
+    },
+    {
+      "paragraph": 214,
+      "start": 4.2,
+      "text": "你可以把它理解成，我们把一套操作起了个名字。"
+    },
+    {
+      "paragraph": 215,
+      "start": 8.766666666666667,
+      "text": "以后想用，就直接调用这个名字。"
+    },
+    {
+      "paragraph": 216,
+      "start": 11.833333333333334,
+      "text": "比如我们写："
+    },
+    {
+      "paragraph": 217,
+      "start": 13.2,
+      "text": "就相当于让它向李四打招呼。"
+    }
+  ],
+  "cues": [
+    {
+      "id": "p211-00",
+      "paragraph": 211,
+      "text": "这玩意儿叫什么？",
+      "startFrame": 0,
+      "durationFrames": 54,
+      "plateWidth": 416
+    },
+    {
+      "id": "p212-00",
+      "paragraph": 212,
+      "text": "函数。",
+      "startFrame": 54,
+      "durationFrames": 36,
+      "plateWidth": 216
+    },
+    {
+      "id": "p213-00",
+      "paragraph": 213,
+      "text": "Function。",
+      "startFrame": 90,
+      "durationFrames": 36,
+      "plateWidth": 289
+    },
+    {
+      "id": "p214-00",
+      "paragraph": 214,
+      "text": "你可以把它理解成，我们把一套操作起了个名字。",
+      "startFrame": 126,
+      "durationFrames": 137,
+      "plateWidth": 976
+    },
+    {
+      "id": "p215-00",
+      "paragraph": 215,
+      "text": "以后想用，就直接调用这个名字。",
+      "startFrame": 263,
+      "durationFrames": 92,
+      "plateWidth": 696
+    },
+    {
+      "id": "p216-00",
+      "paragraph": 216,
+      "text": "比如我们写：",
+      "startFrame": 355,
+      "durationFrames": 41,
+      "plateWidth": 336
+    },
+    {
+      "id": "p217-00",
+      "paragraph": 217,
+      "text": "就相当于让它向李四打招呼。",
+      "startFrame": 396,
+      "durationFrames": 85,
+      "plateWidth": 616
+    }
+  ]
+}

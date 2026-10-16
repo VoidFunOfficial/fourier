@@ -1,0 +1,66 @@
+{
+  "id": "25-branch-true",
+  "family": "Branch",
+  "variant": "true",
+  "goal": "条件满足，成年路径点亮",
+  "firstParagraph": 131,
+  "lastParagraph": 134,
+  "durationFrames": 324,
+  "startFrame": 12500,
+  "beats": [
+    {
+      "paragraph": 131,
+      "start": 0.0,
+      "text": "那如果满足这个条件，干什么呢？"
+    },
+    {
+      "paragraph": 132,
+      "start": 3.066666666666667,
+      "text": "我们在下一行写："
+    },
+    {
+      "paragraph": 133,
+      "start": 4.866666666666666,
+      "text": "所以这两行连起来，就是："
+    },
+    {
+      "paragraph": 134,
+      "start": 7.3,
+      "text": "如果年龄大于等于18，就输出成年。"
+    }
+  ],
+  "cues": [
+    {
+      "id": "p131-00",
+      "paragraph": 131,
+      "text": "那如果满足这个条件，干什么呢？",
+      "startFrame": 0,
+      "durationFrames": 92,
+      "plateWidth": 696
+    },
+    {
+      "id": "p132-00",
+      "paragraph": 132,
+      "text": "我们在下一行写：",
+      "startFrame": 92,
+      "durationFrames": 54,
+      "plateWidth": 416
+    },
+    {
+      "id": "p133-00",
+      "paragraph": 133,
+      "text": "所以这两行连起来，就是：",
+      "startFrame": 146,
+      "durationFrames": 73,
+      "plateWidth": 576
+    },
+    {
+      "id": "p134-00",
+      "paragraph": 134,
+      "text": "如果年龄大于等于18，就输出成年。",
+      "startFrame": 219,
+      "durationFrames": 105,
+      "plateWidth": 740
+    }
+  ]
+}

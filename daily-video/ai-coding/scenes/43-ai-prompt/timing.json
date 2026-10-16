@@ -1,0 +1,82 @@
+{
+  "id": "43-ai-prompt",
+  "family": "AI",
+  "variant": "prompt",
+  "goal": "完整原文需求进入AI，代码展开",
+  "firstParagraph": 255,
+  "lastParagraph": 258,
+  "durationFrames": 449,
+  "startFrame": 23292,
+  "beats": [
+    {
+      "paragraph": 255,
+      "start": 0.0,
+      "text": "但现在不一样了。"
+    },
+    {
+      "paragraph": 256,
+      "start": 1.8,
+      "text": "你可以直接跟 AI 说："
+    },
+    {
+      "paragraph": 257,
+      "start": 4.0,
+      "text": "帮我写一个 Python 程序，读取 Excel 里面的学生成绩，算出平均分，再把不及格的人筛出来。"
+    },
+    {
+      "paragraph": 258,
+      "start": 12.333333333333334,
+      "text": "它就能给你生成一份代码。"
+    }
+  ],
+  "cues": [
+    {
+      "id": "p255-00",
+      "paragraph": 255,
+      "text": "但现在不一样了。",
+      "startFrame": 0,
+      "durationFrames": 54,
+      "plateWidth": 416
+    },
+    {
+      "id": "p256-00",
+      "paragraph": 256,
+      "text": "你可以直接跟 AI 说：",
+      "startFrame": 54,
+      "durationFrames": 66,
+      "plateWidth": 476
+    },
+    {
+      "id": "p257-00",
+      "paragraph": 257,
+      "text": "帮我写一个 Python 程序，",
+      "startFrame": 120,
+      "durationFrames": 66,
+      "plateWidth": 562
+    },
+    {
+      "id": "p257-01",
+      "paragraph": 257,
+      "text": "读取 Excel 里面的学生成绩，算出平均分，",
+      "startFrame": 186,
+      "durationFrames": 111,
+      "plateWidth": 856
+    },
+    {
+      "id": "p257-02",
+      "paragraph": 257,
+      "text": "再把不及格的人筛出来。",
+      "startFrame": 297,
+      "durationFrames": 73,
+      "plateWidth": 536
+    },
+    {
+      "id": "p258-00",
+      "paragraph": 258,
+      "text": "它就能给你生成一份代码。",
+      "startFrame": 370,
+      "durationFrames": 79,
+      "plateWidth": 576
+    }
+  ]
+}

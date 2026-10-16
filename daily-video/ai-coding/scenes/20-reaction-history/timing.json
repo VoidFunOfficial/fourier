@@ -1,0 +1,92 @@
+{
+  "id": "20-reaction-history",
+  "family": "Reaction",
+  "variant": "history",
+  "goal": "疑问短暂停留，C99课堂镜头回闪",
+  "firstParagraph": 93,
+  "lastParagraph": 98,
+  "durationFrames": 499,
+  "startFrame": 9555,
+  "beats": [
+    {
+      "paragraph": 93,
+      "start": 0.0,
+      "text": "这时候有人可能就想问了。"
+    },
+    {
+      "paragraph": 94,
+      "start": 2.6333333333333333,
+      "text": "那为什么不统一一下？"
+    },
+    {
+      "paragraph": 95,
+      "start": 4.833333333333333,
+      "text": "大家都用一种语言不就完事了吗？"
+    },
+    {
+      "paragraph": 96,
+      "start": 8.1,
+      "text": "哎，这个问题还挺有意思的。"
+    },
+    {
+      "paragraph": 97,
+      "start": 10.733333333333333,
+      "text": "但今天先不聊编程语言发展史。"
+    },
+    {
+      "paragraph": 98,
+      "start": 13.8,
+      "text": "不然咱们又回到 C99 PPT 了。"
+    }
+  ],
+  "cues": [
+    {
+      "id": "p093-00",
+      "paragraph": 93,
+      "text": "这时候有人可能就想问了。",
+      "startFrame": 0,
+      "durationFrames": 79,
+      "plateWidth": 576
+    },
+    {
+      "id": "p094-00",
+      "paragraph": 94,
+      "text": "那为什么不统一一下？",
+      "startFrame": 79,
+      "durationFrames": 66,
+      "plateWidth": 496
+    },
+    {
+      "id": "p095-00",
+      "paragraph": 95,
+      "text": "大家都用一种语言不就完事了吗？",
+      "startFrame": 145,
+      "durationFrames": 98,
+      "plateWidth": 696
+    },
+    {
+      "id": "p096-00",
+      "paragraph": 96,
+      "text": "哎，这个问题还挺有意思的。",
+      "startFrame": 243,
+      "durationFrames": 79,
+      "plateWidth": 616
+    },
+    {
+      "id": "p097-00",
+      "paragraph": 97,
+      "text": "但今天先不聊编程语言发展史。",
+      "startFrame": 322,
+      "durationFrames": 92,
+      "plateWidth": 656
+    },
+    {
+      "id": "p098-00",
+      "paragraph": 98,
+      "text": "不然咱们又回到 C99 PPT 了。",
+      "startFrame": 414,
+      "durationFrames": 85,
+      "plateWidth": 640
+    }
+  ]
+}

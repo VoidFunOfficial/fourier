@@ -1,0 +1,66 @@
+{
+  "id": "18-print-javascript",
+  "family": "Print",
+  "variant": "javascript",
+  "goal": "console与log分解后合并，输出出现",
+  "firstParagraph": 84,
+  "lastParagraph": 87,
+  "durationFrames": 241,
+  "startFrame": 8779,
+  "beats": [
+    {
+      "paragraph": 84,
+      "start": 0.0,
+      "text": "JavaScript 呢？"
+    },
+    {
+      "paragraph": 85,
+      "start": 1.2,
+      "text": "console 是控制台。"
+    },
+    {
+      "paragraph": 86,
+      "start": 2.7666666666666666,
+      "text": "log 可以理解成记录。"
+    },
+    {
+      "paragraph": 87,
+      "start": 4.966666666666667,
+      "text": "合起来，就是往控制台输出信息。"
+    }
+  ],
+  "cues": [
+    {
+      "id": "p084-00",
+      "paragraph": 84,
+      "text": "JavaScript 呢？",
+      "startFrame": 0,
+      "durationFrames": 36,
+      "plateWidth": 373
+    },
+    {
+      "id": "p085-00",
+      "paragraph": 85,
+      "text": "console 是控制台。",
+      "startFrame": 36,
+      "durationFrames": 47,
+      "plateWidth": 445
+    },
+    {
+      "id": "p086-00",
+      "paragraph": 86,
+      "text": "log 可以理解成记录。",
+      "startFrame": 83,
+      "durationFrames": 66,
+      "plateWidth": 480
+    },
+    {
+      "id": "p087-00",
+      "paragraph": 87,
+      "text": "合起来，就是往控制台输出信息。",
+      "startFrame": 149,
+      "durationFrames": 92,
+      "plateWidth": 696
+    }
+  ]
+}

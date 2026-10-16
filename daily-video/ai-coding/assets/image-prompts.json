@@ -1,0 +1,19 @@
+[
+  {
+    "file": "assets/images/crt.png",
+    "mode": "built-in image_gen",
+    "prompt": "Use case: product-mockup. Asset type: a single cinematic scene plate for a Chinese programming explainer motion-graphics video. Primary request: an exquisitely photographed old 1990s ivory CRT computer monitor, front view very slightly from above, with beige keyboard, on a warm ivory seamless studio floor. The CRT has a completely blank dark charcoal screen, matte black glass, no text and no reflections obscuring screen. Screen opening is a clean almost rectangular 4:3 area that an editor can composite archival footage into. Keyboard lies below monitor. Computer fills central 75% of a wide 16:9 composition, much empty cream space at left and right. Warm cream, graphite, tiny vermilion power button; tactile aged plastic, soft shadows, editorial still life. No logos, no words, no collage, no blue-purple light. Make one image."
+  },
+  {
+    "file": "assets/images/confused-duck.png",
+    "mode": "built-in image_gen"
+  },
+  {
+    "file": "assets/images/function-machine.png",
+    "mode": "built-in image_gen"
+  },
+  {
+    "file": "assets/images/software-city.png",
+    "mode": "built-in image_gen"
+  }
+]

@@ -59,9 +59,12 @@ export type { BundledImageAsset } from "./image-assets.ts";
 export { hashSeed, seededRandom } from "./deterministic.ts";
 export {
   DOM_RENDER_PROFILE,
+  FAST_RENDER_PROFILE,
+  fastRenderProfile,
   LEGACY_RENDER_PROFILE,
   PLAYWRIGHT_VERSION,
   CHROMIUM_REVISION,
   CHROMIUM_VERSION,
 } from "./render-profile.ts";
 export type { RenderProfile } from "./render-profile.ts";
+export { resolveFastRender, resolveFastRenderSpeed, FAST_RENDER_PLAYBACK_RATE } from "./fast-render.ts";

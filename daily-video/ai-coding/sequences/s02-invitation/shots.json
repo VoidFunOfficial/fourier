@@ -1,0 +1,345 @@
+[
+  {
+    "id": "06-ai-web",
+    "family": "AI",
+    "variant": "web",
+    "goal": "自然语言变成可见网页，与括号争执切换",
+    "firstParagraph": 20,
+    "lastParagraph": 23,
+    "durationFrames": 507,
+    "startFrame": 2356,
+    "beats": [
+      {
+        "paragraph": 20,
+        "start": 0.0,
+        "text": "尤其现在都2026年了。"
+      },
+      {
+        "paragraph": 21,
+        "start": 2.2,
+        "text": "你打开 AI，跟它说帮我做一个网页，可能一会儿就给你生成出来了。"
+      },
+      {
+        "paragraph": 22,
+        "start": 8.766666666666667,
+        "text": "结果回到课堂，咱们还在研究 Hello World 后面到底应该加几个括号。"
+      },
+      {
+        "paragraph": 23,
+        "start": 15.1,
+        "text": "这就有点抽象了。"
+      }
+    ],
+    "cues": [
+      {
+        "id": "p020-00",
+        "paragraph": 20,
+        "text": "尤其现在都2026年了。",
+        "startFrame": 0,
+        "durationFrames": 66,
+        "plateWidth": 505
+      },
+      {
+        "id": "p021-00",
+        "paragraph": 21,
+        "text": "你打开 AI，跟它说帮我做一个网页，",
+        "startFrame": 66,
+        "durationFrames": 105,
+        "plateWidth": 745
+      },
+      {
+        "id": "p021-01",
+        "paragraph": 21,
+        "text": "可能一会儿就给你生成出来了。",
+        "startFrame": 171,
+        "durationFrames": 92,
+        "plateWidth": 656
+      },
+      {
+        "id": "p022-00",
+        "paragraph": 22,
+        "text": "结果回到课堂，",
+        "startFrame": 263,
+        "durationFrames": 47,
+        "plateWidth": 376
+      },
+      {
+        "id": "p022-01",
+        "paragraph": 22,
+        "text": "咱们还在研究 Hello World 后面到底应该加几个括号。",
+        "startFrame": 310,
+        "durationFrames": 143,
+        "plateWidth": 1044
+      },
+      {
+        "id": "p023-00",
+        "paragraph": 23,
+        "text": "这就有点抽象了。",
+        "startFrame": 453,
+        "durationFrames": 54,
+        "plateWidth": 416
+      }
+    ]
+  },
+  {
+    "id": "07-intro-audience",
+    "family": "Intro",
+    "variant": "audience",
+    "goal": "小鸭、代码和用户目标建立联系",
+    "firstParagraph": 24,
+    "lastParagraph": 27,
+    "durationFrames": 680,
+    "startFrame": 2863,
+    "beats": [
+      {
+        "paragraph": 24,
+        "start": 0.0,
+        "text": "所以我想做这么一个系列。"
+      },
+      {
+        "paragraph": 25,
+        "start": 2.6333333333333333,
+        "text": "叫 AI 时代的 Programming。"
+      },
+      {
+        "paragraph": 26,
+        "start": 4.633333333333334,
+        "text": "就给那些完全没接触过编程，或者学过一点 C 语言、Python，但是到现在也不知道自己到底学了个什么的同学看。"
+      },
+      {
+        "paragraph": 27,
+        "start": 15.266666666666667,
+        "text": "而且我觉得，AI 时代最适合零基础的编程入门方式，跟以前真的不太一样了。"
+      }
+    ],
+    "cues": [
+      {
+        "id": "p024-00",
+        "paragraph": 24,
+        "text": "所以我想做这么一个系列。",
+        "startFrame": 0,
+        "durationFrames": 79,
+        "plateWidth": 576
+      },
+      {
+        "id": "p025-00",
+        "paragraph": 25,
+        "text": "叫 AI 时代的 Programming。",
+        "startFrame": 79,
+        "durationFrames": 60,
+        "plateWidth": 606
+      },
+      {
+        "id": "p026-00",
+        "paragraph": 26,
+        "text": "就给那些完全没接触过编程，",
+        "startFrame": 139,
+        "durationFrames": 85,
+        "plateWidth": 616
+      },
+      {
+        "id": "p026-01",
+        "paragraph": 26,
+        "text": "或者学过一点 C 语言、Python，",
+        "startFrame": 224,
+        "durationFrames": 85,
+        "plateWidth": 671
+      },
+      {
+        "id": "p026-02",
+        "paragraph": 26,
+        "text": "但是到现在也不知道自己到底学了个什么的同学看。",
+        "startFrame": 309,
+        "durationFrames": 149,
+        "plateWidth": 1016
+      },
+      {
+        "id": "p027-00",
+        "paragraph": 27,
+        "text": "而且我觉得，AI 时代最适合零基础的编程入门方式，",
+        "startFrame": 458,
+        "durationFrames": 149,
+        "plateWidth": 1025
+      },
+      {
+        "id": "p027-01",
+        "paragraph": 27,
+        "text": "跟以前真的不太一样了。",
+        "startFrame": 607,
+        "durationFrames": 73,
+        "plateWidth": 536
+      }
+    ]
+  },
+  {
+    "id": "08-intro-read",
+    "family": "Intro",
+    "variant": "read",
+    "goal": "环境安装被推开，代码成为可拆解对象",
+    "firstParagraph": 28,
+    "lastParagraph": 32,
+    "durationFrames": 361,
+    "startFrame": 3543,
+    "beats": [
+      {
+        "paragraph": 28,
+        "start": 0.0,
+        "text": "咱们今天不装环境，不配编译器。"
+      },
+      {
+        "paragraph": 29,
+        "start": 3.066666666666667,
+        "text": "也不搞什么第一节课必须写出一个 Hello World 的仪式感。"
+      },
+      {
+        "paragraph": 30,
+        "start": 8.266666666666667,
+        "text": "就干一件事。"
+      },
+      {
+        "paragraph": 31,
+        "start": 9.633333333333333,
+        "text": "看懂代码。"
+      },
+      {
+        "paragraph": 32,
+        "start": 10.833333333333334,
+        "text": "你先别笑。"
+      }
+    ],
+    "cues": [
+      {
+        "id": "p028-00",
+        "paragraph": 28,
+        "text": "咱们今天不装环境，不配编译器。",
+        "startFrame": 0,
+        "durationFrames": 92,
+        "plateWidth": 696
+      },
+      {
+        "id": "p029-00",
+        "paragraph": 29,
+        "text": "也不搞什么第一节课必须写出一个 Hello World 的仪式感。",
+        "startFrame": 92,
+        "durationFrames": 156,
+        "plateWidth": 1124
+      },
+      {
+        "id": "p030-00",
+        "paragraph": 30,
+        "text": "就干一件事。",
+        "startFrame": 248,
+        "durationFrames": 41,
+        "plateWidth": 336
+      },
+      {
+        "id": "p031-00",
+        "paragraph": 31,
+        "text": "看懂代码。",
+        "startFrame": 289,
+        "durationFrames": 36,
+        "plateWidth": 296
+      },
+      {
+        "id": "p032-00",
+        "paragraph": 32,
+        "text": "你先别笑。",
+        "startFrame": 325,
+        "durationFrames": 36,
+        "plateWidth": 296
+      }
+    ]
+  },
+  {
+    "id": "09-intro-fear",
+    "family": "Intro",
+    "variant": "fear",
+    "goal": "Python与C++代码围住小鸭，镜头穿入单词",
+    "firstParagraph": 33,
+    "lastParagraph": 38,
+    "durationFrames": 584,
+    "startFrame": 3904,
+    "beats": [
+      {
+        "paragraph": 33,
+        "start": 0.0,
+        "text": "我觉得很多人对编程的恐惧，其实就来自一个特别简单的原因。"
+      },
+      {
+        "paragraph": 34,
+        "start": 5.833333333333333,
+        "text": "他根本不知道屏幕上那些英文和符号在说什么。"
+      },
+      {
+        "paragraph": 35,
+        "start": 10.4,
+        "text": "你给他看一段 Python。"
+      },
+      {
+        "paragraph": 36,
+        "start": 12.4,
+        "text": "他看着像天书。"
+      },
+      {
+        "paragraph": 37,
+        "start": 13.966666666666667,
+        "text": "你给他看一段 C++。"
+      },
+      {
+        "paragraph": 38,
+        "start": 15.966666666666667,
+        "text": "他觉得自己这辈子跟计算机无缘了。"
+      }
+    ],
+    "cues": [
+      {
+        "id": "p033-00",
+        "paragraph": 33,
+        "text": "我觉得很多人对编程的恐惧，其实就来自一个特别简单的原因。",
+        "startFrame": 0,
+        "durationFrames": 175,
+        "plateWidth": 1216
+      },
+      {
+        "id": "p034-00",
+        "paragraph": 34,
+        "text": "他根本不知道屏幕上那些英文和符号在说什么。",
+        "startFrame": 175,
+        "durationFrames": 137,
+        "plateWidth": 936
+      },
+      {
+        "id": "p035-00",
+        "paragraph": 35,
+        "text": "你给他看一段 Python。",
+        "startFrame": 312,
+        "durationFrames": 60,
+        "plateWidth": 511
+      },
+      {
+        "id": "p036-00",
+        "paragraph": 36,
+        "text": "他看着像天书。",
+        "startFrame": 372,
+        "durationFrames": 47,
+        "plateWidth": 376
+      },
+      {
+        "id": "p037-00",
+        "paragraph": 37,
+        "text": "你给他看一段 C++。",
+        "startFrame": 419,
+        "durationFrames": 60,
+        "plateWidth": 463
+      },
+      {
+        "id": "p038-00",
+        "paragraph": 38,
+        "text": "他觉得自己这辈子跟计算机无缘了。",
+        "startFrame": 479,
+        "durationFrames": 105,
+        "plateWidth": 736
+      }
+    ]
+  }
+]

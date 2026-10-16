@@ -38,6 +38,13 @@ import {
   type RationalTimeInput,
 } from "./time.ts";
 import type { ResolveAuthorImport } from "./integration-types.ts";
+import {
+  captureFastSequence,
+  captureFastViewport,
+  resolveFastRenderSpeed,
+  type FastCaptureRequest,
+  type FastCaptureResult,
+} from "./fast-render.ts";
 
 export interface TimelineSampleRequest {
   time: RationalTimeInput;
@@ -75,6 +82,8 @@ export interface TimelineInstance {
   /** True when every sample time produces the same pixels for this instance. */
   readonly isStatic: boolean;
   sample(request: TimelineSampleRequest): Promise<TimelineSampleResult>;
+  /** Available for FAST_RENDER artifacts without external frame subjects or video projections. */
+  captureFrames?: (request: FastCaptureRequest) => Promise<FastCaptureResult>;
   close(): Promise<void>;
 }
 
@@ -185,6 +194,7 @@ async function terminateTimedOutExecution(
 }
 
 class SharedBrowserHost {
+  constructor(readonly fastRender = false) {}
   #browserPromise: Promise<Browser> | undefined;
   #closing: Promise<void> | undefined;
   #keepAliveContext: BrowserContext | undefined;
@@ -278,7 +288,7 @@ class SharedBrowserHost {
     readonly page: Page;
   } | undefined {
     if (
-      BROWSER_COMMIT_MODE !== "headless-begin-frame" ||
+      this.fastRender || BROWSER_COMMIT_MODE !== "headless-begin-frame" ||
       this.#keepAliveClaimed ||
       this.#keepAliveContext === undefined ||
       this.#keepAlivePage === undefined ||
@@ -308,7 +318,7 @@ class SharedBrowserHost {
         // timeout cleanup. Racing launch with our generic timeout can orphan a
         // browser process after the wrapper rejects.
         current = chromium.launch({
-          ...chromiumLaunchOptions(process.platform, this.#preferredLinuxLaunchMode),
+          ...chromiumLaunchOptions(process.platform, this.#preferredLinuxLaunchMode, this.fastRender),
           timeout: browserOperationTimeout(),
         });
         this.#browserPromise = current;
@@ -415,8 +425,10 @@ class SharedBrowserHost {
 }
 
 const sharedBrowserHost = new SharedBrowserHost();
+const fastBrowserHost = new SharedBrowserHost(true);
 
 class BrowserPagePool {
+  readonly host: SharedBrowserHost;
   readonly #maximumPages: number;
   #contextPromise: Promise<BrowserContext> | undefined;
   readonly #contexts = new Set<BrowserContext>();
@@ -428,9 +440,10 @@ class BrowserPagePool {
   #waiters: Array<{ resolve: () => void; reject: (error: unknown) => void }> = [];
   #closed = false;
 
-  constructor(maximumPages = defaultDomPageCount()) {
+  constructor(maximumPages = defaultDomPageCount(), readonly fastRender = false) {
     this.#maximumPages = effectiveDomPageCount(maximumPages);
-    sharedBrowserHost.retain();
+    this.host = fastRender ? fastBrowserHost : sharedBrowserHost;
+    this.host.retain();
   }
 
   async #contextInstance(): Promise<BrowserContext> {
@@ -444,8 +457,8 @@ class BrowserPagePool {
     }
 
     const pending = (async () => {
-      const browser = await sharedBrowserHost.browser();
-      const keepAlive = sharedBrowserHost.claimHeadlessKeepAlive();
+      const browser = await this.host.browser();
+      const keepAlive = this.host.claimHeadlessKeepAlive();
       const context = keepAlive?.context ?? await withTimeout(
         "Chromium context initialization",
         browser.newContext({
@@ -514,7 +527,9 @@ class BrowserPagePool {
         "Chromium transparent background",
         configureTransparentViewport(cdp),
       );
-      if (BROWSER_COMMIT_MODE === "headless-begin-frame") {
+      if (this.fastRender) {
+        await cdp.send("Page.enable");
+      } else if (BROWSER_COMMIT_MODE === "headless-begin-frame") {
         resource.headlessFrameControl = await withTimeout(
           "Linux BeginFrame control initialization",
           initializeHeadlessFrameControl(cdp),
@@ -677,7 +692,7 @@ class BrowserPagePool {
     this.#contexts.clear();
     this.#retiredContexts.clear();
     this.#contextResourceCounts.clear();
-    await sharedBrowserHost.release();
+    await this.host.release();
   }
 }
 
@@ -707,7 +722,7 @@ interface BrowserCallResult<T> {
 
 async function browserCall<T>(
   page: Page,
-  method: "initialize" | "setTime" | "setSubject" | "snapshot",
+  method: "initialize" | "setTime" | "setTimeFast" | "setSubject" | "snapshot",
   argument?: unknown,
 ): Promise<T> {
   const result = await withTimeout(`DOM ${method}`, page.evaluate(async (input) => {
@@ -749,8 +764,8 @@ const blankDomDocument = "<!doctype html><html><head></head><body><div id=\"four
 export class DomTimelineAdapter implements TimelineAdapter {
   readonly #pool: BrowserPagePool;
 
-  constructor(maximumPages?: number) {
-    this.#pool = new BrowserPagePool(maximumPages);
+  constructor(maximumPages?: number, readonly fastRender = false, readonly fastRenderSpeed = 4) {
+    this.#pool = new BrowserPagePool(maximumPages, fastRender);
   }
 
   async open(
@@ -776,7 +791,7 @@ export class DomTimelineAdapter implements TimelineAdapter {
       // A reused page has virtual time paused. Temporarily advance it while a
       // real navigation creates a fresh execution context; setContent() on the
       // old paused document can wait forever for its second load event.
-      await withTimeout(
+      if (!this.fastRender) await withTimeout(
         "Chromium document virtual time resume",
         resource.cdp.send("Emulation.setVirtualTimePolicy", { policy: "advance" }),
       );
@@ -856,7 +871,7 @@ export class DomTimelineAdapter implements TimelineAdapter {
           ? { videoId: "subject" }
           : {}),
       });
-      const paused = await withTimeout(
+      const paused = this.fastRender ? {} : await withTimeout(
         "Chromium document virtual time pause",
         resource.cdp.send("Emulation.setVirtualTimePolicy", { policy: "pause" }),
       ) as { virtualTimeTicksBase?: number };
@@ -892,7 +907,7 @@ export class DomTimelineAdapter implements TimelineAdapter {
           await terminateTimedOutExecution(candidate, error);
           await this.#pool.release(candidate, recoverable);
         }
-        if (recycleLinuxBrowser(error)) await sharedBrowserHost.recycle();
+        if (recycleLinuxBrowser(error)) await this.#pool.host.recycle();
         if (!recoverable || attempt === 1) throw error;
       }
     }
@@ -904,7 +919,7 @@ export class DomTimelineAdapter implements TimelineAdapter {
       cache.clear();
       await terminateTimedOutExecution(resource, error);
       await this.#pool.release(resource, recoverableBrowserFailure(error));
-      if (recycleLinuxBrowser(error)) await sharedBrowserHost.recycle();
+      if (recycleLinuxBrowser(error)) await this.#pool.host.recycle();
       throw error;
     };
 
@@ -917,6 +932,21 @@ export class DomTimelineAdapter implements TimelineAdapter {
     return Object.freeze({
       snapshotId: artifact.snapshotId,
       isStatic: staticArtifact,
+      ...(this.fastRender && options.dynamicSubjectProvider === undefined &&
+        artifact.modifier === undefined && artifact.motion === undefined &&
+        artifact.renderer !== "dom-timeline-ffmpeg-video" ? {
+        captureFrames: (request: FastCaptureRequest) => runExclusive(async () => {
+          if (state === "closed" || state === "failed") fail("TIMELINE_INSTANCE_CLOSED", "timeline instance 已关闭");
+          state = "sampling";
+          try {
+            const result = await captureFastSequence(resource.page, resource.cdp, artifact.composition.fps, this.fastRenderSpeed, request);
+            state = "ready";
+            return result;
+          } catch (error) {
+            return permanentlyFail(error);
+          }
+        }),
+      } : {}),
       sample: async (request: TimelineSampleRequest): Promise<TimelineSampleResult> => {
         if (state === "closed" || state === "failed") {
           fail("TIMELINE_INSTANCE_CLOSED", "timeline instance 已关闭");
@@ -971,7 +1001,7 @@ export class DomTimelineAdapter implements TimelineAdapter {
             }
             const animationTime = phase?.localTime ?? time;
             const milliseconds = clock.toMilliseconds(animationTime);
-            if (hasMedia) {
+            if (hasMedia && !this.fastRender) {
               await withTimeout(
                 "Chromium media seek virtual time resume",
                 resource.cdp.send("Emulation.setVirtualTimePolicy", { policy: "advance" }),
@@ -981,11 +1011,11 @@ export class DomTimelineAdapter implements TimelineAdapter {
             try {
               before = await browserCall<TimelineStateSnapshot>(
                 resource.page,
-                "setTime",
+                this.fastRender ? "setTimeFast" : "setTime",
                 milliseconds,
               );
             } finally {
-              if (hasMedia) {
+              if (hasMedia && !this.fastRender) {
                 const paused = await withTimeout(
                   "Chromium media seek virtual time pause",
                   resource.cdp.send("Emulation.setVirtualTimePolicy", { policy: "pause" }),
@@ -1004,14 +1034,14 @@ export class DomTimelineAdapter implements TimelineAdapter {
             cancelled(request.signal);
             const capture = await withTimeout(
               `DOM compositor ${BROWSER_COMMIT_MODE}`,
-              captureCommittedViewport(
+              this.fastRender ? captureFastViewport(resource.cdp) : captureCommittedViewport(
                 resource.cdp,
                 resource.page,
                 headlessFrameControl,
               ),
             );
-            const after = await browserCall<TimelineStateSnapshot>(resource.page, "snapshot");
-            if (JSON.stringify(before) !== JSON.stringify(after)) {
+            const after = this.fastRender ? before : await browserCall<TimelineStateSnapshot>(resource.page, "snapshot");
+            if (!this.fastRender && JSON.stringify(before) !== JSON.stringify(after)) {
               fail("DOM_ANIMATION_DRIFT", "截图前后 animation state 发生漂移");
             }
             cancelled(request.signal);
@@ -1064,9 +1094,13 @@ export class DomTimelineAdapter implements TimelineAdapter {
 export class VisualTimelineRuntime {
   readonly #dom: DomTimelineAdapter;
   readonly #resolveAuthorImport: ResolveAuthorImport;
+  readonly fastRender: boolean;
+  readonly fastRenderSpeed: number;
 
   constructor(options: VisualTimelineRuntimeOptions) {
-    this.#dom = new DomTimelineAdapter(options.maximumDomPages);
+    this.fastRender = options.fastRender ?? false;
+    this.fastRenderSpeed = resolveFastRenderSpeed(options.fastRenderSpeed, this.fastRender ? process.env.FAST_RENDER_SPEED : "");
+    this.#dom = new DomTimelineAdapter(options.maximumDomPages, this.fastRender, this.fastRenderSpeed);
     this.#resolveAuthorImport = options.resolveAuthorImport;
   }
 
@@ -1097,6 +1131,8 @@ export class VisualTimelineRuntime {
 }
 
 export interface VisualTimelineRuntimeOptions {
+  readonly fastRender?: boolean;
+  readonly fastRenderSpeed?: number;
   readonly maximumDomPages?: number;
   readonly resolveAuthorImport: ResolveAuthorImport;
 }

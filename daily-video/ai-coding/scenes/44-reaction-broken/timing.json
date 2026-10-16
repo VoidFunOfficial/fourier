@@ -1,0 +1,66 @@
+{
+  "id": "44-reaction-broken",
+  "family": "Reaction",
+  "variant": "broken",
+  "goal": "三个逻辑点连锁出错，Disaster Girl反应",
+  "firstParagraph": 259,
+  "lastParagraph": 262,
+  "durationFrames": 419,
+  "startFrame": 23741,
+  "beats": [
+    {
+      "paragraph": 259,
+      "start": 0.0,
+      "text": "当然，生成出来不代表一定能用。"
+    },
+    {
+      "paragraph": 260,
+      "start": 3.066666666666667,
+      "text": "有时候它会写错。"
+    },
+    {
+      "paragraph": 261,
+      "start": 4.866666666666666,
+      "text": "有时候代码能运行，但结果不对。"
+    },
+    {
+      "paragraph": 262,
+      "start": 7.933333333333334,
+      "text": "还有时候你让它改一个地方，它顺手把另外三个地方给你改坏了。"
+    }
+  ],
+  "cues": [
+    {
+      "id": "p259-00",
+      "paragraph": 259,
+      "text": "当然，生成出来不代表一定能用。",
+      "startFrame": 0,
+      "durationFrames": 92,
+      "plateWidth": 696
+    },
+    {
+      "id": "p260-00",
+      "paragraph": 260,
+      "text": "有时候它会写错。",
+      "startFrame": 92,
+      "durationFrames": 54,
+      "plateWidth": 416
+    },
+    {
+      "id": "p261-00",
+      "paragraph": 261,
+      "text": "有时候代码能运行，但结果不对。",
+      "startFrame": 146,
+      "durationFrames": 92,
+      "plateWidth": 696
+    },
+    {
+      "id": "p262-00",
+      "paragraph": 262,
+      "text": "还有时候你让它改一个地方，它顺手把另外三个地方给你改坏了。",
+      "startFrame": 238,
+      "durationFrames": 181,
+      "plateWidth": 1256
+    }
+  ]
+}

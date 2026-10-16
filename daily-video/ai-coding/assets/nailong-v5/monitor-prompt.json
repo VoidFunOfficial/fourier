@@ -1,0 +1,9 @@
+{
+  "file": "assets/nailong-v5/class-monitor.png",
+  "mode": "built-in image_gen",
+  "references": [
+    "assets/images/crt.png",
+    "assets/nailong/student-laptop.png"
+  ],
+  "prompt": "Use case: style-transfer. Image 1 is the exact edit target and composition template; image 2 is the required smooth 3D cartoon material/style reference from the Nailong university-student film. Redraw ONLY the CRT monitor casing, keyboard, base and background of image 1 into simple rounded cartoon forms in pale cream/yellow, olive keys and one vermilion power button, matching the character-world style of image 2. Preserve EXACTLY the original straight-on camera, image aspect ratio, monitor position/size and dark screen interior bounds: screen rectangle approx 32.1% to 67.25% horizontally, 10% to 54.2% vertically. Keep screen entirely solid dark charcoal and blank, no reflections or content; real original archival footage will be inserted natively. Keyboard at bottom in same size/location, simple rounded large keys with no writing. Smooth soft 3D shading, NO photo-real texture/no scratches/no brass, no text/logo, no added character, no landscape, no extra props. Opaque warm cream background and same full 16:9 composition."
+}

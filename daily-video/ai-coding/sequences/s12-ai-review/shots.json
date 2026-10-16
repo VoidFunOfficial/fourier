@@ -1,0 +1,194 @@
+[
+  {
+    "id": "45-ai-review",
+    "family": "AI",
+    "variant": "review",
+    "goal": "逐行检查条件、遍历与输出",
+    "firstParagraph": 263,
+    "lastParagraph": 270,
+    "durationFrames": 603,
+    "startFrame": 24160,
+    "beats": [
+      {
+        "paragraph": 263,
+        "start": 0.0,
+        "text": "所以你至少得能看懂它在干什么。"
+      },
+      {
+        "paragraph": 264,
+        "start": 3.2666666666666666,
+        "text": "比如你看到："
+      },
+      {
+        "paragraph": 265,
+        "start": 4.633333333333334,
+        "text": "你知道它在判断成绩是不是小于60。"
+      },
+      {
+        "paragraph": 266,
+        "start": 8.333333333333334,
+        "text": "你看到："
+      },
+      {
+        "paragraph": 267,
+        "start": 9.533333333333333,
+        "text": "你知道它在逐个处理学生。"
+      },
+      {
+        "paragraph": 268,
+        "start": 12.166666666666666,
+        "text": "你看到："
+      },
+      {
+        "paragraph": 269,
+        "start": 13.366666666666667,
+        "text": "你知道它准备输出一个结果。"
+      },
+      {
+        "paragraph": 270,
+        "start": 16.2,
+        "text": "那你就有能力去检查一些最基本的逻辑。"
+      }
+    ],
+    "cues": [
+      {
+        "id": "p263-00",
+        "paragraph": 263,
+        "text": "所以你至少得能看懂它在干什么。",
+        "startFrame": 0,
+        "durationFrames": 98,
+        "plateWidth": 696
+      },
+      {
+        "id": "p264-00",
+        "paragraph": 264,
+        "text": "比如你看到：",
+        "startFrame": 98,
+        "durationFrames": 41,
+        "plateWidth": 336
+      },
+      {
+        "id": "p265-00",
+        "paragraph": 265,
+        "text": "你知道它在判断成绩是不是小于60。",
+        "startFrame": 139,
+        "durationFrames": 111,
+        "plateWidth": 740
+      },
+      {
+        "id": "p266-00",
+        "paragraph": 266,
+        "text": "你看到：",
+        "startFrame": 250,
+        "durationFrames": 36,
+        "plateWidth": 256
+      },
+      {
+        "id": "p267-00",
+        "paragraph": 267,
+        "text": "你知道它在逐个处理学生。",
+        "startFrame": 286,
+        "durationFrames": 79,
+        "plateWidth": 576
+      },
+      {
+        "id": "p268-00",
+        "paragraph": 268,
+        "text": "你看到：",
+        "startFrame": 365,
+        "durationFrames": 36,
+        "plateWidth": 256
+      },
+      {
+        "id": "p269-00",
+        "paragraph": 269,
+        "text": "你知道它准备输出一个结果。",
+        "startFrame": 401,
+        "durationFrames": 85,
+        "plateWidth": 616
+      },
+      {
+        "id": "p270-00",
+        "paragraph": 270,
+        "text": "那你就有能力去检查一些最基本的逻辑。",
+        "startFrame": 486,
+        "durationFrames": 117,
+        "plateWidth": 816
+      }
+    ]
+  },
+  {
+    "id": "46-ai-boundary",
+    "family": "AI",
+    "variant": "boundary",
+    "goal": "59、60、61过闸，修正小于等于的边界",
+    "firstParagraph": 271,
+    "lastParagraph": 274,
+    "durationFrames": 517,
+    "startFrame": 24763,
+    "beats": [
+      {
+        "paragraph": 271,
+        "start": 0.0,
+        "text": "你甚至可以跟 AI 说："
+      },
+      {
+        "paragraph": 272,
+        "start": 2.2,
+        "text": "等一下，我要的是小于60分的人，不是小于等于60分。"
+      },
+      {
+        "paragraph": 273,
+        "start": 7.4,
+        "text": "把这个条件改一下。"
+      },
+      {
+        "paragraph": 274,
+        "start": 9.4,
+        "text": "这跟你完全看不懂代码，只能反复跟 AI 说“怎么又错了，你再改改”，差别还是挺大的。"
+      }
+    ],
+    "cues": [
+      {
+        "id": "p271-00",
+        "paragraph": 271,
+        "text": "你甚至可以跟 AI 说：",
+        "startFrame": 0,
+        "durationFrames": 66,
+        "plateWidth": 476
+      },
+      {
+        "id": "p272-00",
+        "paragraph": 272,
+        "text": "等一下，我要的是小于60分的人，不是小于等于60分。",
+        "startFrame": 66,
+        "durationFrames": 156,
+        "plateWidth": 1065
+      },
+      {
+        "id": "p273-00",
+        "paragraph": 273,
+        "text": "把这个条件改一下。",
+        "startFrame": 222,
+        "durationFrames": 60,
+        "plateWidth": 456
+      },
+      {
+        "id": "p274-00",
+        "paragraph": 274,
+        "text": "这跟你完全看不懂代码，只能反复跟 AI 说“怎么又错了，",
+        "startFrame": 282,
+        "durationFrames": 156,
+        "plateWidth": 1116
+      },
+      {
+        "id": "p274-01",
+        "paragraph": 274,
+        "text": "你再改改”，差别还是挺大的。",
+        "startFrame": 438,
+        "durationFrames": 79,
+        "plateWidth": 656
+      }
+    ]
+  }
+]

@@ -1,0 +1,4441 @@
+{
+  "sourceSha256": "46eeaf5b950eeec2bcf6b76b7e7157e2492a3c04579048b1cbb0c92bb8de0ab6",
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "timing": "silent editorial estimate; recorded Subtitle audio drives real timing",
+  "durationFrames": 28155,
+  "paragraphCount": 298,
+  "scenes": [
+    {
+      "id": "01-archive-intro",
+      "family": "Archive",
+      "variant": "intro",
+      "goal": "老教学片与课堂投影快速匹配切换",
+      "firstParagraph": 0,
+      "lastParagraph": 2,
+      "durationFrames": 314,
+      "startFrame": 0,
+      "beats": [
+        {
+          "paragraph": 0,
+          "start": 0.0,
+          "text": "我不知道你们有没有看过一种东西。"
+        },
+        {
+          "paragraph": 1,
+          "start": 3.5,
+          "text": "叫清朝老片。"
+        },
+        {
+          "paragraph": 2,
+          "start": 4.866666666666666,
+          "text": "就是以前学校上物理课、化学课，老师给你放的那种实验视频。"
+        }
+      ],
+      "cues": [
+        {
+          "id": "p000-00",
+          "paragraph": 0,
+          "text": "我不知道你们有没有看过一种东西。",
+          "startFrame": 0,
+          "durationFrames": 105
+        },
+        {
+          "id": "p001-00",
+          "paragraph": 1,
+          "text": "叫清朝老片。",
+          "startFrame": 105,
+          "durationFrames": 41
+        },
+        {
+          "id": "p002-00",
+          "paragraph": 2,
+          "text": "就是以前学校上物理课、化学课，老师给你放的那种实验视频。",
+          "startFrame": 146,
+          "durationFrames": 168
+        }
+      ]
+    },
+    {
+      "id": "02-archive-lab",
+      "family": "Archive",
+      "variant": "lab",
+      "goal": "旧片细节推进，实验器材与噪点特写",
+      "firstParagraph": 3,
+      "lastParagraph": 6,
+      "durationFrames": 497,
+      "startFrame": 314,
+      "beats": [
+        {
+          "paragraph": 3,
+          "start": 0.0,
+          "text": "画质特别感人。"
+        },
+        {
+          "paragraph": 4,
+          "start": 1.5666666666666667,
+          "text": "整个画面灰蒙蒙的，里面的人穿着不知道哪个年代的实验服，拿着一套感觉已经快进博物馆的仪器。"
+        },
+        {
+          "paragraph": 5,
+          "start": 10.866666666666667,
+          "text": "然后老师在旁边特别认真地说："
+        },
+        {
+          "paragraph": 6,
+          "start": 13.933333333333334,
+          "text": "同学们，注意观察实验现象。"
+        }
+      ],
+      "cues": [
+        {
+          "id": "p003-00",
+          "paragraph": 3,
+          "text": "画质特别感人。",
+          "startFrame": 0,
+          "durationFrames": 47
+        },
+        {
+          "id": "p004-00",
+          "paragraph": 4,
+          "text": "整个画面灰蒙蒙的，里面的人穿着不知道哪个年代的实验服，",
+          "startFrame": 47,
+          "durationFrames": 168
+        },
+        {
+          "id": "p004-01",
+          "paragraph": 4,
+          "text": "拿着一套感觉已经快进博物馆的仪器。",
+          "startFrame": 215,
+          "durationFrames": 111
+        },
+        {
+          "id": "p005-00",
+          "paragraph": 5,
+          "text": "然后老师在旁边特别认真地说：",
+          "startFrame": 326,
+          "durationFrames": 92
+        },
+        {
+          "id": "p006-00",
+          "paragraph": 6,
+          "text": "同学们，注意观察实验现象。",
+          "startFrame": 418,
+          "durationFrames": 79
+        }
+      ]
+    },
+    {
+      "id": "03-reaction-noise",
+      "family": "Reaction",
+      "variant": "noise",
+      "goal": "放大噪点与困惑小鸭反应",
+      "firstParagraph": 7,
+      "lastParagraph": 8,
+      "durationFrames": 178,
+      "startFrame": 811,
+      "beats": [
+        {
+          "paragraph": 7,
+          "start": 0.0,
+          "text": "我观察什么？"
+        },
+        {
+          "paragraph": 8,
+          "start": 1.3666666666666667,
+          "text": "我连哪个是实验现象，哪个是视频噪点都分不清。"
+        }
+      ],
+      "cues": [
+        {
+          "id": "p007-00",
+          "paragraph": 7,
+          "text": "我观察什么？",
+          "startFrame": 0,
+          "durationFrames": 41
+        },
+        {
+          "id": "p008-00",
+          "paragraph": 8,
+          "text": "我连哪个是实验现象，哪个是视频噪点都分不清。",
+          "startFrame": 41,
+          "durationFrames": 137
+        }
+      ]
+    },
+    {
+      "id": "04-archive-ppt",
+      "family": "Archive",
+      "variant": "ppt",
+      "goal": "复刻课堂投影在透视中不断堆高",
+      "firstParagraph": 9,
+      "lastParagraph": 15,
+      "durationFrames": 597,
+      "startFrame": 989,
+      "beats": [
+        {
+          "paragraph": 9,
+          "start": 0.0,
+          "text": "还有一种东西，大学 C 语言 PPT。"
+        },
+        {
+          "paragraph": 10,
+          "start": 3.2666666666666666,
+          "text": "这个更重量级。"
+        },
+        {
+          "paragraph": 11,
+          "start": 4.833333333333333,
+          "text": "第一页，C 语言的发展历史。"
+        },
+        {
+          "paragraph": 12,
+          "start": 7.666666666666667,
+          "text": "第二页，C 语言的特点。"
+        },
+        {
+          "paragraph": 13,
+          "start": 10.1,
+          "text": "第三页，C 语言的数据类型。"
+        },
+        {
+          "paragraph": 14,
+          "start": 12.933333333333334,
+          "text": "然后 C89、C99，整型、浮点型、字符型。"
+        },
+        {
+          "paragraph": 15,
+          "start": 16.2,
+          "text": "再给你讲一大堆关键字、标识符、运算符。"
+        }
+      ],
+      "cues": [
+        {
+          "id": "p009-00",
+          "paragraph": 9,
+          "text": "还有一种东西，大学 C 语言 PPT。",
+          "startFrame": 0,
+          "durationFrames": 98
+        },
+        {
+          "id": "p010-00",
+          "paragraph": 10,
+          "text": "这个更重量级。",
+          "startFrame": 98,
+          "durationFrames": 47
+        },
+        {
+          "id": "p011-00",
+          "paragraph": 11,
+          "text": "第一页，C 语言的发展历史。",
+          "startFrame": 145,
+          "durationFrames": 85
+        },
+        {
+          "id": "p012-00",
+          "paragraph": 12,
+          "text": "第二页，C 语言的特点。",
+          "startFrame": 230,
+          "durationFrames": 73
+        },
+        {
+          "id": "p013-00",
+          "paragraph": 13,
+          "text": "第三页，C 语言的数据类型。",
+          "startFrame": 303,
+          "durationFrames": 85
+        },
+        {
+          "id": "p014-00",
+          "paragraph": 14,
+          "text": "然后 C89、C99，整型、浮点型、字符型。",
+          "startFrame": 388,
+          "durationFrames": 98
+        },
+        {
+          "id": "p015-00",
+          "paragraph": 15,
+          "text": "再给你讲一大堆关键字、标识符、运算符。",
+          "startFrame": 486,
+          "durationFrames": 111
+        }
+      ]
+    },
+    {
+      "id": "05-reaction-archaeology",
+      "family": "Reaction",
+      "variant": "archaeology",
+      "goal": "C89与C99化作出土标签，困惑反应",
+      "firstParagraph": 16,
+      "lastParagraph": 19,
+      "durationFrames": 770,
+      "startFrame": 1586,
+      "beats": [
+        {
+          "paragraph": 16,
+          "start": 0.0,
+          "text": "我寻思，哥们儿，我就是想学个编程，怎么上来先给我讲计算机考古史？"
+        },
+        {
+          "paragraph": 17,
+          "start": 6.533333333333333,
+          "text": "不是说这些东西不重要啊。"
+        },
+        {
+          "paragraph": 18,
+          "start": 9.166666666666666,
+          "text": "C 语言当然重要，C99 也不是什么不能用的老古董。"
+        },
+        {
+          "paragraph": 19,
+          "start": 14.133333333333333,
+          "text": "主要是你得考虑一下，一个刚上大学，之前可能连代码长什么样都不知道的人，第一节课听这些东西，他到底能听进去多少？"
+        }
+      ],
+      "cues": [
+        {
+          "id": "p016-00",
+          "paragraph": 16,
+          "text": "我寻思，哥们儿，我就是想学个编程，",
+          "startFrame": 0,
+          "durationFrames": 98
+        },
+        {
+          "id": "p016-01",
+          "paragraph": 16,
+          "text": "怎么上来先给我讲计算机考古史？",
+          "startFrame": 98,
+          "durationFrames": 98
+        },
+        {
+          "id": "p017-00",
+          "paragraph": 17,
+          "text": "不是说这些东西不重要啊。",
+          "startFrame": 196,
+          "durationFrames": 79
+        },
+        {
+          "id": "p018-00",
+          "paragraph": 18,
+          "text": "C 语言当然重要，C99 也不是什么不能用的老古董。",
+          "startFrame": 275,
+          "durationFrames": 149
+        },
+        {
+          "id": "p019-00",
+          "paragraph": 19,
+          "text": "主要是你得考虑一下，一个刚上大学，",
+          "startFrame": 424,
+          "durationFrames": 105
+        },
+        {
+          "id": "p019-01",
+          "paragraph": 19,
+          "text": "之前可能连代码长什么样都不知道的人，第一节课听这些东西，",
+          "startFrame": 529,
+          "durationFrames": 175
+        },
+        {
+          "id": "p019-02",
+          "paragraph": 19,
+          "text": "他到底能听进去多少？",
+          "startFrame": 704,
+          "durationFrames": 66
+        }
+      ]
+    },
+    {
+      "id": "06-ai-web",
+      "family": "AI",
+      "variant": "web",
+      "goal": "自然语言变成可见网页，与括号争执切换",
+      "firstParagraph": 20,
+      "lastParagraph": 23,
+      "durationFrames": 507,
+      "startFrame": 2356,
+      "beats": [
+        {
+          "paragraph": 20,
+          "start": 0.0,
+          "text": "尤其现在都2026年了。"
+        },
+        {
+          "paragraph": 21,
+          "start": 2.2,
+          "text": "你打开 AI，跟它说帮我做一个网页，可能一会儿就给你生成出来了。"
+        },
+        {
+          "paragraph": 22,
+          "start": 8.766666666666667,
+          "text": "结果回到课堂，咱们还在研究 Hello World 后面到底应该加几个括号。"
+        },
+        {
+          "paragraph": 23,
+          "start": 15.1,
+          "text": "这就有点抽象了。"
+        }
+      ],
+      "cues": [
+        {
+          "id": "p020-00",
+          "paragraph": 20,
+          "text": "尤其现在都2026年了。",
+          "startFrame": 0,
+          "durationFrames": 66
+        },
+        {
+          "id": "p021-00",
+          "paragraph": 21,
+          "text": "你打开 AI，跟它说帮我做一个网页，",
+          "startFrame": 66,
+          "durationFrames": 105
+        },
+        {
+          "id": "p021-01",
+          "paragraph": 21,
+          "text": "可能一会儿就给你生成出来了。",
+          "startFrame": 171,
+          "durationFrames": 92
+        },
+        {
+          "id": "p022-00",
+          "paragraph": 22,
+          "text": "结果回到课堂，",
+          "startFrame": 263,
+          "durationFrames": 47
+        },
+        {
+          "id": "p022-01",
+          "paragraph": 22,
+          "text": "咱们还在研究 Hello World 后面到底应该加几个括号。",
+          "startFrame": 310,
+          "durationFrames": 143
+        },
+        {
+          "id": "p023-00",
+          "paragraph": 23,
+          "text": "这就有点抽象了。",
+          "startFrame": 453,
+          "durationFrames": 54
+        }
+      ]
+    },
+    {
+      "id": "07-intro-audience",
+      "family": "Intro",
+      "variant": "audience",
+      "goal": "小鸭、代码和用户目标建立联系",
+      "firstParagraph": 24,
+      "lastParagraph": 27,
+      "durationFrames": 680,
+      "startFrame": 2863,
+      "beats": [
+        {
+          "paragraph": 24,
+          "start": 0.0,
+          "text": "所以我想做这么一个系列。"
+        },
+        {
+          "paragraph": 25,
+          "start": 2.6333333333333333,
+          "text": "叫 AI 时代的 Programming。"
+        },
+        {
+          "paragraph": 26,
+          "start": 4.633333333333334,
+          "text": "就给那些完全没接触过编程，或者学过一点 C 语言、Python，但是到现在也不知道自己到底学了个什么的同学看。"
+        },
+        {
+          "paragraph": 27,
+          "start": 15.266666666666667,
+          "text": "而且我觉得，AI 时代最适合零基础的编程入门方式，跟以前真的不太一样了。"
+        }
+      ],
+      "cues": [
+        {
+          "id": "p024-00",
+          "paragraph": 24,
+          "text": "所以我想做这么一个系列。",
+          "startFrame": 0,
+          "durationFrames": 79
+        },
+        {
+          "id": "p025-00",
+          "paragraph": 25,
+          "text": "叫 AI 时代的 Programming。",
+          "startFrame": 79,
+          "durationFrames": 60
+        },
+        {
+          "id": "p026-00",
+          "paragraph": 26,
+          "text": "就给那些完全没接触过编程，",
+          "startFrame": 139,
+          "durationFrames": 85
+        },
+        {
+          "id": "p026-01",
+          "paragraph": 26,
+          "text": "或者学过一点 C 语言、Python，",
+          "startFrame": 224,
+          "durationFrames": 85
+        },
+        {
+          "id": "p026-02",
+          "paragraph": 26,
+          "text": "但是到现在也不知道自己到底学了个什么的同学看。",
+          "startFrame": 309,
+          "durationFrames": 149
+        },
+        {
+          "id": "p027-00",
+          "paragraph": 27,
+          "text": "而且我觉得，AI 时代最适合零基础的编程入门方式，",
+          "startFrame": 458,
+          "durationFrames": 149
+        },
+        {
+          "id": "p027-01",
+          "paragraph": 27,
+          "text": "跟以前真的不太一样了。",
+          "startFrame": 607,
+          "durationFrames": 73
+        }
+      ]
+    },
+    {
+      "id": "08-intro-read",
+      "family": "Intro",
+      "variant": "read",
+      "goal": "环境安装被推开，代码成为可拆解对象",
+      "firstParagraph": 28,
+      "lastParagraph": 32,
+      "durationFrames": 361,
+      "startFrame": 3543,
+      "beats": [
+        {
+          "paragraph": 28,
+          "start": 0.0,
+          "text": "咱们今天不装环境，不配编译器。"
+        },
+        {
+          "paragraph": 29,
+          "start": 3.066666666666667,
+          "text": "也不搞什么第一节课必须写出一个 Hello World 的仪式感。"
+        },
+        {
+          "paragraph": 30,
+          "start": 8.266666666666667,
+          "text": "就干一件事。"
+        },
+        {
+          "paragraph": 31,
+          "start": 9.633333333333333,
+          "text": "看懂代码。"
+        },
+        {
+          "paragraph": 32,
+          "start": 10.833333333333334,
+          "text": "你先别笑。"
+        }
+      ],
+      "cues": [
+        {
+          "id": "p028-00",
+          "paragraph": 28,
+          "text": "咱们今天不装环境，不配编译器。",
+          "startFrame": 0,
+          "durationFrames": 92
+        },
+        {
+          "id": "p029-00",
+          "paragraph": 29,
+          "text": "也不搞什么第一节课必须写出一个 Hello World 的仪式感。",
+          "startFrame": 92,
+          "durationFrames": 156
+        },
+        {
+          "id": "p030-00",
+          "paragraph": 30,
+          "text": "就干一件事。",
+          "startFrame": 248,
+          "durationFrames": 41
+        },
+        {
+          "id": "p031-00",
+          "paragraph": 31,
+          "text": "看懂代码。",
+          "startFrame": 289,
+          "durationFrames": 36
+        },
+        {
+          "id": "p032-00",
+          "paragraph": 32,
+          "text": "你先别笑。",
+          "startFrame": 325,
+          "durationFrames": 36
+        }
+      ]
+    },
+    {
+      "id": "09-intro-fear",
+      "family": "Intro",
+      "variant": "fear",
+      "goal": "Python与C++代码围住小鸭，镜头穿入单词",
+      "firstParagraph": 33,
+      "lastParagraph": 38,
+      "durationFrames": 584,
+      "startFrame": 3904,
+      "beats": [
+        {
+          "paragraph": 33,
+          "start": 0.0,
+          "text": "我觉得很多人对编程的恐惧，其实就来自一个特别简单的原因。"
+        },
+        {
+          "paragraph": 34,
+          "start": 5.833333333333333,
+          "text": "他根本不知道屏幕上那些英文和符号在说什么。"
+        },
+        {
+          "paragraph": 35,
+          "start": 10.4,
+          "text": "你给他看一段 Python。"
+        },
+        {
+          "paragraph": 36,
+          "start": 12.4,
+          "text": "他看着像天书。"
+        },
+        {
+          "paragraph": 37,
+          "start": 13.966666666666667,
+          "text": "你给他看一段 C++。"
+        },
+        {
+          "paragraph": 38,
+          "start": 15.966666666666667,
+          "text": "他觉得自己这辈子跟计算机无缘了。"
+        }
+      ],
+      "cues": [
+        {
+          "id": "p033-00",
+          "paragraph": 33,
+          "text": "我觉得很多人对编程的恐惧，其实就来自一个特别简单的原因。",
+          "startFrame": 0,
+          "durationFrames": 175
+        },
+        {
+          "id": "p034-00",
+          "paragraph": 34,
+          "text": "他根本不知道屏幕上那些英文和符号在说什么。",
+          "startFrame": 175,
+          "durationFrames": 137
+        },
+        {
+          "id": "p035-00",
+          "paragraph": 35,
+          "text": "你给他看一段 Python。",
+          "startFrame": 312,
+          "durationFrames": 60
+        },
+        {
+          "id": "p036-00",
+          "paragraph": 36,
+          "text": "他看着像天书。",
+          "startFrame": 372,
+          "durationFrames": 47
+        },
+        {
+          "id": "p037-00",
+          "paragraph": 37,
+          "text": "你给他看一段 C++。",
+          "startFrame": 419,
+          "durationFrames": 60
+        },
+        {
+          "id": "p038-00",
+          "paragraph": 38,
+          "text": "他觉得自己这辈子跟计算机无缘了。",
+          "startFrame": 479,
+          "durationFrames": 105
+        }
+      ]
+    },
+    {
+      "id": "10-language-human",
+      "family": "Language",
+      "variant": "human",
+      "goal": "符号与人类语言建立可视映射",
+      "firstParagraph": 39,
+      "lastParagraph": 44,
+      "durationFrames": 531,
+      "startFrame": 4488,
+      "beats": [
+        {
+          "paragraph": 39,
+          "start": 0.0,
+          "text": "但今天我们就试试，把这些东西直接翻译成人话。"
+        },
+        {
+          "paragraph": 40,
+          "start": 4.566666666666666,
+          "text": "看看它到底有多复杂。"
+        },
+        {
+          "paragraph": 41,
+          "start": 6.766666666666667,
+          "text": "先说编程。"
+        },
+        {
+          "paragraph": 42,
+          "start": 7.966666666666667,
+          "text": "Programming。"
+        },
+        {
+          "paragraph": 43,
+          "start": 9.166666666666666,
+          "text": "它到底是什么意思？"
+        },
+        {
+          "paragraph": 44,
+          "start": 11.166666666666666,
+          "text": "说白了，就是你想让电脑帮你干点什么事，你得想办法告诉它怎么干。"
+        }
+      ],
+      "cues": [
+        {
+          "id": "p039-00",
+          "paragraph": 39,
+          "text": "但今天我们就试试，把这些东西直接翻译成人话。",
+          "startFrame": 0,
+          "durationFrames": 137
+        },
+        {
+          "id": "p040-00",
+          "paragraph": 40,
+          "text": "看看它到底有多复杂。",
+          "startFrame": 137,
+          "durationFrames": 66
+        },
+        {
+          "id": "p041-00",
+          "paragraph": 41,
+          "text": "先说编程。",
+          "startFrame": 203,
+          "durationFrames": 36
+        },
+        {
+          "id": "p042-00",
+          "paragraph": 42,
+          "text": "Programming。",
+          "startFrame": 239,
+          "durationFrames": 36
+        },
+        {
+          "id": "p043-00",
+          "paragraph": 43,
+          "text": "它到底是什么意思？",
+          "startFrame": 275,
+          "durationFrames": 60
+        },
+        {
+          "id": "p044-00",
+          "paragraph": 44,
+          "text": "说白了，就是你想让电脑帮你干点什么事，",
+          "startFrame": 335,
+          "durationFrames": 117
+        },
+        {
+          "id": "p044-01",
+          "paragraph": 44,
+          "text": "你得想办法告诉它怎么干。",
+          "startFrame": 452,
+          "durationFrames": 79
+        }
+      ]
+    },
+    {
+      "id": "11-language-machine",
+      "family": "Language",
+      "variant": "machine",
+      "goal": "表达、语言、机器指令逐层接通",
+      "firstParagraph": 45,
+      "lastParagraph": 51,
+      "durationFrames": 805,
+      "startFrame": 5019,
+      "beats": [
+        {
+          "paragraph": 45,
+          "start": 0.0,
+          "text": "你平时跟人交流，用中文、英文。"
+        },
+        {
+          "paragraph": 46,
+          "start": 2.8333333333333335,
+          "text": "那跟计算机交流呢？"
+        },
+        {
+          "paragraph": 47,
+          "start": 4.833333333333333,
+          "text": "我们就设计了编程语言。"
+        },
+        {
+          "paragraph": 48,
+          "start": 7.266666666666667,
+          "text": "当然，这只是个方便理解的说法。"
+        },
+        {
+          "paragraph": 49,
+          "start": 10.333333333333334,
+          "text": "计算机底层真正执行的是机器指令，不是直接理解我们写的那些英文单词。"
+        },
+        {
+          "paragraph": 50,
+          "start": 17.533333333333335,
+          "text": "但我们没必要一上来就钻进底层。"
+        },
+        {
+          "paragraph": 51,
+          "start": 20.8,
+          "text": "你就先把编程语言理解成，人用来描述计算任务的一套表达方式。"
+        }
+      ],
+      "cues": [
+        {
+          "id": "p045-00",
+          "paragraph": 45,
+          "text": "你平时跟人交流，用中文、英文。",
+          "startFrame": 0,
+          "durationFrames": 85
+        },
+        {
+          "id": "p046-00",
+          "paragraph": 46,
+          "text": "那跟计算机交流呢？",
+          "startFrame": 85,
+          "durationFrames": 60
+        },
+        {
+          "id": "p047-00",
+          "paragraph": 47,
+          "text": "我们就设计了编程语言。",
+          "startFrame": 145,
+          "durationFrames": 73
+        },
+        {
+          "id": "p048-00",
+          "paragraph": 48,
+          "text": "当然，这只是个方便理解的说法。",
+          "startFrame": 218,
+          "durationFrames": 92
+        },
+        {
+          "id": "p049-00",
+          "paragraph": 49,
+          "text": "计算机底层真正执行的是机器指令，",
+          "startFrame": 310,
+          "durationFrames": 105
+        },
+        {
+          "id": "p049-01",
+          "paragraph": 49,
+          "text": "不是直接理解我们写的那些英文单词。",
+          "startFrame": 415,
+          "durationFrames": 111
+        },
+        {
+          "id": "p050-00",
+          "paragraph": 50,
+          "text": "但我们没必要一上来就钻进底层。",
+          "startFrame": 526,
+          "durationFrames": 98
+        },
+        {
+          "id": "p051-00",
+          "paragraph": 51,
+          "text": "你就先把编程语言理解成，人用来描述计算任务的一套表达方式。",
+          "startFrame": 624,
+          "durationFrames": 181
+        }
+      ]
+    },
+    {
+      "id": "12-average-sum",
+      "family": "Average",
+      "variant": "sum",
+      "goal": "四十份成绩合并为总和，再分为四十份",
+      "firstParagraph": 52,
+      "lastParagraph": 55,
+      "durationFrames": 310,
+      "startFrame": 5824,
+      "beats": [
+        {
+          "paragraph": 52,
+          "start": 0.0,
+          "text": "比如我现在跟你说："
+        },
+        {
+          "paragraph": 53,
+          "start": 2.0,
+          "text": "帮我算一下，咱们班40个人的平均成绩。"
+        },
+        {
+          "paragraph": 54,
+          "start": 5.9,
+          "text": "你肯定知道怎么办。"
+        },
+        {
+          "paragraph": 55,
+          "start": 7.9,
+          "text": "把成绩加起来，除以40。"
+        }
+      ],
+      "cues": [
+        {
+          "id": "p052-00",
+          "paragraph": 52,
+          "text": "比如我现在跟你说：",
+          "startFrame": 0,
+          "durationFrames": 60
+        },
+        {
+          "id": "p053-00",
+          "paragraph": 53,
+          "text": "帮我算一下，咱们班40个人的平均成绩。",
+          "startFrame": 60,
+          "durationFrames": 117
+        },
+        {
+          "id": "p054-00",
+          "paragraph": 54,
+          "text": "你肯定知道怎么办。",
+          "startFrame": 177,
+          "durationFrames": 60
+        },
+        {
+          "id": "p055-00",
+          "paragraph": 55,
+          "text": "把成绩加起来，除以40。",
+          "startFrame": 237,
+          "durationFrames": 73
+        }
+      ]
+    },
+    {
+      "id": "13-average-pipeline",
+      "family": "Average",
+      "variant": "pipeline",
+      "goal": "数据来源、运算、结果在连续通道中移动",
+      "firstParagraph": 56,
+      "lastParagraph": 58,
+      "durationFrames": 495,
+      "startFrame": 6134,
+      "beats": [
+        {
+          "paragraph": 56,
+          "start": 0.0,
+          "text": "但你要是用传统程序实现，就得把成绩从哪里来、怎么算、结果放在哪里，这些事情交代清楚。"
+        },
+        {
+          "paragraph": 57,
+          "start": 8.466666666666667,
+          "text": "所以代码本身不是什么魔法。"
+        },
+        {
+          "paragraph": 58,
+          "start": 11.3,
+          "text": "它就是把我们想做的事情，按照一套确定的规则写出来。"
+        }
+      ],
+      "cues": [
+        {
+          "id": "p056-00",
+          "paragraph": 56,
+          "text": "但你要是用传统程序实现，",
+          "startFrame": 0,
+          "durationFrames": 79
+        },
+        {
+          "id": "p056-01",
+          "paragraph": 56,
+          "text": "就得把成绩从哪里来、怎么算、结果放在哪里，这些事情交代清楚。",
+          "startFrame": 79,
+          "durationFrames": 175
+        },
+        {
+          "id": "p057-00",
+          "paragraph": 57,
+          "text": "所以代码本身不是什么魔法。",
+          "startFrame": 254,
+          "durationFrames": 85
+        },
+        {
+          "id": "p058-00",
+          "paragraph": 58,
+          "text": "它就是把我们想做的事情，按照一套确定的规则写出来。",
+          "startFrame": 339,
+          "durationFrames": 156
+        }
+      ]
+    },
+    {
+      "id": "14-language-languages",
+      "family": "Language",
+      "variant": "languages",
+      "goal": "不同语句汇入同一目标",
+      "firstParagraph": 59,
+      "lastParagraph": 63,
+      "durationFrames": 597,
+      "startFrame": 6629,
+      "beats": [
+        {
+          "paragraph": 59,
+          "start": 0.0,
+          "text": "而且这里有一个很多新手没意识到的事情。"
+        },
+        {
+          "paragraph": 60,
+          "start": 4.133333333333334,
+          "text": "Python、C++、JavaScript，虽然名字不一样，但很多最基本的表达逻辑是相通的。"
+        },
+        {
+          "paragraph": 61,
+          "start": 10.7,
+          "text": "有点像中文、英文、日文。"
+        },
+        {
+          "paragraph": 62,
+          "start": 12.9,
+          "text": "虽然语法和用词不一样，但都可以表达“我饿了”“我要吃饭”。"
+        },
+        {
+          "paragraph": 63,
+          "start": 18.1,
+          "text": "那我们直接来看。"
+        }
+      ],
+      "cues": [
+        {
+          "id": "p059-00",
+          "paragraph": 59,
+          "text": "而且这里有一个很多新手没意识到的事情。",
+          "startFrame": 0,
+          "durationFrames": 124
+        },
+        {
+          "id": "p060-00",
+          "paragraph": 60,
+          "text": "Python、C++、JavaScript，虽然名字不一样，",
+          "startFrame": 124,
+          "durationFrames": 92
+        },
+        {
+          "id": "p060-01",
+          "paragraph": 60,
+          "text": "但很多最基本的表达逻辑是相通的。",
+          "startFrame": 216,
+          "durationFrames": 105
+        },
+        {
+          "id": "p061-00",
+          "paragraph": 61,
+          "text": "有点像中文、英文、日文。",
+          "startFrame": 321,
+          "durationFrames": 66
+        },
+        {
+          "id": "p062-00",
+          "paragraph": 62,
+          "text": "虽然语法和用词不一样，但都可以表达“我饿了”“我要吃饭”。",
+          "startFrame": 387,
+          "durationFrames": 156
+        },
+        {
+          "id": "p063-00",
+          "paragraph": 63,
+          "text": "那我们直接来看。",
+          "startFrame": 543,
+          "durationFrames": 54
+        }
+      ]
+    },
+    {
+      "id": "15-print-python",
+      "family": "Print",
+      "variant": "python",
+      "goal": "拆开print与Hello World，送到终端",
+      "firstParagraph": 64,
+      "lastParagraph": 71,
+      "durationFrames": 498,
+      "startFrame": 7226,
+      "beats": [
+        {
+          "paragraph": 64,
+          "start": 0.0,
+          "text": "这句话应该很多人都见过。"
+        },
+        {
+          "paragraph": 65,
+          "start": 2.6333333333333333,
+          "text": "学编程的经典第一句。"
+        },
+        {
+          "paragraph": 66,
+          "start": 4.833333333333333,
+          "text": "但今天咱们不写它，咱们翻译它。"
+        },
+        {
+          "paragraph": 67,
+          "start": 7.9,
+          "text": "print。"
+        },
+        {
+          "paragraph": 68,
+          "start": 9.1,
+          "text": "打印。"
+        },
+        {
+          "paragraph": 69,
+          "start": 10.3,
+          "text": "Hello World。"
+        },
+        {
+          "paragraph": 70,
+          "start": 11.5,
+          "text": "你好，世界。"
+        },
+        {
+          "paragraph": 71,
+          "start": 12.7,
+          "text": "所以它就是让电脑把 Hello World 输出出来。"
+        }
+      ],
+      "cues": [
+        {
+          "id": "p064-00",
+          "paragraph": 64,
+          "text": "这句话应该很多人都见过。",
+          "startFrame": 0,
+          "durationFrames": 79
+        },
+        {
+          "id": "p065-00",
+          "paragraph": 65,
+          "text": "学编程的经典第一句。",
+          "startFrame": 79,
+          "durationFrames": 66
+        },
+        {
+          "id": "p066-00",
+          "paragraph": 66,
+          "text": "但今天咱们不写它，咱们翻译它。",
+          "startFrame": 145,
+          "durationFrames": 92
+        },
+        {
+          "id": "p067-00",
+          "paragraph": 67,
+          "text": "print。",
+          "startFrame": 237,
+          "durationFrames": 36
+        },
+        {
+          "id": "p068-00",
+          "paragraph": 68,
+          "text": "打印。",
+          "startFrame": 273,
+          "durationFrames": 36
+        },
+        {
+          "id": "p069-00",
+          "paragraph": 69,
+          "text": "Hello World。",
+          "startFrame": 309,
+          "durationFrames": 36
+        },
+        {
+          "id": "p070-00",
+          "paragraph": 70,
+          "text": "你好，世界。",
+          "startFrame": 345,
+          "durationFrames": 36
+        },
+        {
+          "id": "p071-00",
+          "paragraph": 71,
+          "text": "所以它就是让电脑把 Hello World 输出出来。",
+          "startFrame": 381,
+          "durationFrames": 117
+        }
+      ]
+    },
+    {
+      "id": "16-print-syntax",
+      "family": "Print",
+      "variant": "syntax",
+      "goal": "打印机退场，括号收拢文字，引号框定字符串",
+      "firstParagraph": 72,
+      "lastParagraph": 79,
+      "durationFrames": 724,
+      "startFrame": 7724,
+      "beats": [
+        {
+          "paragraph": 72,
+          "start": 0.0,
+          "text": "这里的打印，不是让打印机给你打张纸。"
+        },
+        {
+          "paragraph": 73,
+          "start": 3.7,
+          "text": "一般就是显示在终端上。"
+        },
+        {
+          "paragraph": 74,
+          "start": 6.133333333333334,
+          "text": "那括号是干什么的？"
+        },
+        {
+          "paragraph": 75,
+          "start": 8.133333333333333,
+          "text": "括号里面放的是你要交给这个功能处理的内容。"
+        },
+        {
+          "paragraph": 76,
+          "start": 12.7,
+          "text": "引号呢？"
+        },
+        {
+          "paragraph": 77,
+          "start": 13.9,
+          "text": "引号告诉 Python，这是一段文字。"
+        },
+        {
+          "paragraph": 78,
+          "start": 16.733333333333334,
+          "text": "所以你看，括号、引号不是为了显得程序很高级。"
+        },
+        {
+          "paragraph": 79,
+          "start": 21.066666666666666,
+          "text": "它们就是用来区分不同东西的。"
+        }
+      ],
+      "cues": [
+        {
+          "id": "p072-00",
+          "paragraph": 72,
+          "text": "这里的打印，不是让打印机给你打张纸。",
+          "startFrame": 0,
+          "durationFrames": 111
+        },
+        {
+          "id": "p073-00",
+          "paragraph": 73,
+          "text": "一般就是显示在终端上。",
+          "startFrame": 111,
+          "durationFrames": 73
+        },
+        {
+          "id": "p074-00",
+          "paragraph": 74,
+          "text": "那括号是干什么的？",
+          "startFrame": 184,
+          "durationFrames": 60
+        },
+        {
+          "id": "p075-00",
+          "paragraph": 75,
+          "text": "括号里面放的是你要交给这个功能处理的内容。",
+          "startFrame": 244,
+          "durationFrames": 137
+        },
+        {
+          "id": "p076-00",
+          "paragraph": 76,
+          "text": "引号呢？",
+          "startFrame": 381,
+          "durationFrames": 36
+        },
+        {
+          "id": "p077-00",
+          "paragraph": 77,
+          "text": "引号告诉 Python，这是一段文字。",
+          "startFrame": 417,
+          "durationFrames": 85
+        },
+        {
+          "id": "p078-00",
+          "paragraph": 78,
+          "text": "所以你看，括号、引号不是为了显得程序很高级。",
+          "startFrame": 502,
+          "durationFrames": 130
+        },
+        {
+          "id": "p079-00",
+          "paragraph": 79,
+          "text": "它们就是用来区分不同东西的。",
+          "startFrame": 632,
+          "durationFrames": 92
+        }
+      ]
+    },
+    {
+      "id": "17-print-c",
+      "family": "Print",
+      "variant": "c",
+      "goal": "print变为printf，相同输出落入终端",
+      "firstParagraph": 80,
+      "lastParagraph": 83,
+      "durationFrames": 331,
+      "startFrame": 8448,
+      "beats": [
+        {
+          "paragraph": 80,
+          "start": 0.0,
+          "text": "那换成 C 语言呢？"
+        },
+        {
+          "paragraph": 81,
+          "start": 2.0,
+          "text": "你看，是不是长得也差不多？"
+        },
+        {
+          "paragraph": 82,
+          "start": 4.633333333333334,
+          "text": "printf。"
+        },
+        {
+          "paragraph": 83,
+          "start": 5.833333333333333,
+          "text": "虽然比 print 多了个 f，但它也是一个常用的输出函数。"
+        }
+      ],
+      "cues": [
+        {
+          "id": "p080-00",
+          "paragraph": 80,
+          "text": "那换成 C 语言呢？",
+          "startFrame": 0,
+          "durationFrames": 60
+        },
+        {
+          "id": "p081-00",
+          "paragraph": 81,
+          "text": "你看，是不是长得也差不多？",
+          "startFrame": 60,
+          "durationFrames": 79
+        },
+        {
+          "id": "p082-00",
+          "paragraph": 82,
+          "text": "printf。",
+          "startFrame": 139,
+          "durationFrames": 36
+        },
+        {
+          "id": "p083-00",
+          "paragraph": 83,
+          "text": "虽然比 print 多了个 f，但它也是一个常用的输出函数。",
+          "startFrame": 175,
+          "durationFrames": 156
+        }
+      ]
+    },
+    {
+      "id": "18-print-javascript",
+      "family": "Print",
+      "variant": "javascript",
+      "goal": "console与log分解后合并，输出出现",
+      "firstParagraph": 84,
+      "lastParagraph": 87,
+      "durationFrames": 241,
+      "startFrame": 8779,
+      "beats": [
+        {
+          "paragraph": 84,
+          "start": 0.0,
+          "text": "JavaScript 呢？"
+        },
+        {
+          "paragraph": 85,
+          "start": 1.2,
+          "text": "console 是控制台。"
+        },
+        {
+          "paragraph": 86,
+          "start": 2.7666666666666666,
+          "text": "log 可以理解成记录。"
+        },
+        {
+          "paragraph": 87,
+          "start": 4.966666666666667,
+          "text": "合起来，就是往控制台输出信息。"
+        }
+      ],
+      "cues": [
+        {
+          "id": "p084-00",
+          "paragraph": 84,
+          "text": "JavaScript 呢？",
+          "startFrame": 0,
+          "durationFrames": 36
+        },
+        {
+          "id": "p085-00",
+          "paragraph": 85,
+          "text": "console 是控制台。",
+          "startFrame": 36,
+          "durationFrames": 47
+        },
+        {
+          "id": "p086-00",
+          "paragraph": 86,
+          "text": "log 可以理解成记录。",
+          "startFrame": 83,
+          "durationFrames": 66
+        },
+        {
+          "id": "p087-00",
+          "paragraph": 87,
+          "text": "合起来，就是往控制台输出信息。",
+          "startFrame": 149,
+          "durationFrames": 92
+        }
+      ]
+    },
+    {
+      "id": "19-print-compare",
+      "family": "Print",
+      "variant": "compare",
+      "goal": "三种写法流向同一个Hello World",
+      "firstParagraph": 88,
+      "lastParagraph": 92,
+      "durationFrames": 535,
+      "startFrame": 9020,
+      "beats": [
+        {
+          "paragraph": 88,
+          "start": 0.0,
+          "text": "当然，这三个东西在不同语言里的具体行为和规则有区别。"
+        },
+        {
+          "paragraph": 89,
+          "start": 5.4,
+          "text": "但对于我们现在的目的来说，你只需要知道："
+        },
+        {
+          "paragraph": 90,
+          "start": 9.533333333333333,
+          "text": "它们都能用来输出一段文字。"
+        },
+        {
+          "paragraph": 91,
+          "start": 12.366666666666667,
+          "text": "你看，三个语言，写法不一样。"
+        },
+        {
+          "paragraph": 92,
+          "start": 15.0,
+          "text": "但是你想做的事情是一样的。"
+        }
+      ],
+      "cues": [
+        {
+          "id": "p088-00",
+          "paragraph": 88,
+          "text": "当然，这三个东西在不同语言里的具体行为和规则有区别。",
+          "startFrame": 0,
+          "durationFrames": 162
+        },
+        {
+          "id": "p089-00",
+          "paragraph": 89,
+          "text": "但对于我们现在的目的来说，你只需要知道：",
+          "startFrame": 162,
+          "durationFrames": 124
+        },
+        {
+          "id": "p090-00",
+          "paragraph": 90,
+          "text": "它们都能用来输出一段文字。",
+          "startFrame": 286,
+          "durationFrames": 85
+        },
+        {
+          "id": "p091-00",
+          "paragraph": 91,
+          "text": "你看，三个语言，写法不一样。",
+          "startFrame": 371,
+          "durationFrames": 79
+        },
+        {
+          "id": "p092-00",
+          "paragraph": 92,
+          "text": "但是你想做的事情是一样的。",
+          "startFrame": 450,
+          "durationFrames": 85
+        }
+      ]
+    },
+    {
+      "id": "20-reaction-history",
+      "family": "Reaction",
+      "variant": "history",
+      "goal": "疑问短暂停留，C99课堂镜头回闪",
+      "firstParagraph": 93,
+      "lastParagraph": 98,
+      "durationFrames": 499,
+      "startFrame": 9555,
+      "beats": [
+        {
+          "paragraph": 93,
+          "start": 0.0,
+          "text": "这时候有人可能就想问了。"
+        },
+        {
+          "paragraph": 94,
+          "start": 2.6333333333333333,
+          "text": "那为什么不统一一下？"
+        },
+        {
+          "paragraph": 95,
+          "start": 4.833333333333333,
+          "text": "大家都用一种语言不就完事了吗？"
+        },
+        {
+          "paragraph": 96,
+          "start": 8.1,
+          "text": "哎，这个问题还挺有意思的。"
+        },
+        {
+          "paragraph": 97,
+          "start": 10.733333333333333,
+          "text": "但今天先不聊编程语言发展史。"
+        },
+        {
+          "paragraph": 98,
+          "start": 13.8,
+          "text": "不然咱们又回到 C99 PPT 了。"
+        }
+      ],
+      "cues": [
+        {
+          "id": "p093-00",
+          "paragraph": 93,
+          "text": "这时候有人可能就想问了。",
+          "startFrame": 0,
+          "durationFrames": 79
+        },
+        {
+          "id": "p094-00",
+          "paragraph": 94,
+          "text": "那为什么不统一一下？",
+          "startFrame": 79,
+          "durationFrames": 66
+        },
+        {
+          "id": "p095-00",
+          "paragraph": 95,
+          "text": "大家都用一种语言不就完事了吗？",
+          "startFrame": 145,
+          "durationFrames": 98
+        },
+        {
+          "id": "p096-00",
+          "paragraph": 96,
+          "text": "哎，这个问题还挺有意思的。",
+          "startFrame": 243,
+          "durationFrames": 79
+        },
+        {
+          "id": "p097-00",
+          "paragraph": 97,
+          "text": "但今天先不聊编程语言发展史。",
+          "startFrame": 322,
+          "durationFrames": 92
+        },
+        {
+          "id": "p098-00",
+          "paragraph": 98,
+          "text": "不然咱们又回到 C99 PPT 了。",
+          "startFrame": 414,
+          "durationFrames": 85
+        }
+      ]
+    },
+    {
+      "id": "21-variable-assign",
+      "family": "Variable",
+      "variant": "assign",
+      "goal": "18沿赋值方向进入age信息盒",
+      "firstParagraph": 99,
+      "lastParagraph": 105,
+      "durationFrames": 427,
+      "startFrame": 10054,
+      "beats": [
+        {
+          "paragraph": 99,
+          "start": 0.0,
+          "text": "继续。"
+        },
+        {
+          "paragraph": 100,
+          "start": 1.2,
+          "text": "现在我想让电脑记住一个人的年龄。"
+        },
+        {
+          "paragraph": 101,
+          "start": 4.7,
+          "text": "18岁。"
+        },
+        {
+          "paragraph": 102,
+          "start": 5.9,
+          "text": "Python 里面怎么写？"
+        },
+        {
+          "paragraph": 103,
+          "start": 7.7,
+          "text": "age，年龄。"
+        },
+        {
+          "paragraph": 104,
+          "start": 8.9,
+          "text": "等号，18。"
+        },
+        {
+          "paragraph": 105,
+          "start": 10.1,
+          "text": "就是把18这个值，赋给一个叫 age 的名字。"
+        }
+      ],
+      "cues": [
+        {
+          "id": "p099-00",
+          "paragraph": 99,
+          "text": "继续。",
+          "startFrame": 0,
+          "durationFrames": 36
+        },
+        {
+          "id": "p100-00",
+          "paragraph": 100,
+          "text": "现在我想让电脑记住一个人的年龄。",
+          "startFrame": 36,
+          "durationFrames": 105
+        },
+        {
+          "id": "p101-00",
+          "paragraph": 101,
+          "text": "18岁。",
+          "startFrame": 141,
+          "durationFrames": 36
+        },
+        {
+          "id": "p102-00",
+          "paragraph": 102,
+          "text": "Python 里面怎么写？",
+          "startFrame": 177,
+          "durationFrames": 54
+        },
+        {
+          "id": "p103-00",
+          "paragraph": 103,
+          "text": "age，年龄。",
+          "startFrame": 231,
+          "durationFrames": 36
+        },
+        {
+          "id": "p104-00",
+          "paragraph": 104,
+          "text": "等号，18。",
+          "startFrame": 267,
+          "durationFrames": 36
+        },
+        {
+          "id": "p105-00",
+          "paragraph": 105,
+          "text": "就是把18这个值，赋给一个叫 age 的名字。",
+          "startFrame": 303,
+          "durationFrames": 124
+        }
+      ]
+    },
+    {
+      "id": "22-variable-replace",
+      "family": "Variable",
+      "variant": "replace",
+      "goal": "19替换18，旧值离开，名字保持",
+      "firstParagraph": 106,
+      "lastParagraph": 112,
+      "durationFrames": 773,
+      "startFrame": 10481,
+      "beats": [
+        {
+          "paragraph": 106,
+          "start": 0.0,
+          "text": "这里注意一下。"
+        },
+        {
+          "paragraph": 107,
+          "start": 1.5666666666666667,
+          "text": "编程里面这个等号，跟数学里的等号不是完全一回事。"
+        },
+        {
+          "paragraph": 108,
+          "start": 6.533333333333333,
+          "text": "比如我下一行再写："
+        },
+        {
+          "paragraph": 109,
+          "start": 8.533333333333333,
+          "text": "那 age 对应的值就变成19了。"
+        },
+        {
+          "paragraph": 110,
+          "start": 11.6,
+          "text": "你在数学里不能一会儿说 age 等于18，一会儿又说它等于19，还当成同一组等式。"
+        },
+        {
+          "paragraph": 111,
+          "start": 19.633333333333333,
+          "text": "但程序里可以。"
+        },
+        {
+          "paragraph": 112,
+          "start": 21.2,
+          "text": "因为这里是赋值，不是在证明两个东西永远相等。"
+        }
+      ],
+      "cues": [
+        {
+          "id": "p106-00",
+          "paragraph": 106,
+          "text": "这里注意一下。",
+          "startFrame": 0,
+          "durationFrames": 47
+        },
+        {
+          "id": "p107-00",
+          "paragraph": 107,
+          "text": "编程里面这个等号，跟数学里的等号不是完全一回事。",
+          "startFrame": 47,
+          "durationFrames": 149
+        },
+        {
+          "id": "p108-00",
+          "paragraph": 108,
+          "text": "比如我下一行再写：",
+          "startFrame": 196,
+          "durationFrames": 60
+        },
+        {
+          "id": "p109-00",
+          "paragraph": 109,
+          "text": "那 age 对应的值就变成19了。",
+          "startFrame": 256,
+          "durationFrames": 92
+        },
+        {
+          "id": "p110-00",
+          "paragraph": 110,
+          "text": "你在数学里不能一会儿说 age 等于18，",
+          "startFrame": 348,
+          "durationFrames": 117
+        },
+        {
+          "id": "p110-01",
+          "paragraph": 110,
+          "text": "一会儿又说它等于19，还当成同一组等式。",
+          "startFrame": 465,
+          "durationFrames": 124
+        },
+        {
+          "id": "p111-00",
+          "paragraph": 111,
+          "text": "但程序里可以。",
+          "startFrame": 589,
+          "durationFrames": 47
+        },
+        {
+          "id": "p112-00",
+          "paragraph": 112,
+          "text": "因为这里是赋值，不是在证明两个东西永远相等。",
+          "startFrame": 636,
+          "durationFrames": 137
+        }
+      ]
+    },
+    {
+      "id": "23-variable-names",
+      "family": "Variable",
+      "variant": "names",
+      "goal": "成绩、名字、年龄分别贴上标签",
+      "firstParagraph": 113,
+      "lastParagraph": 122,
+      "durationFrames": 755,
+      "startFrame": 11254,
+      "beats": [
+        {
+          "paragraph": 113,
+          "start": 0.0,
+          "text": "这就叫变量。"
+        },
+        {
+          "paragraph": 114,
+          "start": 1.3666666666666667,
+          "text": "Variable。"
+        },
+        {
+          "paragraph": 115,
+          "start": 2.566666666666667,
+          "text": "你可以把它想成，给一份信息起了个名字。"
+        },
+        {
+          "paragraph": 116,
+          "start": 6.466666666666667,
+          "text": "比如 score 是成绩。"
+        },
+        {
+          "paragraph": 117,
+          "start": 8.266666666666667,
+          "text": "name 是名字。"
+        },
+        {
+          "paragraph": 118,
+          "start": 9.633333333333333,
+          "text": "age 是年龄。"
+        },
+        {
+          "paragraph": 119,
+          "start": 11.0,
+          "text": "以后程序要用到这些信息，就可以通过名字去找。"
+        },
+        {
+          "paragraph": 120,
+          "start": 15.566666666666666,
+          "text": "至于变量放在内存哪里、是什么类型、怎么管理，我们以后再讲。"
+        },
+        {
+          "paragraph": 121,
+          "start": 21.166666666666668,
+          "text": "现在不用管。"
+        },
+        {
+          "paragraph": 122,
+          "start": 22.533333333333335,
+          "text": "你先知道它在干什么就行。"
+        }
+      ],
+      "cues": [
+        {
+          "id": "p113-00",
+          "paragraph": 113,
+          "text": "这就叫变量。",
+          "startFrame": 0,
+          "durationFrames": 41
+        },
+        {
+          "id": "p114-00",
+          "paragraph": 114,
+          "text": "Variable。",
+          "startFrame": 41,
+          "durationFrames": 36
+        },
+        {
+          "id": "p115-00",
+          "paragraph": 115,
+          "text": "你可以把它想成，给一份信息起了个名字。",
+          "startFrame": 77,
+          "durationFrames": 117
+        },
+        {
+          "id": "p116-00",
+          "paragraph": 116,
+          "text": "比如 score 是成绩。",
+          "startFrame": 194,
+          "durationFrames": 54
+        },
+        {
+          "id": "p117-00",
+          "paragraph": 117,
+          "text": "name 是名字。",
+          "startFrame": 248,
+          "durationFrames": 41
+        },
+        {
+          "id": "p118-00",
+          "paragraph": 118,
+          "text": "age 是年龄。",
+          "startFrame": 289,
+          "durationFrames": 41
+        },
+        {
+          "id": "p119-00",
+          "paragraph": 119,
+          "text": "以后程序要用到这些信息，就可以通过名字去找。",
+          "startFrame": 330,
+          "durationFrames": 137
+        },
+        {
+          "id": "p120-00",
+          "paragraph": 120,
+          "text": "至于变量放在内存哪里、是什么类型、怎么管理，我们以后再讲。",
+          "startFrame": 467,
+          "durationFrames": 168
+        },
+        {
+          "id": "p121-00",
+          "paragraph": 121,
+          "text": "现在不用管。",
+          "startFrame": 635,
+          "durationFrames": 41
+        },
+        {
+          "id": "p122-00",
+          "paragraph": 122,
+          "text": "你先知道它在干什么就行。",
+          "startFrame": 676,
+          "durationFrames": 79
+        }
+      ]
+    },
+    {
+      "id": "24-branch-if",
+      "family": "Branch",
+      "variant": "if",
+      "goal": "年龄数据流经18岁判断闸门",
+      "firstParagraph": 123,
+      "lastParagraph": 130,
+      "durationFrames": 491,
+      "startFrame": 12009,
+      "beats": [
+        {
+          "paragraph": 123,
+          "start": 0.0,
+          "text": "那假设我们想让电脑判断一下，这个人有没有成年。"
+        },
+        {
+          "paragraph": 124,
+          "start": 4.766666666666667,
+          "text": "怎么写？"
+        },
+        {
+          "paragraph": 125,
+          "start": 5.966666666666667,
+          "text": "先别急着看符号。"
+        },
+        {
+          "paragraph": 126,
+          "start": 7.766666666666667,
+          "text": "if，英语里面的如果。"
+        },
+        {
+          "paragraph": 127,
+          "start": 9.966666666666667,
+          "text": "age，年龄。"
+        },
+        {
+          "paragraph": 128,
+          "start": 11.166666666666666,
+          "text": "大于等于18。"
+        },
+        {
+          "paragraph": 129,
+          "start": 12.733333333333333,
+          "text": "直接翻译。"
+        },
+        {
+          "paragraph": 130,
+          "start": 13.933333333333334,
+          "text": "如果年龄大于等于18。"
+        }
+      ],
+      "cues": [
+        {
+          "id": "p123-00",
+          "paragraph": 123,
+          "text": "那假设我们想让电脑判断一下，这个人有没有成年。",
+          "startFrame": 0,
+          "durationFrames": 143
+        },
+        {
+          "id": "p124-00",
+          "paragraph": 124,
+          "text": "怎么写？",
+          "startFrame": 143,
+          "durationFrames": 36
+        },
+        {
+          "id": "p125-00",
+          "paragraph": 125,
+          "text": "先别急着看符号。",
+          "startFrame": 179,
+          "durationFrames": 54
+        },
+        {
+          "id": "p126-00",
+          "paragraph": 126,
+          "text": "if，英语里面的如果。",
+          "startFrame": 233,
+          "durationFrames": 66
+        },
+        {
+          "id": "p127-00",
+          "paragraph": 127,
+          "text": "age，年龄。",
+          "startFrame": 299,
+          "durationFrames": 36
+        },
+        {
+          "id": "p128-00",
+          "paragraph": 128,
+          "text": "大于等于18。",
+          "startFrame": 335,
+          "durationFrames": 47
+        },
+        {
+          "id": "p129-00",
+          "paragraph": 129,
+          "text": "直接翻译。",
+          "startFrame": 382,
+          "durationFrames": 36
+        },
+        {
+          "id": "p130-00",
+          "paragraph": 130,
+          "text": "如果年龄大于等于18。",
+          "startFrame": 418,
+          "durationFrames": 73
+        }
+      ]
+    },
+    {
+      "id": "25-branch-true",
+      "family": "Branch",
+      "variant": "true",
+      "goal": "条件满足，成年路径点亮",
+      "firstParagraph": 131,
+      "lastParagraph": 134,
+      "durationFrames": 324,
+      "startFrame": 12500,
+      "beats": [
+        {
+          "paragraph": 131,
+          "start": 0.0,
+          "text": "那如果满足这个条件，干什么呢？"
+        },
+        {
+          "paragraph": 132,
+          "start": 3.066666666666667,
+          "text": "我们在下一行写："
+        },
+        {
+          "paragraph": 133,
+          "start": 4.866666666666666,
+          "text": "所以这两行连起来，就是："
+        },
+        {
+          "paragraph": 134,
+          "start": 7.3,
+          "text": "如果年龄大于等于18，就输出成年。"
+        }
+      ],
+      "cues": [
+        {
+          "id": "p131-00",
+          "paragraph": 131,
+          "text": "那如果满足这个条件，干什么呢？",
+          "startFrame": 0,
+          "durationFrames": 92
+        },
+        {
+          "id": "p132-00",
+          "paragraph": 132,
+          "text": "我们在下一行写：",
+          "startFrame": 92,
+          "durationFrames": 54
+        },
+        {
+          "id": "p133-00",
+          "paragraph": 133,
+          "text": "所以这两行连起来，就是：",
+          "startFrame": 146,
+          "durationFrames": 73
+        },
+        {
+          "id": "p134-00",
+          "paragraph": 134,
+          "text": "如果年龄大于等于18，就输出成年。",
+          "startFrame": 219,
+          "durationFrames": 105
+        }
+      ]
+    },
+    {
+      "id": "26-branch-else",
+      "family": "Branch",
+      "variant": "else",
+      "goal": "17岁走另一路径，未成年结果出现",
+      "firstParagraph": 135,
+      "lastParagraph": 142,
+      "durationFrames": 423,
+      "startFrame": 12824,
+      "beats": [
+        {
+          "paragraph": 135,
+          "start": 0.0,
+          "text": "那如果不满足呢？"
+        },
+        {
+          "paragraph": 136,
+          "start": 1.8,
+          "text": "再加一句。"
+        },
+        {
+          "paragraph": 137,
+          "start": 3.0,
+          "text": "else。"
+        },
+        {
+          "paragraph": 138,
+          "start": 4.2,
+          "text": "否则。"
+        },
+        {
+          "paragraph": 139,
+          "start": 5.4,
+          "text": "下面写："
+        },
+        {
+          "paragraph": 140,
+          "start": 6.6,
+          "text": "这样整个逻辑就完整了。"
+        },
+        {
+          "paragraph": 141,
+          "start": 9.033333333333333,
+          "text": "如果年龄大于等于18，输出成年。"
+        },
+        {
+          "paragraph": 142,
+          "start": 12.3,
+          "text": "否则，输出未成年。"
+        }
+      ],
+      "cues": [
+        {
+          "id": "p135-00",
+          "paragraph": 135,
+          "text": "那如果不满足呢？",
+          "startFrame": 0,
+          "durationFrames": 54
+        },
+        {
+          "id": "p136-00",
+          "paragraph": 136,
+          "text": "再加一句。",
+          "startFrame": 54,
+          "durationFrames": 36
+        },
+        {
+          "id": "p137-00",
+          "paragraph": 137,
+          "text": "else。",
+          "startFrame": 90,
+          "durationFrames": 36
+        },
+        {
+          "id": "p138-00",
+          "paragraph": 138,
+          "text": "否则。",
+          "startFrame": 126,
+          "durationFrames": 36
+        },
+        {
+          "id": "p139-00",
+          "paragraph": 139,
+          "text": "下面写：",
+          "startFrame": 162,
+          "durationFrames": 36
+        },
+        {
+          "id": "p140-00",
+          "paragraph": 140,
+          "text": "这样整个逻辑就完整了。",
+          "startFrame": 198,
+          "durationFrames": 73
+        },
+        {
+          "id": "p141-00",
+          "paragraph": 141,
+          "text": "如果年龄大于等于18，输出成年。",
+          "startFrame": 271,
+          "durationFrames": 98
+        },
+        {
+          "id": "p142-00",
+          "paragraph": 142,
+          "text": "否则，输出未成年。",
+          "startFrame": 369,
+          "durationFrames": 54
+        }
+      ]
+    },
+    {
+      "id": "27-branch-indent",
+      "family": "Branch",
+      "variant": "indent",
+      "goal": "冒号与四格缩进变成清楚的代码归属",
+      "firstParagraph": 143,
+      "lastParagraph": 150,
+      "durationFrames": 998,
+      "startFrame": 13247,
+      "beats": [
+        {
+          "paragraph": 143,
+          "start": 0.0,
+          "text": "你甚至不用懂编程，光看这几个英语单词，大概都能猜出来。"
+        },
+        {
+          "paragraph": 144,
+          "start": 5.4,
+          "text": "当然你可能会问，这个冒号是干什么的？"
+        },
+        {
+          "paragraph": 145,
+          "start": 9.1,
+          "text": "为什么下面还要空四格？"
+        },
+        {
+          "paragraph": 146,
+          "start": 11.533333333333333,
+          "text": "这是 Python 的语法规则。"
+        },
+        {
+          "paragraph": 147,
+          "start": 13.733333333333333,
+          "text": "冒号配合缩进，告诉它哪些代码属于这个判断分支。"
+        },
+        {
+          "paragraph": 148,
+          "start": 18.5,
+          "text": "就像我们写文章要分段，写数学公式要遵守符号规则一样。"
+        },
+        {
+          "paragraph": 149,
+          "start": 23.9,
+          "text": "程序也有自己的书写规范。"
+        },
+        {
+          "paragraph": 150,
+          "start": 26.533333333333335,
+          "text": "但我觉得，刚入门的时候，你先能读懂意思，比你能不能默写出来更重要。"
+        }
+      ],
+      "cues": [
+        {
+          "id": "p143-00",
+          "paragraph": 143,
+          "text": "你甚至不用懂编程，光看这几个英语单词，大概都能猜出来。",
+          "startFrame": 0,
+          "durationFrames": 162
+        },
+        {
+          "id": "p144-00",
+          "paragraph": 144,
+          "text": "当然你可能会问，这个冒号是干什么的？",
+          "startFrame": 162,
+          "durationFrames": 111
+        },
+        {
+          "id": "p145-00",
+          "paragraph": 145,
+          "text": "为什么下面还要空四格？",
+          "startFrame": 273,
+          "durationFrames": 73
+        },
+        {
+          "id": "p146-00",
+          "paragraph": 146,
+          "text": "这是 Python 的语法规则。",
+          "startFrame": 346,
+          "durationFrames": 66
+        },
+        {
+          "id": "p147-00",
+          "paragraph": 147,
+          "text": "冒号配合缩进，告诉它哪些代码属于这个判断分支。",
+          "startFrame": 412,
+          "durationFrames": 143
+        },
+        {
+          "id": "p148-00",
+          "paragraph": 148,
+          "text": "就像我们写文章要分段，写数学公式要遵守符号规则一样。",
+          "startFrame": 555,
+          "durationFrames": 162
+        },
+        {
+          "id": "p149-00",
+          "paragraph": 149,
+          "text": "程序也有自己的书写规范。",
+          "startFrame": 717,
+          "durationFrames": 79
+        },
+        {
+          "id": "p150-00",
+          "paragraph": 150,
+          "text": "但我觉得，刚入门的时候，你先能读懂意思，",
+          "startFrame": 796,
+          "durationFrames": 117
+        },
+        {
+          "id": "p150-01",
+          "paragraph": 150,
+          "text": "比你能不能默写出来更重要。",
+          "startFrame": 913,
+          "durationFrames": 85
+        }
+      ]
+    },
+    {
+      "id": "28-branch-read",
+      "family": "Branch",
+      "variant": "read",
+      "goal": "代码逐行激活，结果可见",
+      "firstParagraph": 151,
+      "lastParagraph": 158,
+      "durationFrames": 589,
+      "startFrame": 14245,
+      "beats": [
+        {
+          "paragraph": 151,
+          "start": 0.0,
+          "text": "你看，现在我们就已经能读懂一个最简单的程序了。"
+        },
+        {
+          "paragraph": 152,
+          "start": 4.766666666666667,
+          "text": "而且你有没有发现，我们刚才其实没学多少东西。"
+        },
+        {
+          "paragraph": 153,
+          "start": 9.333333333333334,
+          "text": "就认识了几个英语单词。"
+        },
+        {
+          "paragraph": 154,
+          "start": 11.766666666666667,
+          "text": "print，输出。"
+        },
+        {
+          "paragraph": 155,
+          "start": 12.966666666666667,
+          "text": "age，年龄。"
+        },
+        {
+          "paragraph": 156,
+          "start": 14.166666666666666,
+          "text": "if，如果。"
+        },
+        {
+          "paragraph": 157,
+          "start": 15.366666666666667,
+          "text": "else，否则。"
+        },
+        {
+          "paragraph": 158,
+          "start": 16.566666666666666,
+          "text": "剩下的无非就是一些符号规则。"
+        }
+      ],
+      "cues": [
+        {
+          "id": "p151-00",
+          "paragraph": 151,
+          "text": "你看，现在我们就已经能读懂一个最简单的程序了。",
+          "startFrame": 0,
+          "durationFrames": 143
+        },
+        {
+          "id": "p152-00",
+          "paragraph": 152,
+          "text": "而且你有没有发现，我们刚才其实没学多少东西。",
+          "startFrame": 143,
+          "durationFrames": 137
+        },
+        {
+          "id": "p153-00",
+          "paragraph": 153,
+          "text": "就认识了几个英语单词。",
+          "startFrame": 280,
+          "durationFrames": 73
+        },
+        {
+          "id": "p154-00",
+          "paragraph": 154,
+          "text": "print，输出。",
+          "startFrame": 353,
+          "durationFrames": 36
+        },
+        {
+          "id": "p155-00",
+          "paragraph": 155,
+          "text": "age，年龄。",
+          "startFrame": 389,
+          "durationFrames": 36
+        },
+        {
+          "id": "p156-00",
+          "paragraph": 156,
+          "text": "if，如果。",
+          "startFrame": 425,
+          "durationFrames": 36
+        },
+        {
+          "id": "p157-00",
+          "paragraph": 157,
+          "text": "else，否则。",
+          "startFrame": 461,
+          "durationFrames": 36
+        },
+        {
+          "id": "p158-00",
+          "paragraph": 158,
+          "text": "剩下的无非就是一些符号规则。",
+          "startFrame": 497,
+          "durationFrames": 92
+        }
+      ]
+    },
+    {
+      "id": "29-loop-words",
+      "family": "Loop",
+      "variant": "words",
+      "goal": "for student in students逐词拆解",
+      "firstParagraph": 159,
+      "lastParagraph": 167,
+      "durationFrames": 587,
+      "startFrame": 14834,
+      "beats": [
+        {
+          "paragraph": 159,
+          "start": 0.0,
+          "text": "好，那再往下。"
+        },
+        {
+          "paragraph": 160,
+          "start": 1.3666666666666667,
+          "text": "这句看着是不是又有点吓人了？"
+        },
+        {
+          "paragraph": 161,
+          "start": 4.433333333333334,
+          "text": "没事，咱们拆开。"
+        },
+        {
+          "paragraph": 162,
+          "start": 6.0,
+          "text": "student，学生。"
+        },
+        {
+          "paragraph": 163,
+          "start": 7.2,
+          "text": "students，学生们。"
+        },
+        {
+          "paragraph": 164,
+          "start": 8.566666666666666,
+          "text": "in，在……里面。"
+        },
+        {
+          "paragraph": 165,
+          "start": 9.933333333333334,
+          "text": "for，在这里你可以理解成，对于里面的每一个。"
+        },
+        {
+          "paragraph": 166,
+          "start": 14.266666666666667,
+          "text": "所以整句话就是："
+        },
+        {
+          "paragraph": 167,
+          "start": 16.066666666666666,
+          "text": "对于 students 这份名单里的每一个 student。"
+        }
+      ],
+      "cues": [
+        {
+          "id": "p159-00",
+          "paragraph": 159,
+          "text": "好，那再往下。",
+          "startFrame": 0,
+          "durationFrames": 41
+        },
+        {
+          "id": "p160-00",
+          "paragraph": 160,
+          "text": "这句看着是不是又有点吓人了？",
+          "startFrame": 41,
+          "durationFrames": 92
+        },
+        {
+          "id": "p161-00",
+          "paragraph": 161,
+          "text": "没事，咱们拆开。",
+          "startFrame": 133,
+          "durationFrames": 47
+        },
+        {
+          "id": "p162-00",
+          "paragraph": 162,
+          "text": "student，学生。",
+          "startFrame": 180,
+          "durationFrames": 36
+        },
+        {
+          "id": "p163-00",
+          "paragraph": 163,
+          "text": "students，学生们。",
+          "startFrame": 216,
+          "durationFrames": 41
+        },
+        {
+          "id": "p164-00",
+          "paragraph": 164,
+          "text": "in，在……里面。",
+          "startFrame": 257,
+          "durationFrames": 41
+        },
+        {
+          "id": "p165-00",
+          "paragraph": 165,
+          "text": "for，在这里你可以理解成，对于里面的每一个。",
+          "startFrame": 298,
+          "durationFrames": 130
+        },
+        {
+          "id": "p166-00",
+          "paragraph": 166,
+          "text": "所以整句话就是：",
+          "startFrame": 428,
+          "durationFrames": 54
+        },
+        {
+          "id": "p167-00",
+          "paragraph": 167,
+          "text": "对于 students 这份名单里的每一个 student。",
+          "startFrame": 482,
+          "durationFrames": 105
+        }
+      ]
+    },
+    {
+      "id": "30-loop-homework",
+      "family": "Loop",
+      "variant": "homework",
+      "goal": "张三李四王五经过检查，未交作业被留下",
+      "firstParagraph": 168,
+      "lastParagraph": 176,
+      "durationFrames": 649,
+      "startFrame": 15421,
+      "beats": [
+        {
+          "paragraph": 168,
+          "start": 0.0,
+          "text": "听起来有点别扭。"
+        },
+        {
+          "paragraph": 169,
+          "start": 1.8,
+          "text": "换成人话，就是把名单里面的学生挨个拿出来处理。"
+        },
+        {
+          "paragraph": 170,
+          "start": 6.566666666666666,
+          "text": "比如说，我们班40个人。"
+        },
+        {
+          "paragraph": 171,
+          "start": 9.0,
+          "text": "现在辅导员让我统计一下谁没交作业。"
+        },
+        {
+          "paragraph": 172,
+          "start": 12.7,
+          "text": "我是不是得挨个看？"
+        },
+        {
+          "paragraph": 173,
+          "start": 14.7,
+          "text": "张三交了，跳过。"
+        },
+        {
+          "paragraph": 174,
+          "start": 16.266666666666666,
+          "text": "李四没交，记下来。"
+        },
+        {
+          "paragraph": 175,
+          "start": 18.066666666666666,
+          "text": "王五交了，跳过。"
+        },
+        {
+          "paragraph": 176,
+          "start": 19.633333333333333,
+          "text": "一直到最后一个人。"
+        }
+      ],
+      "cues": [
+        {
+          "id": "p168-00",
+          "paragraph": 168,
+          "text": "听起来有点别扭。",
+          "startFrame": 0,
+          "durationFrames": 54
+        },
+        {
+          "id": "p169-00",
+          "paragraph": 169,
+          "text": "换成人话，就是把名单里面的学生挨个拿出来处理。",
+          "startFrame": 54,
+          "durationFrames": 143
+        },
+        {
+          "id": "p170-00",
+          "paragraph": 170,
+          "text": "比如说，我们班40个人。",
+          "startFrame": 197,
+          "durationFrames": 73
+        },
+        {
+          "id": "p171-00",
+          "paragraph": 171,
+          "text": "现在辅导员让我统计一下谁没交作业。",
+          "startFrame": 270,
+          "durationFrames": 111
+        },
+        {
+          "id": "p172-00",
+          "paragraph": 172,
+          "text": "我是不是得挨个看？",
+          "startFrame": 381,
+          "durationFrames": 60
+        },
+        {
+          "id": "p173-00",
+          "paragraph": 173,
+          "text": "张三交了，跳过。",
+          "startFrame": 441,
+          "durationFrames": 47
+        },
+        {
+          "id": "p174-00",
+          "paragraph": 174,
+          "text": "李四没交，记下来。",
+          "startFrame": 488,
+          "durationFrames": 54
+        },
+        {
+          "id": "p175-00",
+          "paragraph": 175,
+          "text": "王五交了，跳过。",
+          "startFrame": 542,
+          "durationFrames": 47
+        },
+        {
+          "id": "p176-00",
+          "paragraph": 176,
+          "text": "一直到最后一个人。",
+          "startFrame": 589,
+          "durationFrames": 60
+        }
+      ]
+    },
+    {
+      "id": "31-loop-repeat",
+      "family": "Loop",
+      "variant": "repeat",
+      "goal": "固定检查动作处理整份名单",
+      "firstParagraph": 177,
+      "lastParagraph": 182,
+      "durationFrames": 496,
+      "startFrame": 16070,
+      "beats": [
+        {
+          "paragraph": 177,
+          "start": 0.0,
+          "text": "如果你自己干，那就是拿着名单一个一个检查。"
+        },
+        {
+          "paragraph": 178,
+          "start": 4.333333333333333,
+          "text": "计算机也一样。"
+        },
+        {
+          "paragraph": 179,
+          "start": 5.9,
+          "text": "我们就可以让它重复执行这套操作。"
+        },
+        {
+          "paragraph": 180,
+          "start": 9.4,
+          "text": "这就叫循环。"
+        },
+        {
+          "paragraph": 181,
+          "start": 10.766666666666667,
+          "text": "Loop。"
+        },
+        {
+          "paragraph": 182,
+          "start": 11.966666666666667,
+          "text": "而 for，就是编程里面特别常见的一种循环写法。"
+        }
+      ],
+      "cues": [
+        {
+          "id": "p177-00",
+          "paragraph": 177,
+          "text": "如果你自己干，那就是拿着名单一个一个检查。",
+          "startFrame": 0,
+          "durationFrames": 130
+        },
+        {
+          "id": "p178-00",
+          "paragraph": 178,
+          "text": "计算机也一样。",
+          "startFrame": 130,
+          "durationFrames": 47
+        },
+        {
+          "id": "p179-00",
+          "paragraph": 179,
+          "text": "我们就可以让它重复执行这套操作。",
+          "startFrame": 177,
+          "durationFrames": 105
+        },
+        {
+          "id": "p180-00",
+          "paragraph": 180,
+          "text": "这就叫循环。",
+          "startFrame": 282,
+          "durationFrames": 41
+        },
+        {
+          "id": "p181-00",
+          "paragraph": 181,
+          "text": "Loop。",
+          "startFrame": 323,
+          "durationFrames": 36
+        },
+        {
+          "id": "p182-00",
+          "paragraph": 182,
+          "text": "而 for，就是编程里面特别常见的一种循环写法。",
+          "startFrame": 359,
+          "durationFrames": 137
+        }
+      ]
+    },
+    {
+      "id": "32-loop-collections",
+      "family": "Loop",
+      "variant": "collections",
+      "goal": "名单、数字、图片相继进入同一个遍历动作",
+      "firstParagraph": 183,
+      "lastParagraph": 188,
+      "durationFrames": 602,
+      "startFrame": 16566,
+      "beats": [
+        {
+          "paragraph": 183,
+          "start": 0.0,
+          "text": "你以后再看到 for，不用一上来就想什么循环变量、迭代器。"
+        },
+        {
+          "paragraph": 184,
+          "start": 5.4,
+          "text": "先看它到底在遍历什么东西。"
+        },
+        {
+          "paragraph": 185,
+          "start": 8.233333333333333,
+          "text": "是学生名单？"
+        },
+        {
+          "paragraph": 186,
+          "start": 9.6,
+          "text": "是一堆数字？"
+        },
+        {
+          "paragraph": 187,
+          "start": 10.966666666666667,
+          "text": "还是一个文件夹里的所有图片？"
+        },
+        {
+          "paragraph": 188,
+          "start": 14.033333333333333,
+          "text": "很多时候，光把这件事看明白，你就知道这段代码大概在干什么了。"
+        }
+      ],
+      "cues": [
+        {
+          "id": "p183-00",
+          "paragraph": 183,
+          "text": "你以后再看到 for，不用一上来就想什么循环变量、迭代器。",
+          "startFrame": 0,
+          "durationFrames": 162
+        },
+        {
+          "id": "p184-00",
+          "paragraph": 184,
+          "text": "先看它到底在遍历什么东西。",
+          "startFrame": 162,
+          "durationFrames": 85
+        },
+        {
+          "id": "p185-00",
+          "paragraph": 185,
+          "text": "是学生名单？",
+          "startFrame": 247,
+          "durationFrames": 41
+        },
+        {
+          "id": "p186-00",
+          "paragraph": 186,
+          "text": "是一堆数字？",
+          "startFrame": 288,
+          "durationFrames": 41
+        },
+        {
+          "id": "p187-00",
+          "paragraph": 187,
+          "text": "还是一个文件夹里的所有图片？",
+          "startFrame": 329,
+          "durationFrames": 92
+        },
+        {
+          "id": "p188-00",
+          "paragraph": 188,
+          "text": "很多时候，光把这件事看明白，你就知道这段代码大概在干什么了。",
+          "startFrame": 421,
+          "durationFrames": 181
+        }
+      ]
+    },
+    {
+      "id": "33-loop-output",
+      "family": "Loop",
+      "variant": "output",
+      "goal": "名单逐人输出至终端",
+      "firstParagraph": 189,
+      "lastParagraph": 194,
+      "durationFrames": 406,
+      "startFrame": 17168,
+      "beats": [
+        {
+          "paragraph": 189,
+          "start": 0.0,
+          "text": "那比如我们写："
+        },
+        {
+          "paragraph": 190,
+          "start": 1.5666666666666667,
+          "text": "它干什么？"
+        },
+        {
+          "paragraph": 191,
+          "start": 2.7666666666666666,
+          "text": "把名单里的学生一个一个输出出来。"
+        },
+        {
+          "paragraph": 192,
+          "start": 6.266666666666667,
+          "text": "假设名单里有张三、李四、王五。"
+        },
+        {
+          "paragraph": 193,
+          "start": 9.1,
+          "text": "那它就依次输出张三、李四、王五。"
+        },
+        {
+          "paragraph": 194,
+          "start": 12.166666666666666,
+          "text": "就这么回事。"
+        }
+      ],
+      "cues": [
+        {
+          "id": "p189-00",
+          "paragraph": 189,
+          "text": "那比如我们写：",
+          "startFrame": 0,
+          "durationFrames": 47
+        },
+        {
+          "id": "p190-00",
+          "paragraph": 190,
+          "text": "它干什么？",
+          "startFrame": 47,
+          "durationFrames": 36
+        },
+        {
+          "id": "p191-00",
+          "paragraph": 191,
+          "text": "把名单里的学生一个一个输出出来。",
+          "startFrame": 83,
+          "durationFrames": 105
+        },
+        {
+          "id": "p192-00",
+          "paragraph": 192,
+          "text": "假设名单里有张三、李四、王五。",
+          "startFrame": 188,
+          "durationFrames": 85
+        },
+        {
+          "id": "p193-00",
+          "paragraph": 193,
+          "text": "那它就依次输出张三、李四、王五。",
+          "startFrame": 273,
+          "durationFrames": 92
+        },
+        {
+          "id": "p194-00",
+          "paragraph": 194,
+          "text": "就这么回事。",
+          "startFrame": 365,
+          "durationFrames": 41
+        }
+      ]
+    },
+    {
+      "id": "34-loop-thousand",
+      "family": "Loop",
+      "variant": "thousand",
+      "goal": "名单扩为千人，循环保持一份，拒绝千次复制",
+      "firstParagraph": 195,
+      "lastParagraph": 199,
+      "durationFrames": 573,
+      "startFrame": 17574,
+      "beats": [
+        {
+          "paragraph": 195,
+          "start": 0.0,
+          "text": "如果名单有1000个人，它就处理1000个人。"
+        },
+        {
+          "paragraph": 196,
+          "start": 3.9,
+          "text": "不用你把 print 复制1000遍。"
+        },
+        {
+          "paragraph": 197,
+          "start": 6.533333333333333,
+          "text": "所以你看，这些语法为什么会存在？"
+        },
+        {
+          "paragraph": 198,
+          "start": 9.8,
+          "text": "因为我们确实需要计算机重复做事情。"
+        },
+        {
+          "paragraph": 199,
+          "start": 13.5,
+          "text": "而不是某个程序员闲得没事，非要发明个 for 来折磨大学生。"
+        }
+      ],
+      "cues": [
+        {
+          "id": "p195-00",
+          "paragraph": 195,
+          "text": "如果名单有1000个人，它就处理1000个人。",
+          "startFrame": 0,
+          "durationFrames": 117
+        },
+        {
+          "id": "p196-00",
+          "paragraph": 196,
+          "text": "不用你把 print 复制1000遍。",
+          "startFrame": 117,
+          "durationFrames": 79
+        },
+        {
+          "id": "p197-00",
+          "paragraph": 197,
+          "text": "所以你看，这些语法为什么会存在？",
+          "startFrame": 196,
+          "durationFrames": 98
+        },
+        {
+          "id": "p198-00",
+          "paragraph": 198,
+          "text": "因为我们确实需要计算机重复做事情。",
+          "startFrame": 294,
+          "durationFrames": 111
+        },
+        {
+          "id": "p199-00",
+          "paragraph": 199,
+          "text": "而不是某个程序员闲得没事，非要发明个 for 来折磨大学生。",
+          "startFrame": 405,
+          "durationFrames": 168
+        }
+      ]
+    },
+    {
+      "id": "35-function-define",
+      "family": "Function",
+      "variant": "define",
+      "goal": "def greet(name)与实体功能机器建立对应",
+      "firstParagraph": 200,
+      "lastParagraph": 206,
+      "durationFrames": 442,
+      "startFrame": 18147,
+      "beats": [
+        {
+          "paragraph": 200,
+          "start": 0.0,
+          "text": "好，现在我再给你看一个。"
+        },
+        {
+          "paragraph": 201,
+          "start": 2.433333333333333,
+          "text": "这个就更有意思了。"
+        },
+        {
+          "paragraph": 202,
+          "start": 4.433333333333334,
+          "text": "def，来自 define。"
+        },
+        {
+          "paragraph": 203,
+          "start": 6.0,
+          "text": "定义。"
+        },
+        {
+          "paragraph": 204,
+          "start": 7.2,
+          "text": "greet，打招呼。"
+        },
+        {
+          "paragraph": 205,
+          "start": 8.566666666666666,
+          "text": "name，名字。"
+        },
+        {
+          "paragraph": 206,
+          "start": 9.766666666666667,
+          "text": "合起来，就是定义一个叫 greet 的功能，它接收一个名字。"
+        }
+      ],
+      "cues": [
+        {
+          "id": "p200-00",
+          "paragraph": 200,
+          "text": "好，现在我再给你看一个。",
+          "startFrame": 0,
+          "durationFrames": 73
+        },
+        {
+          "id": "p201-00",
+          "paragraph": 201,
+          "text": "这个就更有意思了。",
+          "startFrame": 73,
+          "durationFrames": 60
+        },
+        {
+          "id": "p202-00",
+          "paragraph": 202,
+          "text": "def，来自 define。",
+          "startFrame": 133,
+          "durationFrames": 47
+        },
+        {
+          "id": "p203-00",
+          "paragraph": 203,
+          "text": "定义。",
+          "startFrame": 180,
+          "durationFrames": 36
+        },
+        {
+          "id": "p204-00",
+          "paragraph": 204,
+          "text": "greet，打招呼。",
+          "startFrame": 216,
+          "durationFrames": 41
+        },
+        {
+          "id": "p205-00",
+          "paragraph": 205,
+          "text": "name，名字。",
+          "startFrame": 257,
+          "durationFrames": 36
+        },
+        {
+          "id": "p206-00",
+          "paragraph": 206,
+          "text": "合起来，就是定义一个叫 greet 的功能，它接收一个名字。",
+          "startFrame": 293,
+          "durationFrames": 149
+        }
+      ]
+    },
+    {
+      "id": "36-function-hello",
+      "family": "Function",
+      "variant": "hello",
+      "goal": "Zhang San进入机器，Hello Zhang San出来",
+      "firstParagraph": 207,
+      "lastParagraph": 210,
+      "durationFrames": 291,
+      "startFrame": 18589,
+      "beats": [
+        {
+          "paragraph": 207,
+          "start": 0.0,
+          "text": "下面我们写："
+        },
+        {
+          "paragraph": 208,
+          "start": 1.3666666666666667,
+          "text": "也就是输出 Hello，再加上这个名字。"
+        },
+        {
+          "paragraph": 209,
+          "start": 4.633333333333334,
+          "text": "比如你给它一个 Zhang San。"
+        },
+        {
+          "paragraph": 210,
+          "start": 7.266666666666667,
+          "text": "它就输出 Hello Zhang San。"
+        }
+      ],
+      "cues": [
+        {
+          "id": "p207-00",
+          "paragraph": 207,
+          "text": "下面我们写：",
+          "startFrame": 0,
+          "durationFrames": 41
+        },
+        {
+          "id": "p208-00",
+          "paragraph": 208,
+          "text": "也就是输出 Hello，再加上这个名字。",
+          "startFrame": 41,
+          "durationFrames": 98
+        },
+        {
+          "id": "p209-00",
+          "paragraph": 209,
+          "text": "比如你给它一个 Zhang San。",
+          "startFrame": 139,
+          "durationFrames": 79
+        },
+        {
+          "id": "p210-00",
+          "paragraph": 210,
+          "text": "它就输出 Hello Zhang San。",
+          "startFrame": 218,
+          "durationFrames": 73
+        }
+      ]
+    },
+    {
+      "id": "37-function-call",
+      "family": "Function",
+      "variant": "call",
+      "goal": "greet名称固定，Li Si替换输入",
+      "firstParagraph": 211,
+      "lastParagraph": 217,
+      "durationFrames": 481,
+      "startFrame": 18880,
+      "beats": [
+        {
+          "paragraph": 211,
+          "start": 0.0,
+          "text": "这玩意儿叫什么？"
+        },
+        {
+          "paragraph": 212,
+          "start": 1.8,
+          "text": "函数。"
+        },
+        {
+          "paragraph": 213,
+          "start": 3.0,
+          "text": "Function。"
+        },
+        {
+          "paragraph": 214,
+          "start": 4.2,
+          "text": "你可以把它理解成，我们把一套操作起了个名字。"
+        },
+        {
+          "paragraph": 215,
+          "start": 8.766666666666667,
+          "text": "以后想用，就直接调用这个名字。"
+        },
+        {
+          "paragraph": 216,
+          "start": 11.833333333333334,
+          "text": "比如我们写："
+        },
+        {
+          "paragraph": 217,
+          "start": 13.2,
+          "text": "就相当于让它向李四打招呼。"
+        }
+      ],
+      "cues": [
+        {
+          "id": "p211-00",
+          "paragraph": 211,
+          "text": "这玩意儿叫什么？",
+          "startFrame": 0,
+          "durationFrames": 54
+        },
+        {
+          "id": "p212-00",
+          "paragraph": 212,
+          "text": "函数。",
+          "startFrame": 54,
+          "durationFrames": 36
+        },
+        {
+          "id": "p213-00",
+          "paragraph": 213,
+          "text": "Function。",
+          "startFrame": 90,
+          "durationFrames": 36
+        },
+        {
+          "id": "p214-00",
+          "paragraph": 214,
+          "text": "你可以把它理解成，我们把一套操作起了个名字。",
+          "startFrame": 126,
+          "durationFrames": 137
+        },
+        {
+          "id": "p215-00",
+          "paragraph": 215,
+          "text": "以后想用，就直接调用这个名字。",
+          "startFrame": 263,
+          "durationFrames": 92
+        },
+        {
+          "id": "p216-00",
+          "paragraph": 216,
+          "text": "比如我们写：",
+          "startFrame": 355,
+          "durationFrames": 41
+        },
+        {
+          "id": "p217-00",
+          "paragraph": 217,
+          "text": "就相当于让它向李四打招呼。",
+          "startFrame": 396,
+          "durationFrames": 85
+        }
+      ]
+    },
+    {
+      "id": "38-function-complex",
+      "family": "Function",
+      "variant": "complex",
+      "goal": "相同接口容纳加法、图像与AI计算",
+      "firstParagraph": 218,
+      "lastParagraph": 225,
+      "durationFrames": 931,
+      "startFrame": 19361,
+      "beats": [
+        {
+          "paragraph": 218,
+          "start": 0.0,
+          "text": "这时候有人可能会说。"
+        },
+        {
+          "paragraph": 219,
+          "start": 2.2,
+          "text": "不是，这么简单的东西也配叫函数？"
+        },
+        {
+          "paragraph": 220,
+          "start": 5.466666666666667,
+          "text": "对啊。"
+        },
+        {
+          "paragraph": 221,
+          "start": 6.666666666666667,
+          "text": "函数可以非常简单，也可以非常复杂。"
+        },
+        {
+          "paragraph": 222,
+          "start": 10.166666666666666,
+          "text": "你可以定义一个函数，专门用来计算两个数的和。"
+        },
+        {
+          "paragraph": 223,
+          "start": 14.733333333333333,
+          "text": "也可以定义一个函数，处理一张图片。"
+        },
+        {
+          "paragraph": 224,
+          "start": 18.233333333333334,
+          "text": "甚至可以封装一个很复杂的 AI 模型调用过程。"
+        },
+        {
+          "paragraph": 225,
+          "start": 22.8,
+          "text": "但对使用它的人来说，可能只需要知道这个函数叫什么、要传什么参数、最后会返回什么。"
+        }
+      ],
+      "cues": [
+        {
+          "id": "p218-00",
+          "paragraph": 218,
+          "text": "这时候有人可能会说。",
+          "startFrame": 0,
+          "durationFrames": 66
+        },
+        {
+          "id": "p219-00",
+          "paragraph": 219,
+          "text": "不是，这么简单的东西也配叫函数？",
+          "startFrame": 66,
+          "durationFrames": 98
+        },
+        {
+          "id": "p220-00",
+          "paragraph": 220,
+          "text": "对啊。",
+          "startFrame": 164,
+          "durationFrames": 36
+        },
+        {
+          "id": "p221-00",
+          "paragraph": 221,
+          "text": "函数可以非常简单，也可以非常复杂。",
+          "startFrame": 200,
+          "durationFrames": 105
+        },
+        {
+          "id": "p222-00",
+          "paragraph": 222,
+          "text": "你可以定义一个函数，专门用来计算两个数的和。",
+          "startFrame": 305,
+          "durationFrames": 137
+        },
+        {
+          "id": "p223-00",
+          "paragraph": 223,
+          "text": "也可以定义一个函数，处理一张图片。",
+          "startFrame": 442,
+          "durationFrames": 105
+        },
+        {
+          "id": "p224-00",
+          "paragraph": 224,
+          "text": "甚至可以封装一个很复杂的 AI 模型调用过程。",
+          "startFrame": 547,
+          "durationFrames": 137
+        },
+        {
+          "id": "p225-00",
+          "paragraph": 225,
+          "text": "但对使用它的人来说，",
+          "startFrame": 684,
+          "durationFrames": 66
+        },
+        {
+          "id": "p225-01",
+          "paragraph": 225,
+          "text": "可能只需要知道这个函数叫什么、要传什么参数、最后会返回什么。",
+          "startFrame": 750,
+          "durationFrames": 181
+        }
+      ]
+    },
+    {
+      "id": "39-function-camera",
+      "family": "Function",
+      "variant": "camera",
+      "goal": "相机按钮触发镜头、对焦、成片",
+      "firstParagraph": 226,
+      "lastParagraph": 232,
+      "durationFrames": 712,
+      "startFrame": 20292,
+      "beats": [
+        {
+          "paragraph": 226,
+          "start": 0.0,
+          "text": "就像你手机上有个拍照按钮。"
+        },
+        {
+          "paragraph": 227,
+          "start": 2.8333333333333335,
+          "text": "你按一下，它就拍照。"
+        },
+        {
+          "paragraph": 228,
+          "start": 4.833333333333333,
+          "text": "你不需要每次都重新研究一遍摄像头是怎么对焦的。"
+        },
+        {
+          "paragraph": 229,
+          "start": 9.8,
+          "text": "所以软件里会有大量这样的功能。"
+        },
+        {
+          "paragraph": 230,
+          "start": 13.066666666666666,
+          "text": "我们把复杂的操作包装起来，再让不同的功能互相配合。"
+        },
+        {
+          "paragraph": 231,
+          "start": 18.266666666666666,
+          "text": "当然，这里面还涉及模块、接口之类的东西。"
+        },
+        {
+          "paragraph": 232,
+          "start": 22.166666666666668,
+          "text": "这些以后再聊。"
+        }
+      ],
+      "cues": [
+        {
+          "id": "p226-00",
+          "paragraph": 226,
+          "text": "就像你手机上有个拍照按钮。",
+          "startFrame": 0,
+          "durationFrames": 85
+        },
+        {
+          "id": "p227-00",
+          "paragraph": 227,
+          "text": "你按一下，它就拍照。",
+          "startFrame": 85,
+          "durationFrames": 60
+        },
+        {
+          "id": "p228-00",
+          "paragraph": 228,
+          "text": "你不需要每次都重新研究一遍摄像头是怎么对焦的。",
+          "startFrame": 145,
+          "durationFrames": 149
+        },
+        {
+          "id": "p229-00",
+          "paragraph": 229,
+          "text": "所以软件里会有大量这样的功能。",
+          "startFrame": 294,
+          "durationFrames": 98
+        },
+        {
+          "id": "p230-00",
+          "paragraph": 230,
+          "text": "我们把复杂的操作包装起来，再让不同的功能互相配合。",
+          "startFrame": 392,
+          "durationFrames": 156
+        },
+        {
+          "id": "p231-00",
+          "paragraph": 231,
+          "text": "当然，这里面还涉及模块、接口之类的东西。",
+          "startFrame": 548,
+          "durationFrames": 117
+        },
+        {
+          "id": "p232-00",
+          "paragraph": 232,
+          "text": "这些以后再聊。",
+          "startFrame": 665,
+          "durationFrames": 47
+        }
+      ]
+    },
+    {
+      "id": "40-recap-code",
+      "family": "Recap",
+      "variant": "code",
+      "goal": "三段原文代码逐一回到画面",
+      "firstParagraph": 233,
+      "lastParagraph": 239,
+      "durationFrames": 531,
+      "startFrame": 21004,
+      "beats": [
+        {
+          "paragraph": 233,
+          "start": 0.0,
+          "text": "到这里，我想让你们再看一眼这些代码。"
+        },
+        {
+          "paragraph": 234,
+          "start": 3.7,
+          "text": "还有："
+        },
+        {
+          "paragraph": 235,
+          "start": 4.9,
+          "text": "以及："
+        },
+        {
+          "paragraph": 236,
+          "start": 6.1,
+          "text": "如果我在视频一开始，就把这三段东西扔给你。"
+        },
+        {
+          "paragraph": 237,
+          "start": 10.433333333333334,
+          "text": "你可能觉得，完了，又是代码。"
+        },
+        {
+          "paragraph": 238,
+          "start": 13.066666666666666,
+          "text": "但现在你再看。"
+        },
+        {
+          "paragraph": 239,
+          "start": 14.633333333333333,
+          "text": "是不是至少能读懂个七七八八？"
+        }
+      ],
+      "cues": [
+        {
+          "id": "p233-00",
+          "paragraph": 233,
+          "text": "到这里，我想让你们再看一眼这些代码。",
+          "startFrame": 0,
+          "durationFrames": 111
+        },
+        {
+          "id": "p234-00",
+          "paragraph": 234,
+          "text": "还有：",
+          "startFrame": 111,
+          "durationFrames": 36
+        },
+        {
+          "id": "p235-00",
+          "paragraph": 235,
+          "text": "以及：",
+          "startFrame": 147,
+          "durationFrames": 36
+        },
+        {
+          "id": "p236-00",
+          "paragraph": 236,
+          "text": "如果我在视频一开始，就把这三段东西扔给你。",
+          "startFrame": 183,
+          "durationFrames": 130
+        },
+        {
+          "id": "p237-00",
+          "paragraph": 237,
+          "text": "你可能觉得，完了，又是代码。",
+          "startFrame": 313,
+          "durationFrames": 79
+        },
+        {
+          "id": "p238-00",
+          "paragraph": 238,
+          "text": "但现在你再看。",
+          "startFrame": 392,
+          "durationFrames": 47
+        },
+        {
+          "id": "p239-00",
+          "paragraph": 239,
+          "text": "是不是至少能读懂个七七八八？",
+          "startFrame": 439,
+          "durationFrames": 92
+        }
+      ]
+    },
+    {
+      "id": "41-recap-meaning",
+      "family": "Recap",
+      "variant": "meaning",
+      "goal": "信息、分支、循环、功能重新组装",
+      "firstParagraph": 240,
+      "lastParagraph": 246,
+      "durationFrames": 876,
+      "startFrame": 21535,
+      "beats": [
+        {
+          "paragraph": 240,
+          "start": 0.0,
+          "text": "你可能还不会自己写。"
+        },
+        {
+          "paragraph": 241,
+          "start": 2.2,
+          "text": "没关系。"
+        },
+        {
+          "paragraph": 242,
+          "start": 3.4,
+          "text": "我今天也没打算让你写。"
+        },
+        {
+          "paragraph": 243,
+          "start": 5.833333333333333,
+          "text": "你先知道，这些代码里面，有些东西是在保存信息，有些是在判断条件，有些是在重复操作，还有些是在定义功能。"
+        },
+        {
+          "paragraph": 244,
+          "start": 16.0,
+          "text": "至于这些东西在教材里叫什么，先放一边。"
+        },
+        {
+          "paragraph": 245,
+          "start": 19.9,
+          "text": "咱们今天的目的，不是让你背下来什么叫变量、什么叫循环。"
+        },
+        {
+          "paragraph": 246,
+          "start": 25.3,
+          "text": "是让你以后再看到代码，至少敢去读一读。"
+        }
+      ],
+      "cues": [
+        {
+          "id": "p240-00",
+          "paragraph": 240,
+          "text": "你可能还不会自己写。",
+          "startFrame": 0,
+          "durationFrames": 66
+        },
+        {
+          "id": "p241-00",
+          "paragraph": 241,
+          "text": "没关系。",
+          "startFrame": 66,
+          "durationFrames": 36
+        },
+        {
+          "id": "p242-00",
+          "paragraph": 242,
+          "text": "我今天也没打算让你写。",
+          "startFrame": 102,
+          "durationFrames": 73
+        },
+        {
+          "id": "p243-00",
+          "paragraph": 243,
+          "text": "你先知道，这些代码里面，有些东西是在保存信息，",
+          "startFrame": 175,
+          "durationFrames": 137
+        },
+        {
+          "id": "p243-01",
+          "paragraph": 243,
+          "text": "有些是在判断条件，有些是在重复操作，还有些是在定义功能。",
+          "startFrame": 312,
+          "durationFrames": 168
+        },
+        {
+          "id": "p244-00",
+          "paragraph": 244,
+          "text": "至于这些东西在教材里叫什么，先放一边。",
+          "startFrame": 480,
+          "durationFrames": 117
+        },
+        {
+          "id": "p245-00",
+          "paragraph": 245,
+          "text": "咱们今天的目的，不是让你背下来什么叫变量、什么叫循环。",
+          "startFrame": 597,
+          "durationFrames": 162
+        },
+        {
+          "id": "p246-00",
+          "paragraph": 246,
+          "text": "是让你以后再看到代码，至少敢去读一读。",
+          "startFrame": 759,
+          "durationFrames": 117
+        }
+      ]
+    },
+    {
+      "id": "42-ai-before",
+      "family": "AI",
+      "variant": "before",
+      "goal": "网站、表格、嵌入式对应旧学习路径",
+      "firstParagraph": 247,
+      "lastParagraph": 254,
+      "durationFrames": 881,
+      "startFrame": 22411,
+      "beats": [
+        {
+          "paragraph": 247,
+          "start": 0.0,
+          "text": "而且说到这里，就不得不聊一下 AI 了。"
+        },
+        {
+          "paragraph": 248,
+          "start": 3.7,
+          "text": "因为以前学编程，确实有一件很麻烦的事。"
+        },
+        {
+          "paragraph": 249,
+          "start": 7.6,
+          "text": "你想让电脑帮你做个东西，得先学会怎么用编程语言表达出来。"
+        },
+        {
+          "paragraph": 250,
+          "start": 13.433333333333334,
+          "text": "比如你想做一个网站。"
+        },
+        {
+          "paragraph": 251,
+          "start": 15.633333333333333,
+          "text": "你可能得学 HTML、CSS、JavaScript。"
+        },
+        {
+          "paragraph": 252,
+          "start": 18.266666666666666,
+          "text": "你想处理 Excel 表格，可能得学 Python。"
+        },
+        {
+          "paragraph": 253,
+          "start": 21.533333333333335,
+          "text": "想做嵌入式，又得接触 C 或者 C++。"
+        },
+        {
+          "paragraph": 254,
+          "start": 25.033333333333335,
+          "text": "你光是熟悉这些语言的语法，就得花不少时间。"
+        }
+      ],
+      "cues": [
+        {
+          "id": "p247-00",
+          "paragraph": 247,
+          "text": "而且说到这里，就不得不聊一下 AI 了。",
+          "startFrame": 0,
+          "durationFrames": 111
+        },
+        {
+          "id": "p248-00",
+          "paragraph": 248,
+          "text": "因为以前学编程，确实有一件很麻烦的事。",
+          "startFrame": 111,
+          "durationFrames": 117
+        },
+        {
+          "id": "p249-00",
+          "paragraph": 249,
+          "text": "你想让电脑帮你做个东西，得先学会怎么用编程语言表达出来。",
+          "startFrame": 228,
+          "durationFrames": 175
+        },
+        {
+          "id": "p250-00",
+          "paragraph": 250,
+          "text": "比如你想做一个网站。",
+          "startFrame": 403,
+          "durationFrames": 66
+        },
+        {
+          "id": "p251-00",
+          "paragraph": 251,
+          "text": "你可能得学 HTML、CSS、JavaScript。",
+          "startFrame": 469,
+          "durationFrames": 79
+        },
+        {
+          "id": "p252-00",
+          "paragraph": 252,
+          "text": "你想处理 Excel 表格，可能得学 Python。",
+          "startFrame": 548,
+          "durationFrames": 98
+        },
+        {
+          "id": "p253-00",
+          "paragraph": 253,
+          "text": "想做嵌入式，又得接触 C 或者 C++。",
+          "startFrame": 646,
+          "durationFrames": 105
+        },
+        {
+          "id": "p254-00",
+          "paragraph": 254,
+          "text": "你光是熟悉这些语言的语法，就得花不少时间。",
+          "startFrame": 751,
+          "durationFrames": 130
+        }
+      ]
+    },
+    {
+      "id": "43-ai-prompt",
+      "family": "AI",
+      "variant": "prompt",
+      "goal": "完整原文需求进入AI，代码展开",
+      "firstParagraph": 255,
+      "lastParagraph": 258,
+      "durationFrames": 449,
+      "startFrame": 23292,
+      "beats": [
+        {
+          "paragraph": 255,
+          "start": 0.0,
+          "text": "但现在不一样了。"
+        },
+        {
+          "paragraph": 256,
+          "start": 1.8,
+          "text": "你可以直接跟 AI 说："
+        },
+        {
+          "paragraph": 257,
+          "start": 4.0,
+          "text": "帮我写一个 Python 程序，读取 Excel 里面的学生成绩，算出平均分，再把不及格的人筛出来。"
+        },
+        {
+          "paragraph": 258,
+          "start": 12.333333333333334,
+          "text": "它就能给你生成一份代码。"
+        }
+      ],
+      "cues": [
+        {
+          "id": "p255-00",
+          "paragraph": 255,
+          "text": "但现在不一样了。",
+          "startFrame": 0,
+          "durationFrames": 54
+        },
+        {
+          "id": "p256-00",
+          "paragraph": 256,
+          "text": "你可以直接跟 AI 说：",
+          "startFrame": 54,
+          "durationFrames": 66
+        },
+        {
+          "id": "p257-00",
+          "paragraph": 257,
+          "text": "帮我写一个 Python 程序，",
+          "startFrame": 120,
+          "durationFrames": 66
+        },
+        {
+          "id": "p257-01",
+          "paragraph": 257,
+          "text": "读取 Excel 里面的学生成绩，算出平均分，",
+          "startFrame": 186,
+          "durationFrames": 111
+        },
+        {
+          "id": "p257-02",
+          "paragraph": 257,
+          "text": "再把不及格的人筛出来。",
+          "startFrame": 297,
+          "durationFrames": 73
+        },
+        {
+          "id": "p258-00",
+          "paragraph": 258,
+          "text": "它就能给你生成一份代码。",
+          "startFrame": 370,
+          "durationFrames": 79
+        }
+      ]
+    },
+    {
+      "id": "44-reaction-broken",
+      "family": "Reaction",
+      "variant": "broken",
+      "goal": "三个逻辑点连锁出错，Disaster Girl反应",
+      "firstParagraph": 259,
+      "lastParagraph": 262,
+      "durationFrames": 419,
+      "startFrame": 23741,
+      "beats": [
+        {
+          "paragraph": 259,
+          "start": 0.0,
+          "text": "当然，生成出来不代表一定能用。"
+        },
+        {
+          "paragraph": 260,
+          "start": 3.066666666666667,
+          "text": "有时候它会写错。"
+        },
+        {
+          "paragraph": 261,
+          "start": 4.866666666666666,
+          "text": "有时候代码能运行，但结果不对。"
+        },
+        {
+          "paragraph": 262,
+          "start": 7.933333333333334,
+          "text": "还有时候你让它改一个地方，它顺手把另外三个地方给你改坏了。"
+        }
+      ],
+      "cues": [
+        {
+          "id": "p259-00",
+          "paragraph": 259,
+          "text": "当然，生成出来不代表一定能用。",
+          "startFrame": 0,
+          "durationFrames": 92
+        },
+        {
+          "id": "p260-00",
+          "paragraph": 260,
+          "text": "有时候它会写错。",
+          "startFrame": 92,
+          "durationFrames": 54
+        },
+        {
+          "id": "p261-00",
+          "paragraph": 261,
+          "text": "有时候代码能运行，但结果不对。",
+          "startFrame": 146,
+          "durationFrames": 92
+        },
+        {
+          "id": "p262-00",
+          "paragraph": 262,
+          "text": "还有时候你让它改一个地方，它顺手把另外三个地方给你改坏了。",
+          "startFrame": 238,
+          "durationFrames": 181
+        }
+      ]
+    },
+    {
+      "id": "45-ai-review",
+      "family": "AI",
+      "variant": "review",
+      "goal": "逐行检查条件、遍历与输出",
+      "firstParagraph": 263,
+      "lastParagraph": 270,
+      "durationFrames": 603,
+      "startFrame": 24160,
+      "beats": [
+        {
+          "paragraph": 263,
+          "start": 0.0,
+          "text": "所以你至少得能看懂它在干什么。"
+        },
+        {
+          "paragraph": 264,
+          "start": 3.2666666666666666,
+          "text": "比如你看到："
+        },
+        {
+          "paragraph": 265,
+          "start": 4.633333333333334,
+          "text": "你知道它在判断成绩是不是小于60。"
+        },
+        {
+          "paragraph": 266,
+          "start": 8.333333333333334,
+          "text": "你看到："
+        },
+        {
+          "paragraph": 267,
+          "start": 9.533333333333333,
+          "text": "你知道它在逐个处理学生。"
+        },
+        {
+          "paragraph": 268,
+          "start": 12.166666666666666,
+          "text": "你看到："
+        },
+        {
+          "paragraph": 269,
+          "start": 13.366666666666667,
+          "text": "你知道它准备输出一个结果。"
+        },
+        {
+          "paragraph": 270,
+          "start": 16.2,
+          "text": "那你就有能力去检查一些最基本的逻辑。"
+        }
+      ],
+      "cues": [
+        {
+          "id": "p263-00",
+          "paragraph": 263,
+          "text": "所以你至少得能看懂它在干什么。",
+          "startFrame": 0,
+          "durationFrames": 98
+        },
+        {
+          "id": "p264-00",
+          "paragraph": 264,
+          "text": "比如你看到：",
+          "startFrame": 98,
+          "durationFrames": 41
+        },
+        {
+          "id": "p265-00",
+          "paragraph": 265,
+          "text": "你知道它在判断成绩是不是小于60。",
+          "startFrame": 139,
+          "durationFrames": 111
+        },
+        {
+          "id": "p266-00",
+          "paragraph": 266,
+          "text": "你看到：",
+          "startFrame": 250,
+          "durationFrames": 36
+        },
+        {
+          "id": "p267-00",
+          "paragraph": 267,
+          "text": "你知道它在逐个处理学生。",
+          "startFrame": 286,
+          "durationFrames": 79
+        },
+        {
+          "id": "p268-00",
+          "paragraph": 268,
+          "text": "你看到：",
+          "startFrame": 365,
+          "durationFrames": 36
+        },
+        {
+          "id": "p269-00",
+          "paragraph": 269,
+          "text": "你知道它准备输出一个结果。",
+          "startFrame": 401,
+          "durationFrames": 85
+        },
+        {
+          "id": "p270-00",
+          "paragraph": 270,
+          "text": "那你就有能力去检查一些最基本的逻辑。",
+          "startFrame": 486,
+          "durationFrames": 117
+        }
+      ]
+    },
+    {
+      "id": "46-ai-boundary",
+      "family": "AI",
+      "variant": "boundary",
+      "goal": "59、60、61过闸，修正小于等于的边界",
+      "firstParagraph": 271,
+      "lastParagraph": 274,
+      "durationFrames": 517,
+      "startFrame": 24763,
+      "beats": [
+        {
+          "paragraph": 271,
+          "start": 0.0,
+          "text": "你甚至可以跟 AI 说："
+        },
+        {
+          "paragraph": 272,
+          "start": 2.2,
+          "text": "等一下，我要的是小于60分的人，不是小于等于60分。"
+        },
+        {
+          "paragraph": 273,
+          "start": 7.4,
+          "text": "把这个条件改一下。"
+        },
+        {
+          "paragraph": 274,
+          "start": 9.4,
+          "text": "这跟你完全看不懂代码，只能反复跟 AI 说“怎么又错了，你再改改”，差别还是挺大的。"
+        }
+      ],
+      "cues": [
+        {
+          "id": "p271-00",
+          "paragraph": 271,
+          "text": "你甚至可以跟 AI 说：",
+          "startFrame": 0,
+          "durationFrames": 66
+        },
+        {
+          "id": "p272-00",
+          "paragraph": 272,
+          "text": "等一下，我要的是小于60分的人，不是小于等于60分。",
+          "startFrame": 66,
+          "durationFrames": 156
+        },
+        {
+          "id": "p273-00",
+          "paragraph": 273,
+          "text": "把这个条件改一下。",
+          "startFrame": 222,
+          "durationFrames": 60
+        },
+        {
+          "id": "p274-00",
+          "paragraph": 274,
+          "text": "这跟你完全看不懂代码，只能反复跟 AI 说“怎么又错了，",
+          "startFrame": 282,
+          "durationFrames": 156
+        },
+        {
+          "id": "p274-01",
+          "paragraph": 274,
+          "text": "你再改改”，差别还是挺大的。",
+          "startFrame": 438,
+          "durationFrames": 79
+        }
+      ]
+    },
+    {
+      "id": "47-intro-start",
+      "family": "Intro",
+      "variant": "start",
+      "goal": "小鸭走近代码，书本压力退出",
+      "firstParagraph": 275,
+      "lastParagraph": 280,
+      "durationFrames": 956,
+      "startFrame": 25280,
+      "beats": [
+        {
+          "paragraph": 275,
+          "start": 0.0,
+          "text": "当然，只会读这几行代码，还远远谈不上能独立开发软件。"
+        },
+        {
+          "paragraph": 276,
+          "start": 5.2,
+          "text": "但它是个开始。"
+        },
+        {
+          "paragraph": 277,
+          "start": 6.766666666666667,
+          "text": "而且我觉得，这个开始完全可以比以前轻松很多。"
+        },
+        {
+          "paragraph": 278,
+          "start": 11.333333333333334,
+          "text": "你没必要因为自己没学过 C++，就觉得没资格做一个软件。"
+        },
+        {
+          "paragraph": 279,
+          "start": 16.733333333333334,
+          "text": "也没必要为了学编程，先把一本几百页的教材从头背到尾。"
+        },
+        {
+          "paragraph": 280,
+          "start": 22.133333333333333,
+          "text": "至少对于零基础入门来说，先搞清楚程序在表达什么，再去学习怎么写、怎么运行、怎么调试，是完全可行的。"
+        }
+      ],
+      "cues": [
+        {
+          "id": "p275-00",
+          "paragraph": 275,
+          "text": "当然，只会读这几行代码，还远远谈不上能独立开发软件。",
+          "startFrame": 0,
+          "durationFrames": 156
+        },
+        {
+          "id": "p276-00",
+          "paragraph": 276,
+          "text": "但它是个开始。",
+          "startFrame": 156,
+          "durationFrames": 47
+        },
+        {
+          "id": "p277-00",
+          "paragraph": 277,
+          "text": "而且我觉得，这个开始完全可以比以前轻松很多。",
+          "startFrame": 203,
+          "durationFrames": 137
+        },
+        {
+          "id": "p278-00",
+          "paragraph": 278,
+          "text": "你没必要因为自己没学过 C++，就觉得没资格做一个软件。",
+          "startFrame": 340,
+          "durationFrames": 162
+        },
+        {
+          "id": "p279-00",
+          "paragraph": 279,
+          "text": "也没必要为了学编程，先把一本几百页的教材从头背到尾。",
+          "startFrame": 502,
+          "durationFrames": 162
+        },
+        {
+          "id": "p280-00",
+          "paragraph": 280,
+          "text": "至少对于零基础入门来说，先搞清楚程序在表达什么，",
+          "startFrame": 664,
+          "durationFrames": 149
+        },
+        {
+          "id": "p280-01",
+          "paragraph": 280,
+          "text": "再去学习怎么写、怎么运行、怎么调试，是完全可行的。",
+          "startFrame": 813,
+          "durationFrames": 143
+        }
+      ]
+    },
+    {
+      "id": "48-recap-practice",
+      "family": "Recap",
+      "variant": "practice",
+      "goal": "原文代码被读、被标注，再提问",
+      "firstParagraph": 281,
+      "lastParagraph": 289,
+      "durationFrames": 969,
+      "startFrame": 26236,
+      "beats": [
+        {
+          "paragraph": 281,
+          "start": 0.0,
+          "text": "所以这节课到这里，你不需要记住多少术语。"
+        },
+        {
+          "paragraph": 282,
+          "start": 4.133333333333334,
+          "text": "我反而想让你做个小实验。"
+        },
+        {
+          "paragraph": 283,
+          "start": 6.766666666666667,
+          "text": "以后你在网上看到一段代码，或者让 AI 帮你生成了一段代码。"
+        },
+        {
+          "paragraph": 284,
+          "start": 12.6,
+          "text": "先别急着复制运行。"
+        },
+        {
+          "paragraph": 285,
+          "start": 14.6,
+          "text": "试着自己读一遍。"
+        },
+        {
+          "paragraph": 286,
+          "start": 16.4,
+          "text": "把认识的英语单词翻译出来。"
+        },
+        {
+          "paragraph": 287,
+          "start": 19.233333333333334,
+          "text": "看看它想保存什么、判断什么、重复什么。"
+        },
+        {
+          "paragraph": 288,
+          "start": 22.933333333333334,
+          "text": "看不懂的地方，再去问 AI。"
+        },
+        {
+          "paragraph": 289,
+          "start": 25.566666666666666,
+          "text": "你会发现，很多以前觉得特别吓人的东西，其实是可以一点点读明白的。"
+        }
+      ],
+      "cues": [
+        {
+          "id": "p281-00",
+          "paragraph": 281,
+          "text": "所以这节课到这里，你不需要记住多少术语。",
+          "startFrame": 0,
+          "durationFrames": 124
+        },
+        {
+          "id": "p282-00",
+          "paragraph": 282,
+          "text": "我反而想让你做个小实验。",
+          "startFrame": 124,
+          "durationFrames": 79
+        },
+        {
+          "id": "p283-00",
+          "paragraph": 283,
+          "text": "以后你在网上看到一段代码，或者让 AI 帮你生成了一段代码。",
+          "startFrame": 203,
+          "durationFrames": 175
+        },
+        {
+          "id": "p284-00",
+          "paragraph": 284,
+          "text": "先别急着复制运行。",
+          "startFrame": 378,
+          "durationFrames": 60
+        },
+        {
+          "id": "p285-00",
+          "paragraph": 285,
+          "text": "试着自己读一遍。",
+          "startFrame": 438,
+          "durationFrames": 54
+        },
+        {
+          "id": "p286-00",
+          "paragraph": 286,
+          "text": "把认识的英语单词翻译出来。",
+          "startFrame": 492,
+          "durationFrames": 85
+        },
+        {
+          "id": "p287-00",
+          "paragraph": 287,
+          "text": "看看它想保存什么、判断什么、重复什么。",
+          "startFrame": 577,
+          "durationFrames": 111
+        },
+        {
+          "id": "p288-00",
+          "paragraph": 288,
+          "text": "看不懂的地方，再去问 AI。",
+          "startFrame": 688,
+          "durationFrames": 79
+        },
+        {
+          "id": "p289-00",
+          "paragraph": 289,
+          "text": "你会发现，很多以前觉得特别吓人的东西，",
+          "startFrame": 767,
+          "durationFrames": 117
+        },
+        {
+          "id": "p289-01",
+          "paragraph": 289,
+          "text": "其实是可以一点点读明白的。",
+          "startFrame": 884,
+          "durationFrames": 85
+        }
+      ]
+    },
+    {
+      "id": "49-outro-system",
+      "family": "Outro",
+      "variant": "system",
+      "goal": "简单模块连接成完整的软件城市",
+      "firstParagraph": 290,
+      "lastParagraph": 297,
+      "durationFrames": 950,
+      "startFrame": 27205,
+      "beats": [
+        {
+          "paragraph": 290,
+          "start": 0.0,
+          "text": "至于我们下一节课要聊什么？"
+        },
+        {
+          "paragraph": 291,
+          "start": 2.8333333333333335,
+          "text": "你可能已经发现了一个问题。"
+        },
+        {
+          "paragraph": 292,
+          "start": 5.666666666666667,
+          "text": "刚才这些程序都挺简单的。"
+        },
+        {
+          "paragraph": 293,
+          "start": 8.3,
+          "text": "但微信、淘宝、游戏，甚至现在的 AI Agent，动不动就是一大堆代码。"
+        },
+        {
+          "paragraph": 294,
+          "start": 14.433333333333334,
+          "text": "那这么复杂的东西，到底是怎么写出来的？"
+        },
+        {
+          "paragraph": 295,
+          "start": 18.333333333333332,
+          "text": "难道程序员真的一行一行，从头写到尾？"
+        },
+        {
+          "paragraph": 296,
+          "start": 22.033333333333335,
+          "text": "这事儿还真不是。"
+        },
+        {
+          "paragraph": 297,
+          "start": 23.833333333333332,
+          "text": "我们下一期聊聊，怎么把这些简单的代码组织起来，最后变成一个真正的软件系统。"
+        }
+      ],
+      "cues": [
+        {
+          "id": "p290-00",
+          "paragraph": 290,
+          "text": "至于我们下一节课要聊什么？",
+          "startFrame": 0,
+          "durationFrames": 85
+        },
+        {
+          "id": "p291-00",
+          "paragraph": 291,
+          "text": "你可能已经发现了一个问题。",
+          "startFrame": 85,
+          "durationFrames": 85
+        },
+        {
+          "id": "p292-00",
+          "paragraph": 292,
+          "text": "刚才这些程序都挺简单的。",
+          "startFrame": 170,
+          "durationFrames": 79
+        },
+        {
+          "id": "p293-00",
+          "paragraph": 293,
+          "text": "但微信、淘宝、游戏，甚至现在的 AI Agent，",
+          "startFrame": 249,
+          "durationFrames": 111
+        },
+        {
+          "id": "p293-01",
+          "paragraph": 293,
+          "text": "动不动就是一大堆代码。",
+          "startFrame": 360,
+          "durationFrames": 73
+        },
+        {
+          "id": "p294-00",
+          "paragraph": 294,
+          "text": "那这么复杂的东西，到底是怎么写出来的？",
+          "startFrame": 433,
+          "durationFrames": 117
+        },
+        {
+          "id": "p295-00",
+          "paragraph": 295,
+          "text": "难道程序员真的一行一行，从头写到尾？",
+          "startFrame": 550,
+          "durationFrames": 111
+        },
+        {
+          "id": "p296-00",
+          "paragraph": 296,
+          "text": "这事儿还真不是。",
+          "startFrame": 661,
+          "durationFrames": 54
+        },
+        {
+          "id": "p297-00",
+          "paragraph": 297,
+          "text": "我们下一期聊聊，怎么把这些简单的代码组织起来，",
+          "startFrame": 715,
+          "durationFrames": 143
+        },
+        {
+          "id": "p297-01",
+          "paragraph": 297,
+          "text": "最后变成一个真正的软件系统。",
+          "startFrame": 858,
+          "durationFrames": 92
+        }
+      ]
+    }
+  ]
+}

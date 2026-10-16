@@ -32,6 +32,55 @@ Fourier 围绕视频工程的结构做优化，而不是把每次渲染都当成
 
 这套性能模型建立在确定性之上。缓存条目包含内容哈希与渲染配置信息，使用前会校验，身份或完整性不匹配时会重新构建，从而在加速迭代的同时避免悄悄复用过期像素。
 
+## 安全执行开关
+
+安全执行默认开启。对于可信的本地工程，可以在启动 CLI、HTTP 服务或 Fourier Cut 前设置 `FOURIER_SECURE_EXECUTION=0`：
+
+```bash
+FOURIER_SECURE_EXECUTION=0 bun run src/cli.ts validate /path/to/project/main.tsx
+```
+
+关闭后，工程声明与组件检查改用本机 Worker，以当前用户权限执行，跳过 Chromium 安全执行器及其队列、超时、CPU/内存限制。源码/导入、数据格式校验和取消能力保留，HTTP 编译子进程会继承此设置。`false`、`off` 也可关闭（不区分大小写）；删除变量或设为 `1` 即恢复默认。DOM/Shader 画面渲染仍使用 Chromium。
+
+## 实验性 FAST_RENDER
+
+```bash
+FAST_RENDER=1 FAST_RENDER_SPEED=8 fourier render main.tsx -o output.mp4
+# 等价的显式参数：
+fourier render main.tsx -o output.mp4 --fast-render --fast-render-speed 8
+```
+
+`FAST_RENDER` 默认关闭。`FAST_RENDER_SPEED` 控制浏览器渲染时钟，默认 `4`，接受有限正数。这是时钟倍率，不代表完整导出一定获得相同倍率的提速。调高后捕获更快，但可能跳过更多动画中间状态。输出保持工程的分辨率、帧率、帧数、时长与音频时间线。
+
+动态 React 图层使用加速时钟与 PNG 连续捕获，不再为每个输出帧执行确定性定位、截图及漂移检查。漏帧沿用上一张捕获画面，首尾帧显式捕获，透明通道保留。需要逐帧更新宿主素材或计算视频投影的 Motion/Shader 使用减少同步等待的截图兼容路径；静态图层仍复用单张图片。Preview/testing 保持确定性。
+
+JS API 与 `POST /v1/render` 接受 `fastRender: true`、`fastRenderSpeed: 8`；`renderVisualArtifactVideo()` 也支持。显式参数优先于环境变量，`--no-fast-render` 或 `fastRender: false` 可以覆盖环境开关。HTTP 渲染子进程继承这两个变量。组件内嵌的浏览器媒体需要支持指定的播放倍率。
+
+快速模式与默认模式隔离视觉及模块缓存，改变时钟倍率也会更换缓存身份。输出 manifest 记录 `renderMode` 与 `fastRenderSpeed`。采用 libx264 时，快速模式默认使用 `ultrafast`，可通过 `--preset` 覆盖，文件可能更大。实际收益取决于 DOM、编码、缓存与工程组成。
+
+运行 `bun run benchmark:fast --iterations 2`，可对同一编码配置进行冷缓存、交替顺序的对照测试，并验证输出帧数与时长。详见[基准说明](benchmark/README.md)。
+
+## macOS / Apple Silicon 合成
+
+工程导出默认保留 libx264 及原有 CRF/preset，合成滤镜优化自动生效。在 M5 Pro 的多层样例中，优化后的软件编码与硬件编码速度接近，4K 下软件更快，因此不默认切换编码器。选择 `videoEncoder: "auto"` 后，Apple Silicon 会尝试 VideoToolbox H.264，其他平台使用 libx264。硬件会话不可用时自动回退并记录诊断；显式要求硬件时失败会直接报告。奇数宽高在 auto 下使用 libx264，保留原始尺寸。此设置独立于 `FAST_RENDER`，不跳过合成帧。
+
+```bash
+# 默认使用优化后的软件合成
+fourier render main.tsx -o output.mp4
+# 自动尝试硬件，并在不可用时回退（可与 FAST_RENDER 一起使用）
+FOURIER_VIDEO_ENCODER=auto fourier render main.tsx -o output.mp4
+# 显式使用 M 系列芯片的硬件编码，质量越高文件通常越大
+fourier render main.tsx -o output.mp4 --video-encoder h264_videotoolbox --video-quality 80
+# 固定使用 x264
+FOURIER_VIDEO_ENCODER=libx264 fourier render main.tsx -o output.mp4
+```
+
+`--video-quality` / `videoQuality` 为 VideoToolbox 独立的 1—100 质量刻度，默认 75，不能与 x264 CRF 等同。`auto` 下显式设置 `--crf` 或 `--preset` 会选择 libx264；强制硬件编码时不能同时传这两个软件参数。硬件编码与软件编码的画质、压缩率不同，模块中间文件仍保留 qtrle 透明通道。
+
+固定透明度使用 alpha 查表，普通视频减少 RGB/YUV 往返转换，正常混合的 Scene/Template 直接合成到父画布。Apple Silicon 的普通滤镜链默认 8 个线程；仍包含逐像素表达式的链路保留 FFmpeg 自动线程数。可通过 `--ffmpeg-threads` / `ffmpegThreads` 或 `FOURIER_FFMPEG_THREADS` 覆盖（0 表示 FFmpeg 自动选择）。JS `renderProject()` 与 `POST /v1/render` 支持 `videoEncoder`、`videoQuality`、`ffmpegThreads`，HTTP worker 继承两个 `FOURIER_` 环境变量；显式选项优先。这些选项针对工程合成，独立 artifact 导出接口仍使用原有编码参数。
+
+运行 `bun run benchmark:ffmpeg --directory /tmp/fourier-ffmpeg-benchmark --iterations 3` 可单独测合成阶段；`--scale 2` 使用 4K。报告验证尺寸、帧数、帧率、视频及音频时长，并分别列出滤镜优化和硬件编码收益。
+
 ## 工程入口
 
 ```tsx

@@ -38,6 +38,10 @@ let baselineDom = "";
 let baselineAnimations = "";
 let mutationCount = 0;
 let observer;
+let fastFrame;
+let fastDone = Promise.resolve();
+let finishFast;
+let fastMilliseconds = 0;
 
 function fail(code, message, details) {
   throw Object.assign(new Error(message), { code, details });
@@ -456,7 +460,66 @@ function snapshot() {
   return timelineSnapshot();
 }
 
+function drawFast(milliseconds) {
+  for (const animation of animations) animation.currentTime = milliseconds;
+  for (const svg of smilRoots) svg.setCurrentTime(milliseconds / 1000);
+  controller.renderFrame(milliseconds);
+  throwUncaughtRootError();
+}
+
+async function setTimeFast(milliseconds) {
+  observer?.disconnect();
+  mutationCount = 0;
+  await Promise.all(mediaElements.map((media) => setMediaTime(media, milliseconds)));
+  drawFast(milliseconds);
+  return timelineSnapshot();
+}
+
+function stopFast() {
+  clearTimeout(fastFrame);
+  for (const media of mediaElements) media.pause();
+  finishFast?.();
+  finishFast = undefined;
+}
+
+async function startFast(config) {
+  stopFast();
+  observer?.disconnect();
+  for (const media of mediaElements) {
+    media.muted = true;
+    media.playbackRate = config.playbackRate;
+    await media.play();
+  }
+  const start = performance.now();
+  const startedAt = performance.timeOrigin + start;
+  fastDone = new Promise((resolve, reject) => {
+    finishFast = resolve;
+    function tick() {
+      try {
+        const milliseconds = Math.min(config.durationMilliseconds, Math.max(0, performance.now() - start) * config.playbackRate);
+        fastMilliseconds = milliseconds;
+        drawFast(milliseconds);
+        // The wall clock advances independently of compositor frame delivery.
+        if (milliseconds < config.durationMilliseconds) fastFrame = setTimeout(tick, 1000 / 120);
+        else stopFast();
+      } catch (error) {
+        reject(error);
+        stopFast();
+      }
+    }
+    fastFrame = setTimeout(tick, 0);
+  });
+  // The host installs waitFast immediately after startFast returns.
+  fastDone.catch(() => {});
+  return { startedAt };
+}
+
 globalThis.__fourierDomTimeline = Object.freeze({
+  setTimeFast,
+  startFast,
+  waitFast: () => fastDone,
+  stopFast,
+  fastStatus: () => ({ milliseconds: fastMilliseconds, now: performance.now(), visibility: document.visibilityState }),
   initialize,
   setTime,
   setSubject,

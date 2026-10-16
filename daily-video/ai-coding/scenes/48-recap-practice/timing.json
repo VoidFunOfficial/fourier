@@ -1,0 +1,139 @@
+{
+  "id": "48-recap-practice",
+  "family": "Recap",
+  "variant": "practice",
+  "goal": "原文代码被读、被标注，再提问",
+  "firstParagraph": 281,
+  "lastParagraph": 289,
+  "durationFrames": 969,
+  "startFrame": 26236,
+  "beats": [
+    {
+      "paragraph": 281,
+      "start": 0.0,
+      "text": "所以这节课到这里，你不需要记住多少术语。"
+    },
+    {
+      "paragraph": 282,
+      "start": 4.133333333333334,
+      "text": "我反而想让你做个小实验。"
+    },
+    {
+      "paragraph": 283,
+      "start": 6.766666666666667,
+      "text": "以后你在网上看到一段代码，或者让 AI 帮你生成了一段代码。"
+    },
+    {
+      "paragraph": 284,
+      "start": 12.6,
+      "text": "先别急着复制运行。"
+    },
+    {
+      "paragraph": 285,
+      "start": 14.6,
+      "text": "试着自己读一遍。"
+    },
+    {
+      "paragraph": 286,
+      "start": 16.4,
+      "text": "把认识的英语单词翻译出来。"
+    },
+    {
+      "paragraph": 287,
+      "start": 19.233333333333334,
+      "text": "看看它想保存什么、判断什么、重复什么。"
+    },
+    {
+      "paragraph": 288,
+      "start": 22.933333333333334,
+      "text": "看不懂的地方，再去问 AI。"
+    },
+    {
+      "paragraph": 289,
+      "start": 25.566666666666666,
+      "text": "你会发现，很多以前觉得特别吓人的东西，其实是可以一点点读明白的。"
+    }
+  ],
+  "cues": [
+    {
+      "id": "p281-00",
+      "paragraph": 281,
+      "text": "所以这节课到这里，你不需要记住多少术语。",
+      "startFrame": 0,
+      "durationFrames": 124,
+      "plateWidth": 896
+    },
+    {
+      "id": "p282-00",
+      "paragraph": 282,
+      "text": "我反而想让你做个小实验。",
+      "startFrame": 124,
+      "durationFrames": 79,
+      "plateWidth": 576
+    },
+    {
+      "id": "p283-00",
+      "paragraph": 283,
+      "text": "以后你在网上看到一段代码，或者让 AI 帮你生成了一段代码。",
+      "startFrame": 203,
+      "durationFrames": 175,
+      "plateWidth": 1196
+    },
+    {
+      "id": "p284-00",
+      "paragraph": 284,
+      "text": "先别急着复制运行。",
+      "startFrame": 378,
+      "durationFrames": 60,
+      "plateWidth": 456
+    },
+    {
+      "id": "p285-00",
+      "paragraph": 285,
+      "text": "试着自己读一遍。",
+      "startFrame": 438,
+      "durationFrames": 54,
+      "plateWidth": 416
+    },
+    {
+      "id": "p286-00",
+      "paragraph": 286,
+      "text": "把认识的英语单词翻译出来。",
+      "startFrame": 492,
+      "durationFrames": 85,
+      "plateWidth": 616
+    },
+    {
+      "id": "p287-00",
+      "paragraph": 287,
+      "text": "看看它想保存什么、判断什么、重复什么。",
+      "startFrame": 577,
+      "durationFrames": 111,
+      "plateWidth": 856
+    },
+    {
+      "id": "p288-00",
+      "paragraph": 288,
+      "text": "看不懂的地方，再去问 AI。",
+      "startFrame": 688,
+      "durationFrames": 79,
+      "plateWidth": 585
+    },
+    {
+      "id": "p289-00",
+      "paragraph": 289,
+      "text": "你会发现，很多以前觉得特别吓人的东西，",
+      "startFrame": 767,
+      "durationFrames": 117,
+      "plateWidth": 856
+    },
+    {
+      "id": "p289-01",
+      "paragraph": 289,
+      "text": "其实是可以一点点读明白的。",
+      "startFrame": 884,
+      "durationFrames": 85,
+      "plateWidth": 616
+    }
+  ]
+}

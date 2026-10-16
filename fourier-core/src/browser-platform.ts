@@ -66,7 +66,19 @@ export function browserOperationTimeout(
 export function chromiumLaunchOptions(
   platform: NodeJS.Platform = process.platform,
   linuxProcessMode: LinuxHeadlessProcessMode = "single-process",
+  fastRender = false,
 ): LaunchOptions {
+  if (fastRender) {
+    return {
+      headless: true,
+      ...(platform === "linux" ? { chromiumSandbox: false } : {}),
+      args: [
+        "--disable-gpu", "--force-color-profile=srgb", "--hide-scrollbars", "--mute-audio",
+        "--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding",
+        ...(platform === "linux" ? ["--disable-dev-shm-usage", "--renderer-process-limit=1"] : []),
+      ],
+    };
+  }
   if (platform === "darwin") {
     return {
       headless: true,

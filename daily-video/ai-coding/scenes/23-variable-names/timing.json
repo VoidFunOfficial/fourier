@@ -1,0 +1,144 @@
+{
+  "id": "23-variable-names",
+  "family": "Variable",
+  "variant": "names",
+  "goal": "成绩、名字、年龄分别贴上标签",
+  "firstParagraph": 113,
+  "lastParagraph": 122,
+  "durationFrames": 755,
+  "startFrame": 11254,
+  "beats": [
+    {
+      "paragraph": 113,
+      "start": 0.0,
+      "text": "这就叫变量。"
+    },
+    {
+      "paragraph": 114,
+      "start": 1.3666666666666667,
+      "text": "Variable。"
+    },
+    {
+      "paragraph": 115,
+      "start": 2.566666666666667,
+      "text": "你可以把它想成，给一份信息起了个名字。"
+    },
+    {
+      "paragraph": 116,
+      "start": 6.466666666666667,
+      "text": "比如 score 是成绩。"
+    },
+    {
+      "paragraph": 117,
+      "start": 8.266666666666667,
+      "text": "name 是名字。"
+    },
+    {
+      "paragraph": 118,
+      "start": 9.633333333333333,
+      "text": "age 是年龄。"
+    },
+    {
+      "paragraph": 119,
+      "start": 11.0,
+      "text": "以后程序要用到这些信息，就可以通过名字去找。"
+    },
+    {
+      "paragraph": 120,
+      "start": 15.566666666666666,
+      "text": "至于变量放在内存哪里、是什么类型、怎么管理，我们以后再讲。"
+    },
+    {
+      "paragraph": 121,
+      "start": 21.166666666666668,
+      "text": "现在不用管。"
+    },
+    {
+      "paragraph": 122,
+      "start": 22.533333333333335,
+      "text": "你先知道它在干什么就行。"
+    }
+  ],
+  "cues": [
+    {
+      "id": "p113-00",
+      "paragraph": 113,
+      "text": "这就叫变量。",
+      "startFrame": 0,
+      "durationFrames": 41,
+      "plateWidth": 336
+    },
+    {
+      "id": "p114-00",
+      "paragraph": 114,
+      "text": "Variable。",
+      "startFrame": 41,
+      "durationFrames": 36,
+      "plateWidth": 282
+    },
+    {
+      "id": "p115-00",
+      "paragraph": 115,
+      "text": "你可以把它想成，给一份信息起了个名字。",
+      "startFrame": 77,
+      "durationFrames": 117,
+      "plateWidth": 856
+    },
+    {
+      "id": "p116-00",
+      "paragraph": 116,
+      "text": "比如 score 是成绩。",
+      "startFrame": 194,
+      "durationFrames": 54,
+      "plateWidth": 456
+    },
+    {
+      "id": "p117-00",
+      "paragraph": 117,
+      "text": "name 是名字。",
+      "startFrame": 248,
+      "durationFrames": 41,
+      "plateWidth": 367
+    },
+    {
+      "id": "p118-00",
+      "paragraph": 118,
+      "text": "age 是年龄。",
+      "startFrame": 289,
+      "durationFrames": 41,
+      "plateWidth": 334
+    },
+    {
+      "id": "p119-00",
+      "paragraph": 119,
+      "text": "以后程序要用到这些信息，就可以通过名字去找。",
+      "startFrame": 330,
+      "durationFrames": 137,
+      "plateWidth": 976
+    },
+    {
+      "id": "p120-00",
+      "paragraph": 120,
+      "text": "至于变量放在内存哪里、是什么类型、怎么管理，我们以后再讲。",
+      "startFrame": 467,
+      "durationFrames": 168,
+      "plateWidth": 1256
+    },
+    {
+      "id": "p121-00",
+      "paragraph": 121,
+      "text": "现在不用管。",
+      "startFrame": 635,
+      "durationFrames": 41,
+      "plateWidth": 336
+    },
+    {
+      "id": "p122-00",
+      "paragraph": 122,
+      "text": "你先知道它在干什么就行。",
+      "startFrame": 676,
+      "durationFrames": 79,
+      "plateWidth": 576
+    }
+  ]
+}

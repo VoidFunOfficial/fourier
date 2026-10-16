@@ -1,0 +1,113 @@
+{
+  "id": "22-variable-replace",
+  "family": "Variable",
+  "variant": "replace",
+  "goal": "19替换18，旧值离开，名字保持",
+  "firstParagraph": 106,
+  "lastParagraph": 112,
+  "durationFrames": 773,
+  "startFrame": 10481,
+  "beats": [
+    {
+      "paragraph": 106,
+      "start": 0.0,
+      "text": "这里注意一下。"
+    },
+    {
+      "paragraph": 107,
+      "start": 1.5666666666666667,
+      "text": "编程里面这个等号，跟数学里的等号不是完全一回事。"
+    },
+    {
+      "paragraph": 108,
+      "start": 6.533333333333333,
+      "text": "比如我下一行再写："
+    },
+    {
+      "paragraph": 109,
+      "start": 8.533333333333333,
+      "text": "那 age 对应的值就变成19了。"
+    },
+    {
+      "paragraph": 110,
+      "start": 11.6,
+      "text": "你在数学里不能一会儿说 age 等于18，一会儿又说它等于19，还当成同一组等式。"
+    },
+    {
+      "paragraph": 111,
+      "start": 19.633333333333333,
+      "text": "但程序里可以。"
+    },
+    {
+      "paragraph": 112,
+      "start": 21.2,
+      "text": "因为这里是赋值，不是在证明两个东西永远相等。"
+    }
+  ],
+  "cues": [
+    {
+      "id": "p106-00",
+      "paragraph": 106,
+      "text": "这里注意一下。",
+      "startFrame": 0,
+      "durationFrames": 47,
+      "plateWidth": 376
+    },
+    {
+      "id": "p107-00",
+      "paragraph": 107,
+      "text": "编程里面这个等号，跟数学里的等号不是完全一回事。",
+      "startFrame": 47,
+      "durationFrames": 149,
+      "plateWidth": 1056
+    },
+    {
+      "id": "p108-00",
+      "paragraph": 108,
+      "text": "比如我下一行再写：",
+      "startFrame": 196,
+      "durationFrames": 60,
+      "plateWidth": 456
+    },
+    {
+      "id": "p109-00",
+      "paragraph": 109,
+      "text": "那 age 对应的值就变成19了。",
+      "startFrame": 256,
+      "durationFrames": 92,
+      "plateWidth": 629
+    },
+    {
+      "id": "p110-00",
+      "paragraph": 110,
+      "text": "你在数学里不能一会儿说 age 等于18，",
+      "startFrame": 348,
+      "durationFrames": 117,
+      "plateWidth": 789
+    },
+    {
+      "id": "p110-01",
+      "paragraph": 110,
+      "text": "一会儿又说它等于19，还当成同一组等式。",
+      "startFrame": 465,
+      "durationFrames": 124,
+      "plateWidth": 860
+    },
+    {
+      "id": "p111-00",
+      "paragraph": 111,
+      "text": "但程序里可以。",
+      "startFrame": 589,
+      "durationFrames": 47,
+      "plateWidth": 376
+    },
+    {
+      "id": "p112-00",
+      "paragraph": 112,
+      "text": "因为这里是赋值，不是在证明两个东西永远相等。",
+      "startFrame": 636,
+      "durationFrames": 137,
+      "plateWidth": 976
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "id": "02-archive-lab",
+  "family": "Archive",
+  "variant": "lab",
+  "goal": "旧片细节推进，实验器材与噪点特写",
+  "firstParagraph": 3,
+  "lastParagraph": 6,
+  "durationFrames": 497,
+  "startFrame": 314,
+  "beats": [
+    {
+      "paragraph": 3,
+      "start": 0.0,
+      "text": "画质特别感人。"
+    },
+    {
+      "paragraph": 4,
+      "start": 1.5666666666666667,
+      "text": "整个画面灰蒙蒙的，里面的人穿着不知道哪个年代的实验服，拿着一套感觉已经快进博物馆的仪器。"
+    },
+    {
+      "paragraph": 5,
+      "start": 10.866666666666667,
+      "text": "然后老师在旁边特别认真地说："
+    },
+    {
+      "paragraph": 6,
+      "start": 13.933333333333334,
+      "text": "同学们，注意观察实验现象。"
+    }
+  ],
+  "cues": [
+    {
+      "id": "p003-00",
+      "paragraph": 3,
+      "text": "画质特别感人。",
+      "startFrame": 0,
+      "durationFrames": 47,
+      "plateWidth": 376
+    },
+    {
+      "id": "p004-00",
+      "paragraph": 4,
+      "text": "整个画面灰蒙蒙的，里面的人穿着不知道哪个年代的实验服，",
+      "startFrame": 47,
+      "durationFrames": 168,
+      "plateWidth": 1176
+    },
+    {
+      "id": "p004-01",
+      "paragraph": 4,
+      "text": "拿着一套感觉已经快进博物馆的仪器。",
+      "startFrame": 215,
+      "durationFrames": 111,
+      "plateWidth": 776
+    },
+    {
+      "id": "p005-00",
+      "paragraph": 5,
+      "text": "然后老师在旁边特别认真地说：",
+      "startFrame": 326,
+      "durationFrames": 92,
+      "plateWidth": 656
+    },
+    {
+      "id": "p006-00",
+      "paragraph": 6,
+      "text": "同学们，注意观察实验现象。",
+      "startFrame": 418,
+      "durationFrames": 79,
+      "plateWidth": 616
+    }
+  ]
+}

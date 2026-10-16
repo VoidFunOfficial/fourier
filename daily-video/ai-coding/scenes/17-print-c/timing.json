@@ -1,0 +1,66 @@
+{
+  "id": "17-print-c",
+  "family": "Print",
+  "variant": "c",
+  "goal": "print变为printf，相同输出落入终端",
+  "firstParagraph": 80,
+  "lastParagraph": 83,
+  "durationFrames": 331,
+  "startFrame": 8448,
+  "beats": [
+    {
+      "paragraph": 80,
+      "start": 0.0,
+      "text": "那换成 C 语言呢？"
+    },
+    {
+      "paragraph": 81,
+      "start": 2.0,
+      "text": "你看，是不是长得也差不多？"
+    },
+    {
+      "paragraph": 82,
+      "start": 4.633333333333334,
+      "text": "printf。"
+    },
+    {
+      "paragraph": 83,
+      "start": 5.833333333333333,
+      "text": "虽然比 print 多了个 f，但它也是一个常用的输出函数。"
+    }
+  ],
+  "cues": [
+    {
+      "id": "p080-00",
+      "paragraph": 80,
+      "text": "那换成 C 语言呢？",
+      "startFrame": 0,
+      "durationFrames": 60,
+      "plateWidth": 427
+    },
+    {
+      "id": "p081-00",
+      "paragraph": 81,
+      "text": "你看，是不是长得也差不多？",
+      "startFrame": 60,
+      "durationFrames": 79,
+      "plateWidth": 616
+    },
+    {
+      "id": "p082-00",
+      "paragraph": 82,
+      "text": "printf。",
+      "startFrame": 139,
+      "durationFrames": 36,
+      "plateWidth": 225
+    },
+    {
+      "id": "p083-00",
+      "paragraph": 83,
+      "text": "虽然比 print 多了个 f，但它也是一个常用的输出函数。",
+      "startFrame": 175,
+      "durationFrames": 156,
+      "plateWidth": 1058
+    }
+  ]
+}

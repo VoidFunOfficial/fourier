@@ -1,0 +1,105 @@
+{
+  "id": "40-recap-code",
+  "family": "Recap",
+  "variant": "code",
+  "goal": "三段原文代码逐一回到画面",
+  "firstParagraph": 233,
+  "lastParagraph": 239,
+  "durationFrames": 531,
+  "startFrame": 21004,
+  "beats": [
+    {
+      "paragraph": 233,
+      "start": 0.0,
+      "text": "到这里，我想让你们再看一眼这些代码。"
+    },
+    {
+      "paragraph": 234,
+      "start": 3.7,
+      "text": "还有："
+    },
+    {
+      "paragraph": 235,
+      "start": 4.9,
+      "text": "以及："
+    },
+    {
+      "paragraph": 236,
+      "start": 6.1,
+      "text": "如果我在视频一开始，就把这三段东西扔给你。"
+    },
+    {
+      "paragraph": 237,
+      "start": 10.433333333333334,
+      "text": "你可能觉得，完了，又是代码。"
+    },
+    {
+      "paragraph": 238,
+      "start": 13.066666666666666,
+      "text": "但现在你再看。"
+    },
+    {
+      "paragraph": 239,
+      "start": 14.633333333333333,
+      "text": "是不是至少能读懂个七七八八？"
+    }
+  ],
+  "cues": [
+    {
+      "id": "p233-00",
+      "paragraph": 233,
+      "text": "到这里，我想让你们再看一眼这些代码。",
+      "startFrame": 0,
+      "durationFrames": 111,
+      "plateWidth": 816
+    },
+    {
+      "id": "p234-00",
+      "paragraph": 234,
+      "text": "还有：",
+      "startFrame": 111,
+      "durationFrames": 36,
+      "plateWidth": 216
+    },
+    {
+      "id": "p235-00",
+      "paragraph": 235,
+      "text": "以及：",
+      "startFrame": 147,
+      "durationFrames": 36,
+      "plateWidth": 216
+    },
+    {
+      "id": "p236-00",
+      "paragraph": 236,
+      "text": "如果我在视频一开始，就把这三段东西扔给你。",
+      "startFrame": 183,
+      "durationFrames": 130,
+      "plateWidth": 936
+    },
+    {
+      "id": "p237-00",
+      "paragraph": 237,
+      "text": "你可能觉得，完了，又是代码。",
+      "startFrame": 313,
+      "durationFrames": 79,
+      "plateWidth": 656
+    },
+    {
+      "id": "p238-00",
+      "paragraph": 238,
+      "text": "但现在你再看。",
+      "startFrame": 392,
+      "durationFrames": 47,
+      "plateWidth": 376
+    },
+    {
+      "id": "p239-00",
+      "paragraph": 239,
+      "text": "是不是至少能读懂个七七八八？",
+      "startFrame": 439,
+      "durationFrames": 92,
+      "plateWidth": 656
+    }
+  ]
+}

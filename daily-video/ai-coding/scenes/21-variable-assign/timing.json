@@ -1,0 +1,105 @@
+{
+  "id": "21-variable-assign",
+  "family": "Variable",
+  "variant": "assign",
+  "goal": "18沿赋值方向进入age信息盒",
+  "firstParagraph": 99,
+  "lastParagraph": 105,
+  "durationFrames": 427,
+  "startFrame": 10054,
+  "beats": [
+    {
+      "paragraph": 99,
+      "start": 0.0,
+      "text": "继续。"
+    },
+    {
+      "paragraph": 100,
+      "start": 1.2,
+      "text": "现在我想让电脑记住一个人的年龄。"
+    },
+    {
+      "paragraph": 101,
+      "start": 4.7,
+      "text": "18岁。"
+    },
+    {
+      "paragraph": 102,
+      "start": 5.9,
+      "text": "Python 里面怎么写？"
+    },
+    {
+      "paragraph": 103,
+      "start": 7.7,
+      "text": "age，年龄。"
+    },
+    {
+      "paragraph": 104,
+      "start": 8.9,
+      "text": "等号，18。"
+    },
+    {
+      "paragraph": 105,
+      "start": 10.1,
+      "text": "就是把18这个值，赋给一个叫 age 的名字。"
+    }
+  ],
+  "cues": [
+    {
+      "id": "p099-00",
+      "paragraph": 99,
+      "text": "继续。",
+      "startFrame": 0,
+      "durationFrames": 36,
+      "plateWidth": 216
+    },
+    {
+      "id": "p100-00",
+      "paragraph": 100,
+      "text": "现在我想让电脑记住一个人的年龄。",
+      "startFrame": 36,
+      "durationFrames": 105,
+      "plateWidth": 736
+    },
+    {
+      "id": "p101-00",
+      "paragraph": 101,
+      "text": "18岁。",
+      "startFrame": 141,
+      "durationFrames": 36,
+      "plateWidth": 220
+    },
+    {
+      "id": "p102-00",
+      "paragraph": 102,
+      "text": "Python 里面怎么写？",
+      "startFrame": 177,
+      "durationFrames": 54,
+      "plateWidth": 471
+    },
+    {
+      "id": "p103-00",
+      "paragraph": 103,
+      "text": "age，年龄。",
+      "startFrame": 231,
+      "durationFrames": 36,
+      "plateWidth": 323
+    },
+    {
+      "id": "p104-00",
+      "paragraph": 104,
+      "text": "等号，18。",
+      "startFrame": 267,
+      "durationFrames": 36,
+      "plateWidth": 300
+    },
+    {
+      "id": "p105-00",
+      "paragraph": 105,
+      "text": "就是把18这个值，赋给一个叫 age 的名字。",
+      "startFrame": 303,
+      "durationFrames": 124,
+      "plateWidth": 869
+    }
+  ]
+}

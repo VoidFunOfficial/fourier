@@ -1,0 +1,126 @@
+{
+  "id": "38-function-complex",
+  "family": "Function",
+  "variant": "complex",
+  "goal": "相同接口容纳加法、图像与AI计算",
+  "firstParagraph": 218,
+  "lastParagraph": 225,
+  "durationFrames": 931,
+  "startFrame": 19361,
+  "beats": [
+    {
+      "paragraph": 218,
+      "start": 0.0,
+      "text": "这时候有人可能会说。"
+    },
+    {
+      "paragraph": 219,
+      "start": 2.2,
+      "text": "不是，这么简单的东西也配叫函数？"
+    },
+    {
+      "paragraph": 220,
+      "start": 5.466666666666667,
+      "text": "对啊。"
+    },
+    {
+      "paragraph": 221,
+      "start": 6.666666666666667,
+      "text": "函数可以非常简单，也可以非常复杂。"
+    },
+    {
+      "paragraph": 222,
+      "start": 10.166666666666666,
+      "text": "你可以定义一个函数，专门用来计算两个数的和。"
+    },
+    {
+      "paragraph": 223,
+      "start": 14.733333333333333,
+      "text": "也可以定义一个函数，处理一张图片。"
+    },
+    {
+      "paragraph": 224,
+      "start": 18.233333333333334,
+      "text": "甚至可以封装一个很复杂的 AI 模型调用过程。"
+    },
+    {
+      "paragraph": 225,
+      "start": 22.8,
+      "text": "但对使用它的人来说，可能只需要知道这个函数叫什么、要传什么参数、最后会返回什么。"
+    }
+  ],
+  "cues": [
+    {
+      "id": "p218-00",
+      "paragraph": 218,
+      "text": "这时候有人可能会说。",
+      "startFrame": 0,
+      "durationFrames": 66,
+      "plateWidth": 496
+    },
+    {
+      "id": "p219-00",
+      "paragraph": 219,
+      "text": "不是，这么简单的东西也配叫函数？",
+      "startFrame": 66,
+      "durationFrames": 98,
+      "plateWidth": 736
+    },
+    {
+      "id": "p220-00",
+      "paragraph": 220,
+      "text": "对啊。",
+      "startFrame": 164,
+      "durationFrames": 36,
+      "plateWidth": 216
+    },
+    {
+      "id": "p221-00",
+      "paragraph": 221,
+      "text": "函数可以非常简单，也可以非常复杂。",
+      "startFrame": 200,
+      "durationFrames": 105,
+      "plateWidth": 776
+    },
+    {
+      "id": "p222-00",
+      "paragraph": 222,
+      "text": "你可以定义一个函数，专门用来计算两个数的和。",
+      "startFrame": 305,
+      "durationFrames": 137,
+      "plateWidth": 976
+    },
+    {
+      "id": "p223-00",
+      "paragraph": 223,
+      "text": "也可以定义一个函数，处理一张图片。",
+      "startFrame": 442,
+      "durationFrames": 105,
+      "plateWidth": 776
+    },
+    {
+      "id": "p224-00",
+      "paragraph": 224,
+      "text": "甚至可以封装一个很复杂的 AI 模型调用过程。",
+      "startFrame": 547,
+      "durationFrames": 137,
+      "plateWidth": 916
+    },
+    {
+      "id": "p225-00",
+      "paragraph": 225,
+      "text": "但对使用它的人来说，",
+      "startFrame": 684,
+      "durationFrames": 66,
+      "plateWidth": 496
+    },
+    {
+      "id": "p225-01",
+      "paragraph": 225,
+      "text": "可能只需要知道这个函数叫什么、要传什么参数、最后会返回什么。",
+      "startFrame": 750,
+      "durationFrames": 181,
+      "plateWidth": 1296
+    }
+  ]
+}

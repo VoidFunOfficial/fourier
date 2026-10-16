@@ -1,0 +1,364 @@
+[
+  {
+    "id": "21-variable-assign",
+    "family": "Variable",
+    "variant": "assign",
+    "goal": "18沿赋值方向进入age信息盒",
+    "firstParagraph": 99,
+    "lastParagraph": 105,
+    "durationFrames": 427,
+    "startFrame": 10054,
+    "beats": [
+      {
+        "paragraph": 99,
+        "start": 0.0,
+        "text": "继续。"
+      },
+      {
+        "paragraph": 100,
+        "start": 1.2,
+        "text": "现在我想让电脑记住一个人的年龄。"
+      },
+      {
+        "paragraph": 101,
+        "start": 4.7,
+        "text": "18岁。"
+      },
+      {
+        "paragraph": 102,
+        "start": 5.9,
+        "text": "Python 里面怎么写？"
+      },
+      {
+        "paragraph": 103,
+        "start": 7.7,
+        "text": "age，年龄。"
+      },
+      {
+        "paragraph": 104,
+        "start": 8.9,
+        "text": "等号，18。"
+      },
+      {
+        "paragraph": 105,
+        "start": 10.1,
+        "text": "就是把18这个值，赋给一个叫 age 的名字。"
+      }
+    ],
+    "cues": [
+      {
+        "id": "p099-00",
+        "paragraph": 99,
+        "text": "继续。",
+        "startFrame": 0,
+        "durationFrames": 36,
+        "plateWidth": 216
+      },
+      {
+        "id": "p100-00",
+        "paragraph": 100,
+        "text": "现在我想让电脑记住一个人的年龄。",
+        "startFrame": 36,
+        "durationFrames": 105,
+        "plateWidth": 736
+      },
+      {
+        "id": "p101-00",
+        "paragraph": 101,
+        "text": "18岁。",
+        "startFrame": 141,
+        "durationFrames": 36,
+        "plateWidth": 220
+      },
+      {
+        "id": "p102-00",
+        "paragraph": 102,
+        "text": "Python 里面怎么写？",
+        "startFrame": 177,
+        "durationFrames": 54,
+        "plateWidth": 471
+      },
+      {
+        "id": "p103-00",
+        "paragraph": 103,
+        "text": "age，年龄。",
+        "startFrame": 231,
+        "durationFrames": 36,
+        "plateWidth": 323
+      },
+      {
+        "id": "p104-00",
+        "paragraph": 104,
+        "text": "等号，18。",
+        "startFrame": 267,
+        "durationFrames": 36,
+        "plateWidth": 300
+      },
+      {
+        "id": "p105-00",
+        "paragraph": 105,
+        "text": "就是把18这个值，赋给一个叫 age 的名字。",
+        "startFrame": 303,
+        "durationFrames": 124,
+        "plateWidth": 869
+      }
+    ]
+  },
+  {
+    "id": "22-variable-replace",
+    "family": "Variable",
+    "variant": "replace",
+    "goal": "19替换18，旧值离开，名字保持",
+    "firstParagraph": 106,
+    "lastParagraph": 112,
+    "durationFrames": 773,
+    "startFrame": 10481,
+    "beats": [
+      {
+        "paragraph": 106,
+        "start": 0.0,
+        "text": "这里注意一下。"
+      },
+      {
+        "paragraph": 107,
+        "start": 1.5666666666666667,
+        "text": "编程里面这个等号，跟数学里的等号不是完全一回事。"
+      },
+      {
+        "paragraph": 108,
+        "start": 6.533333333333333,
+        "text": "比如我下一行再写："
+      },
+      {
+        "paragraph": 109,
+        "start": 8.533333333333333,
+        "text": "那 age 对应的值就变成19了。"
+      },
+      {
+        "paragraph": 110,
+        "start": 11.6,
+        "text": "你在数学里不能一会儿说 age 等于18，一会儿又说它等于19，还当成同一组等式。"
+      },
+      {
+        "paragraph": 111,
+        "start": 19.633333333333333,
+        "text": "但程序里可以。"
+      },
+      {
+        "paragraph": 112,
+        "start": 21.2,
+        "text": "因为这里是赋值，不是在证明两个东西永远相等。"
+      }
+    ],
+    "cues": [
+      {
+        "id": "p106-00",
+        "paragraph": 106,
+        "text": "这里注意一下。",
+        "startFrame": 0,
+        "durationFrames": 47,
+        "plateWidth": 376
+      },
+      {
+        "id": "p107-00",
+        "paragraph": 107,
+        "text": "编程里面这个等号，跟数学里的等号不是完全一回事。",
+        "startFrame": 47,
+        "durationFrames": 149,
+        "plateWidth": 1056
+      },
+      {
+        "id": "p108-00",
+        "paragraph": 108,
+        "text": "比如我下一行再写：",
+        "startFrame": 196,
+        "durationFrames": 60,
+        "plateWidth": 456
+      },
+      {
+        "id": "p109-00",
+        "paragraph": 109,
+        "text": "那 age 对应的值就变成19了。",
+        "startFrame": 256,
+        "durationFrames": 92,
+        "plateWidth": 629
+      },
+      {
+        "id": "p110-00",
+        "paragraph": 110,
+        "text": "你在数学里不能一会儿说 age 等于18，",
+        "startFrame": 348,
+        "durationFrames": 117,
+        "plateWidth": 789
+      },
+      {
+        "id": "p110-01",
+        "paragraph": 110,
+        "text": "一会儿又说它等于19，还当成同一组等式。",
+        "startFrame": 465,
+        "durationFrames": 124,
+        "plateWidth": 860
+      },
+      {
+        "id": "p111-00",
+        "paragraph": 111,
+        "text": "但程序里可以。",
+        "startFrame": 589,
+        "durationFrames": 47,
+        "plateWidth": 376
+      },
+      {
+        "id": "p112-00",
+        "paragraph": 112,
+        "text": "因为这里是赋值，不是在证明两个东西永远相等。",
+        "startFrame": 636,
+        "durationFrames": 137,
+        "plateWidth": 976
+      }
+    ]
+  },
+  {
+    "id": "23-variable-names",
+    "family": "Variable",
+    "variant": "names",
+    "goal": "成绩、名字、年龄分别贴上标签",
+    "firstParagraph": 113,
+    "lastParagraph": 122,
+    "durationFrames": 755,
+    "startFrame": 11254,
+    "beats": [
+      {
+        "paragraph": 113,
+        "start": 0.0,
+        "text": "这就叫变量。"
+      },
+      {
+        "paragraph": 114,
+        "start": 1.3666666666666667,
+        "text": "Variable。"
+      },
+      {
+        "paragraph": 115,
+        "start": 2.566666666666667,
+        "text": "你可以把它想成，给一份信息起了个名字。"
+      },
+      {
+        "paragraph": 116,
+        "start": 6.466666666666667,
+        "text": "比如 score 是成绩。"
+      },
+      {
+        "paragraph": 117,
+        "start": 8.266666666666667,
+        "text": "name 是名字。"
+      },
+      {
+        "paragraph": 118,
+        "start": 9.633333333333333,
+        "text": "age 是年龄。"
+      },
+      {
+        "paragraph": 119,
+        "start": 11.0,
+        "text": "以后程序要用到这些信息，就可以通过名字去找。"
+      },
+      {
+        "paragraph": 120,
+        "start": 15.566666666666666,
+        "text": "至于变量放在内存哪里、是什么类型、怎么管理，我们以后再讲。"
+      },
+      {
+        "paragraph": 121,
+        "start": 21.166666666666668,
+        "text": "现在不用管。"
+      },
+      {
+        "paragraph": 122,
+        "start": 22.533333333333335,
+        "text": "你先知道它在干什么就行。"
+      }
+    ],
+    "cues": [
+      {
+        "id": "p113-00",
+        "paragraph": 113,
+        "text": "这就叫变量。",
+        "startFrame": 0,
+        "durationFrames": 41,
+        "plateWidth": 336
+      },
+      {
+        "id": "p114-00",
+        "paragraph": 114,
+        "text": "Variable。",
+        "startFrame": 41,
+        "durationFrames": 36,
+        "plateWidth": 282
+      },
+      {
+        "id": "p115-00",
+        "paragraph": 115,
+        "text": "你可以把它想成，给一份信息起了个名字。",
+        "startFrame": 77,
+        "durationFrames": 117,
+        "plateWidth": 856
+      },
+      {
+        "id": "p116-00",
+        "paragraph": 116,
+        "text": "比如 score 是成绩。",
+        "startFrame": 194,
+        "durationFrames": 54,
+        "plateWidth": 456
+      },
+      {
+        "id": "p117-00",
+        "paragraph": 117,
+        "text": "name 是名字。",
+        "startFrame": 248,
+        "durationFrames": 41,
+        "plateWidth": 367
+      },
+      {
+        "id": "p118-00",
+        "paragraph": 118,
+        "text": "age 是年龄。",
+        "startFrame": 289,
+        "durationFrames": 41,
+        "plateWidth": 334
+      },
+      {
+        "id": "p119-00",
+        "paragraph": 119,
+        "text": "以后程序要用到这些信息，就可以通过名字去找。",
+        "startFrame": 330,
+        "durationFrames": 137,
+        "plateWidth": 976
+      },
+      {
+        "id": "p120-00",
+        "paragraph": 120,
+        "text": "至于变量放在内存哪里、是什么类型、怎么管理，我们以后再讲。",
+        "startFrame": 467,
+        "durationFrames": 168,
+        "plateWidth": 1256
+      },
+      {
+        "id": "p121-00",
+        "paragraph": 121,
+        "text": "现在不用管。",
+        "startFrame": 635,
+        "durationFrames": 41,
+        "plateWidth": 336
+      },
+      {
+        "id": "p122-00",
+        "paragraph": 122,
+        "text": "你先知道它在干什么就行。",
+        "startFrame": 676,
+        "durationFrames": 79,
+        "plateWidth": 576
+      }
+    ]
+  }
+]

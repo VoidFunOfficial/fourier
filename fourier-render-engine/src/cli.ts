@@ -196,9 +196,15 @@ const COMMAND_HELP: Record<CommandName, string> = {
   -o, --output <path>       输出文件（.mp4/.mov/.mkv）
   --overwrite              覆盖已有输出
   --crf <number>           H.264 CRF，0—51，默认 18
-  --preset <name>          x264 preset，默认 medium
+  --preset <name>          x264 preset，显式设置时选择软件编码
+  --video-encoder <name>   libx264（默认）、auto 或 h264_videotoolbox
+  --video-quality <n>      VideoToolbox 质量 1—100，默认 75
+  --ffmpeg-threads <n>     合成线程数，0 使用 FFmpeg 自动配置
   --frame-concurrency <n>  React 帧并发数
   --dom-pages <n>          DOM Timeline page 数（Linux headless 固定为 1）
+  --fast-render            实验性连续捕获（也可 FAST_RENDER=1）
+  --fast-render-speed <n>  渲染时钟倍率（FAST_RENDER_SPEED，默认 4）
+  --no-fast-render         强制确定性逐帧渲染，覆盖环境开关
   --verbose                输出 Scene、节点、缓存和 FFmpeg 的详细追踪
   --no-media-validation    跳过 ffprobe 时长校验
   --keep-temp              保留临时帧
@@ -492,8 +498,14 @@ function parseRender(args: string[], ai: boolean): CliInvocation {
     overwrite: { type: "boolean" },
     crf: { type: "string" },
     preset: { type: "string" },
+    "video-encoder": { type: "string" },
+    "video-quality": { type: "string" },
+    "ffmpeg-threads": { type: "string" },
     "frame-concurrency": { type: "string" },
     "dom-pages": { type: "string" },
+    "fast-render": { type: "boolean" },
+    "fast-render-speed": { type: "string" },
+    "no-fast-render": { type: "boolean" },
     verbose: { type: "boolean" },
     "keep-temp": { type: "boolean" },
     ...MEDIA_OPTIONS,
@@ -501,6 +513,9 @@ function parseRender(args: string[], ai: boolean): CliInvocation {
   });
   if (helpRequested(parsed.values)) return { kind: "help", ai, target: "render" };
   const project = oneProject("render", parsed.positionals);
+  if (parsed.values["fast-render"] && parsed.values["no-fast-render"]) {
+    throw usageError("--fast-render 与 --no-fast-render 不能同时使用", "render");
+  }
   const outputSource = parsed.values.output;
   if (typeof outputSource !== "string") {
     throw usageError("render 必须通过 -o/--output 指定输出文件", "render");
@@ -522,6 +537,17 @@ function parseRender(args: string[], ai: boolean): CliInvocation {
     { integer: true, minimum: 1 },
   );
   const tts = ttsOptions(parsed.values, "render");
+  const videoEncoder = parsed.values["video-encoder"];
+  if (videoEncoder !== undefined && videoEncoder !== "auto" && videoEncoder !== "libx264" && videoEncoder !== "h264_videotoolbox") {
+    throw usageError("--video-encoder 必须是 auto、libx264 或 h264_videotoolbox", "render");
+  }
+  const videoQuality = numberValue(parsed.values["video-quality"] as string | undefined, "--video-quality", "render", { minimum: 1, maximum: 100 });
+  const ffmpegThreads = numberValue(parsed.values["ffmpeg-threads"] as string | undefined, "--ffmpeg-threads", "render", { integer: true, minimum: 0, maximum: 256 });
+  const speedSource = parsed.values["fast-render-speed"] as string | undefined;
+  const fastRenderSpeed = speedSource === undefined ? undefined : Number(speedSource);
+  if (fastRenderSpeed !== undefined && (!Number.isFinite(fastRenderSpeed) || fastRenderSpeed <= 0)) {
+    throw usageError("--fast-render-speed 必须是有限正数", "render");
+  }
   return {
     kind: "render",
     ai,
@@ -529,6 +555,12 @@ function parseRender(args: string[], ai: boolean): CliInvocation {
     project,
     options: {
       output: resolve(outputSource),
+      ...(videoEncoder === undefined ? {} : { videoEncoder }),
+      ...(videoQuality === undefined ? {} : { videoQuality }),
+      ...(ffmpegThreads === undefined ? {} : { ffmpegThreads }),
+      ...(parsed.values["no-fast-render"] ? { fastRender: false }
+        : parsed.values["fast-render"] ? { fastRender: true } : {}),
+      ...(fastRenderSpeed === undefined ? {} : { fastRenderSpeed }),
       overwrite: parsed.values.overwrite === true,
       validateMedia: parsed.values["no-media-validation"] !== true,
       keepTemporaryFiles: parsed.values["keep-temp"] === true,

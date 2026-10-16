@@ -191,8 +191,9 @@ export class VisualCache {
     projectRoot: string,
     diagnostics: DiagnosticTarget = {},
     persistent = true,
+    namespace = "",
   ) {
-    this.#root = join(resolve(projectRoot), ".render-cache", "visuals", "v1");
+    this.#root = join(resolve(projectRoot), ".render-cache", "visuals", "v1", namespace);
     this.#diagnostics = diagnostics;
     this.#persistent = persistent;
   }

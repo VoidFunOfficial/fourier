@@ -1,0 +1,118 @@
+{
+  "id": "15-print-python",
+  "family": "Print",
+  "variant": "python",
+  "goal": "拆开print与Hello World，送到终端",
+  "firstParagraph": 64,
+  "lastParagraph": 71,
+  "durationFrames": 498,
+  "startFrame": 7226,
+  "beats": [
+    {
+      "paragraph": 64,
+      "start": 0.0,
+      "text": "这句话应该很多人都见过。"
+    },
+    {
+      "paragraph": 65,
+      "start": 2.6333333333333333,
+      "text": "学编程的经典第一句。"
+    },
+    {
+      "paragraph": 66,
+      "start": 4.833333333333333,
+      "text": "但今天咱们不写它，咱们翻译它。"
+    },
+    {
+      "paragraph": 67,
+      "start": 7.9,
+      "text": "print。"
+    },
+    {
+      "paragraph": 68,
+      "start": 9.1,
+      "text": "打印。"
+    },
+    {
+      "paragraph": 69,
+      "start": 10.3,
+      "text": "Hello World。"
+    },
+    {
+      "paragraph": 70,
+      "start": 11.5,
+      "text": "你好，世界。"
+    },
+    {
+      "paragraph": 71,
+      "start": 12.7,
+      "text": "所以它就是让电脑把 Hello World 输出出来。"
+    }
+  ],
+  "cues": [
+    {
+      "id": "p064-00",
+      "paragraph": 64,
+      "text": "这句话应该很多人都见过。",
+      "startFrame": 0,
+      "durationFrames": 79,
+      "plateWidth": 576
+    },
+    {
+      "id": "p065-00",
+      "paragraph": 65,
+      "text": "学编程的经典第一句。",
+      "startFrame": 79,
+      "durationFrames": 66,
+      "plateWidth": 496
+    },
+    {
+      "id": "p066-00",
+      "paragraph": 66,
+      "text": "但今天咱们不写它，咱们翻译它。",
+      "startFrame": 145,
+      "durationFrames": 92,
+      "plateWidth": 696
+    },
+    {
+      "id": "p067-00",
+      "paragraph": 67,
+      "text": "print。",
+      "startFrame": 237,
+      "durationFrames": 36,
+      "plateWidth": 214
+    },
+    {
+      "id": "p068-00",
+      "paragraph": 68,
+      "text": "打印。",
+      "startFrame": 273,
+      "durationFrames": 36,
+      "plateWidth": 216
+    },
+    {
+      "id": "p069-00",
+      "paragraph": 69,
+      "text": "Hello World。",
+      "startFrame": 309,
+      "durationFrames": 36,
+      "plateWidth": 342
+    },
+    {
+      "id": "p070-00",
+      "paragraph": 70,
+      "text": "你好，世界。",
+      "startFrame": 345,
+      "durationFrames": 36,
+      "plateWidth": 336
+    },
+    {
+      "id": "p071-00",
+      "paragraph": 71,
+      "text": "所以它就是让电脑把 Hello World 输出出来。",
+      "startFrame": 381,
+      "durationFrames": 117,
+      "plateWidth": 884
+    }
+  ]
+}

@@ -16,6 +16,8 @@
   "files": [
     "src/",
     "benchmark/benchmark.ts",
+    "benchmark/fast-render.ts",
+    "benchmark/ffmpeg-composite.tsx",
     "benchmark/fixtures/",
     "benchmark/README.md",
     "README.md"
@@ -38,10 +40,14 @@
     "inspect": "bun run src/cli.ts inspect",
     "benchmark": "bun run src/cli.ts benchmark",
     "benchmark:dom": "bun run benchmark/dom-timeline.ts",
+    "benchmark:fast": "bun run benchmark/fast-render.ts",
+    "benchmark:ffmpeg": "bun run benchmark/ffmpeg-composite.tsx",
     "typecheck": "bunx tsc --noEmit",
     "test": "bun test",
     "prepack": "bun run typecheck && bun test && bun run browser:check && bun run test:dom",
     "test:integration": "RUN_FFMPEG_TESTS=1 RUN_DOM_TESTS=1 bun test tests/ffmpeg.test.tsx tests/preview.integration.test.tsx",
+    "test:fast": "RUN_FFMPEG_TESTS=1 RUN_DOM_TESTS=1 bun test tests/fast-render.integration.test.ts",
+    "test:ffmpeg": "RUN_FFMPEG_TESTS=1 bun test tests/ffmpeg-encoding.test.ts tests/ffmpeg.test.tsx tests/ffmpeg-composite.integration.test.tsx",
     "browser:install": "bunx playwright install chromium",
     "browser:install:linux": "bunx playwright install --with-deps chromium",
     "browser:check": "bun run scripts/check-browser.ts",

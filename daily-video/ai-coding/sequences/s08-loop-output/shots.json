@@ -1,0 +1,173 @@
+[
+  {
+    "id": "33-loop-output",
+    "family": "Loop",
+    "variant": "output",
+    "goal": "名单逐人输出至终端",
+    "firstParagraph": 189,
+    "lastParagraph": 194,
+    "durationFrames": 406,
+    "startFrame": 17168,
+    "beats": [
+      {
+        "paragraph": 189,
+        "start": 0.0,
+        "text": "那比如我们写："
+      },
+      {
+        "paragraph": 190,
+        "start": 1.5666666666666667,
+        "text": "它干什么？"
+      },
+      {
+        "paragraph": 191,
+        "start": 2.7666666666666666,
+        "text": "把名单里的学生一个一个输出出来。"
+      },
+      {
+        "paragraph": 192,
+        "start": 6.266666666666667,
+        "text": "假设名单里有张三、李四、王五。"
+      },
+      {
+        "paragraph": 193,
+        "start": 9.1,
+        "text": "那它就依次输出张三、李四、王五。"
+      },
+      {
+        "paragraph": 194,
+        "start": 12.166666666666666,
+        "text": "就这么回事。"
+      }
+    ],
+    "cues": [
+      {
+        "id": "p189-00",
+        "paragraph": 189,
+        "text": "那比如我们写：",
+        "startFrame": 0,
+        "durationFrames": 47,
+        "plateWidth": 376
+      },
+      {
+        "id": "p190-00",
+        "paragraph": 190,
+        "text": "它干什么？",
+        "startFrame": 47,
+        "durationFrames": 36,
+        "plateWidth": 296
+      },
+      {
+        "id": "p191-00",
+        "paragraph": 191,
+        "text": "把名单里的学生一个一个输出出来。",
+        "startFrame": 83,
+        "durationFrames": 105,
+        "plateWidth": 736
+      },
+      {
+        "id": "p192-00",
+        "paragraph": 192,
+        "text": "假设名单里有张三、李四、王五。",
+        "startFrame": 188,
+        "durationFrames": 85,
+        "plateWidth": 696
+      },
+      {
+        "id": "p193-00",
+        "paragraph": 193,
+        "text": "那它就依次输出张三、李四、王五。",
+        "startFrame": 273,
+        "durationFrames": 92,
+        "plateWidth": 736
+      },
+      {
+        "id": "p194-00",
+        "paragraph": 194,
+        "text": "就这么回事。",
+        "startFrame": 365,
+        "durationFrames": 41,
+        "plateWidth": 336
+      }
+    ]
+  },
+  {
+    "id": "34-loop-thousand",
+    "family": "Loop",
+    "variant": "thousand",
+    "goal": "名单扩为千人，循环保持一份，拒绝千次复制",
+    "firstParagraph": 195,
+    "lastParagraph": 199,
+    "durationFrames": 573,
+    "startFrame": 17574,
+    "beats": [
+      {
+        "paragraph": 195,
+        "start": 0.0,
+        "text": "如果名单有1000个人，它就处理1000个人。"
+      },
+      {
+        "paragraph": 196,
+        "start": 3.9,
+        "text": "不用你把 print 复制1000遍。"
+      },
+      {
+        "paragraph": 197,
+        "start": 6.533333333333333,
+        "text": "所以你看，这些语法为什么会存在？"
+      },
+      {
+        "paragraph": 198,
+        "start": 9.8,
+        "text": "因为我们确实需要计算机重复做事情。"
+      },
+      {
+        "paragraph": 199,
+        "start": 13.5,
+        "text": "而不是某个程序员闲得没事，非要发明个 for 来折磨大学生。"
+      }
+    ],
+    "cues": [
+      {
+        "id": "p195-00",
+        "paragraph": 195,
+        "text": "如果名单有1000个人，它就处理1000个人。",
+        "startFrame": 0,
+        "durationFrames": 117,
+        "plateWidth": 874
+      },
+      {
+        "id": "p196-00",
+        "paragraph": 196,
+        "text": "不用你把 print 复制1000遍。",
+        "startFrame": 117,
+        "durationFrames": 79,
+        "plateWidth": 604
+      },
+      {
+        "id": "p197-00",
+        "paragraph": 197,
+        "text": "所以你看，这些语法为什么会存在？",
+        "startFrame": 196,
+        "durationFrames": 98,
+        "plateWidth": 736
+      },
+      {
+        "id": "p198-00",
+        "paragraph": 198,
+        "text": "因为我们确实需要计算机重复做事情。",
+        "startFrame": 294,
+        "durationFrames": 111,
+        "plateWidth": 776
+      },
+      {
+        "id": "p199-00",
+        "paragraph": 199,
+        "text": "而不是某个程序员闲得没事，非要发明个 for 来折磨大学生。",
+        "startFrame": 405,
+        "durationFrames": 168,
+        "plateWidth": 1165
+      }
+    ]
+  }
+]

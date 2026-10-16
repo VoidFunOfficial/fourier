@@ -1,0 +1,92 @@
+{
+  "id": "33-loop-output",
+  "family": "Loop",
+  "variant": "output",
+  "goal": "名单逐人输出至终端",
+  "firstParagraph": 189,
+  "lastParagraph": 194,
+  "durationFrames": 406,
+  "startFrame": 17168,
+  "beats": [
+    {
+      "paragraph": 189,
+      "start": 0.0,
+      "text": "那比如我们写："
+    },
+    {
+      "paragraph": 190,
+      "start": 1.5666666666666667,
+      "text": "它干什么？"
+    },
+    {
+      "paragraph": 191,
+      "start": 2.7666666666666666,
+      "text": "把名单里的学生一个一个输出出来。"
+    },
+    {
+      "paragraph": 192,
+      "start": 6.266666666666667,
+      "text": "假设名单里有张三、李四、王五。"
+    },
+    {
+      "paragraph": 193,
+      "start": 9.1,
+      "text": "那它就依次输出张三、李四、王五。"
+    },
+    {
+      "paragraph": 194,
+      "start": 12.166666666666666,
+      "text": "就这么回事。"
+    }
+  ],
+  "cues": [
+    {
+      "id": "p189-00",
+      "paragraph": 189,
+      "text": "那比如我们写：",
+      "startFrame": 0,
+      "durationFrames": 47,
+      "plateWidth": 376
+    },
+    {
+      "id": "p190-00",
+      "paragraph": 190,
+      "text": "它干什么？",
+      "startFrame": 47,
+      "durationFrames": 36,
+      "plateWidth": 296
+    },
+    {
+      "id": "p191-00",
+      "paragraph": 191,
+      "text": "把名单里的学生一个一个输出出来。",
+      "startFrame": 83,
+      "durationFrames": 105,
+      "plateWidth": 736
+    },
+    {
+      "id": "p192-00",
+      "paragraph": 192,
+      "text": "假设名单里有张三、李四、王五。",
+      "startFrame": 188,
+      "durationFrames": 85,
+      "plateWidth": 696
+    },
+    {
+      "id": "p193-00",
+      "paragraph": 193,
+      "text": "那它就依次输出张三、李四、王五。",
+      "startFrame": 273,
+      "durationFrames": 92,
+      "plateWidth": 736
+    },
+    {
+      "id": "p194-00",
+      "paragraph": 194,
+      "text": "就这么回事。",
+      "startFrame": 365,
+      "durationFrames": 41,
+      "plateWidth": 336
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "id": "06-ai-web",
+  "family": "AI",
+  "variant": "web",
+  "goal": "自然语言变成可见网页，与括号争执切换",
+  "firstParagraph": 20,
+  "lastParagraph": 23,
+  "durationFrames": 507,
+  "startFrame": 2356,
+  "beats": [
+    {
+      "paragraph": 20,
+      "start": 0.0,
+      "text": "尤其现在都2026年了。"
+    },
+    {
+      "paragraph": 21,
+      "start": 2.2,
+      "text": "你打开 AI，跟它说帮我做一个网页，可能一会儿就给你生成出来了。"
+    },
+    {
+      "paragraph": 22,
+      "start": 8.766666666666667,
+      "text": "结果回到课堂，咱们还在研究 Hello World 后面到底应该加几个括号。"
+    },
+    {
+      "paragraph": 23,
+      "start": 15.1,
+      "text": "这就有点抽象了。"
+    }
+  ],
+  "cues": [
+    {
+      "id": "p020-00",
+      "paragraph": 20,
+      "text": "尤其现在都2026年了。",
+      "startFrame": 0,
+      "durationFrames": 66,
+      "plateWidth": 505
+    },
+    {
+      "id": "p021-00",
+      "paragraph": 21,
+      "text": "你打开 AI，跟它说帮我做一个网页，",
+      "startFrame": 66,
+      "durationFrames": 105,
+      "plateWidth": 745
+    },
+    {
+      "id": "p021-01",
+      "paragraph": 21,
+      "text": "可能一会儿就给你生成出来了。",
+      "startFrame": 171,
+      "durationFrames": 92,
+      "plateWidth": 656
+    },
+    {
+      "id": "p022-00",
+      "paragraph": 22,
+      "text": "结果回到课堂，",
+      "startFrame": 263,
+      "durationFrames": 47,
+      "plateWidth": 376
+    },
+    {
+      "id": "p022-01",
+      "paragraph": 22,
+      "text": "咱们还在研究 Hello World 后面到底应该加几个括号。",
+      "startFrame": 310,
+      "durationFrames": 143,
+      "plateWidth": 1044
+    },
+    {
+      "id": "p023-00",
+      "paragraph": 23,
+      "text": "这就有点抽象了。",
+      "startFrame": 453,
+      "durationFrames": 54,
+      "plateWidth": 416
+    }
+  ]
+}

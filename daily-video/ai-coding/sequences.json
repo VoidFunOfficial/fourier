@@ -1,0 +1,149 @@
+[
+  {
+    "id": "s01-opening",
+    "src": "sequences/s01-opening",
+    "durationFrames": 2356,
+    "shots": [
+      "01-archive-intro",
+      "02-archive-lab",
+      "03-reaction-noise",
+      "04-archive-ppt",
+      "05-reaction-archaeology"
+    ]
+  },
+  {
+    "id": "s02-invitation",
+    "src": "sequences/s02-invitation",
+    "durationFrames": 2132,
+    "shots": [
+      "06-ai-web",
+      "07-intro-audience",
+      "08-intro-read",
+      "09-intro-fear"
+    ]
+  },
+  {
+    "id": "s03-language",
+    "src": "sequences/s03-language",
+    "durationFrames": 2738,
+    "shots": [
+      "10-language-human",
+      "11-language-machine",
+      "12-average-sum",
+      "13-average-pipeline",
+      "14-language-languages"
+    ]
+  },
+  {
+    "id": "s04-output",
+    "src": "sequences/s04-output",
+    "durationFrames": 2828,
+    "shots": [
+      "15-print-python",
+      "16-print-syntax",
+      "17-print-c",
+      "18-print-javascript",
+      "19-print-compare",
+      "20-reaction-history"
+    ]
+  },
+  {
+    "id": "s05-variables",
+    "src": "sequences/s05-variables",
+    "durationFrames": 1955,
+    "shots": [
+      "21-variable-assign",
+      "22-variable-replace",
+      "23-variable-names"
+    ]
+  },
+  {
+    "id": "s06-conditions",
+    "src": "sequences/s06-conditions",
+    "durationFrames": 2825,
+    "shots": [
+      "24-branch-if",
+      "25-branch-true",
+      "26-branch-else",
+      "27-branch-indent",
+      "28-branch-read"
+    ]
+  },
+  {
+    "id": "s07-loop-model",
+    "src": "sequences/s07-loop-model",
+    "durationFrames": 2334,
+    "shots": [
+      "29-loop-words",
+      "30-loop-homework",
+      "31-loop-repeat",
+      "32-loop-collections"
+    ]
+  },
+  {
+    "id": "s08-loop-output",
+    "src": "sequences/s08-loop-output",
+    "durationFrames": 979,
+    "shots": [
+      "33-loop-output",
+      "34-loop-thousand"
+    ]
+  },
+  {
+    "id": "s09-functions",
+    "src": "sequences/s09-functions",
+    "durationFrames": 2857,
+    "shots": [
+      "35-function-define",
+      "36-function-hello",
+      "37-function-call",
+      "38-function-complex",
+      "39-function-camera"
+    ]
+  },
+  {
+    "id": "s10-recap",
+    "src": "sequences/s10-recap",
+    "durationFrames": 1407,
+    "shots": [
+      "40-recap-code",
+      "41-recap-meaning"
+    ]
+  },
+  {
+    "id": "s11-ai-generation",
+    "src": "sequences/s11-ai-generation",
+    "durationFrames": 1749,
+    "shots": [
+      "42-ai-before",
+      "43-ai-prompt",
+      "44-reaction-broken"
+    ]
+  },
+  {
+    "id": "s12-ai-review",
+    "src": "sequences/s12-ai-review",
+    "durationFrames": 1120,
+    "shots": [
+      "45-ai-review",
+      "46-ai-boundary"
+    ]
+  },
+  {
+    "id": "s13-practice",
+    "src": "sequences/s13-practice",
+    "durationFrames": 1925,
+    "shots": [
+      "47-intro-start",
+      "48-recap-practice"
+    ]
+  },
+  {
+    "id": "s14-system",
+    "src": "sequences/s14-system",
+    "durationFrames": 950,
+    "shots": [
+      "49-outro-system"
+    ]
+  }
+]

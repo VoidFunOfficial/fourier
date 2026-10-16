@@ -32,6 +32,51 @@ Fourier optimizes around the structure of the video project rather than treating
 
 The performance model depends on determinism. Cache entries include content hashes and render-profile information, are validated before use, and are rebuilt when their identity or integrity no longer matches. The result is faster iteration without silently accepting stale pixels.
 
+## Execution mode
+
+Secure execution is enabled by default. For trusted local projects, set `FOURIER_SECURE_EXECUTION=0` before starting the CLI, HTTP server, or Fourier Cut:
+
+```bash
+FOURIER_SECURE_EXECUTION=0 bun run src/cli.ts validate /path/to/project/main.tsx
+```
+
+This runs project declarations and artifact inspection in native workers with the current user's permissions, bypassing the Chromium evaluator and its queue/time/CPU/memory limits. Source/import and wire-format checks, cancellation, and normal rendering remain active. HTTP job workers inherit the setting. `false` and `off` also disable it; unset the variable or use `1` to restore the default. DOM/Shader rendering still uses Chromium.
+
+## Experimental FAST_RENDER
+
+```bash
+FAST_RENDER=1 FAST_RENDER_SPEED=8 fourier render main.tsx -o output.mp4
+# Equivalent explicit options:
+fourier render main.tsx -o output.mp4 --fast-render --fast-render-speed 8
+```
+
+`FAST_RENDER` is off by default. `FAST_RENDER_SPEED` controls the accelerated browser clock and defaults to `4`; it accepts a finite positive number. This is a clock multiplier, not a promise of the same end-to-end speedup. Higher values finish capture sooner but can skip more intermediate animation states. The output retains the project's resolution, FPS, frame count, duration and audio timeline.
+
+Dynamic React layers use continuous PNG compositor capture with a real-time clock, instead of a deterministic seek/screenshot/check transaction for every output frame. Missed frames hold the previous captured image; the first and last frames are captured explicitly. PNG alpha is preserved. Motion/Shader inputs that require per-frame subject updates or video projections use a faster snapshot compatibility path. Static layers still reuse one image. Preview/testing remain deterministic.
+
+The JS API and `POST /v1/render` accept `fastRender: true` and `fastRenderSpeed: 8`; `renderVisualArtifactVideo()` accepts the same options. Explicit values override the environment. Use `--no-fast-render` or `fastRender: false` to override an enabled environment switch. A server inherits both environment variables into render workers. Embedded browser media must support the selected playback rate.
+
+Fast and deterministic output have separate visual/module caches; changing the clock multiplier also changes the fast cache identity. The render manifest records `renderMode` and `fastRenderSpeed`. When using libx264, the default fast preset is `ultrafast`, overridable with `--preset`; output size may increase. Speed benefits depend on DOM cost, encoding, cached content and project structure.
+
+Run `bun run benchmark:fast --iterations 2` for a cold-cache, alternating-order comparison using the same encoder preset, with frame-count and duration verification. See [the benchmark instructions](benchmark/README.md).
+
+## macOS / Apple Silicon composition
+
+Project exports retain libx264 and their original CRF/preset by default; filter optimizations apply automatically. In the measured M5 Pro layered fixture, optimized software and hardware encoding were close, with software faster at 4K, so hardware remains optional. Select `videoEncoder: "auto"` to try VideoToolbox H.264 on Apple Silicon and use libx264 elsewhere. Auto falls back to libx264 with a diagnostic when hardware is unavailable; explicitly selected hardware reports failures instead. Odd canvas dimensions select libx264 in auto mode and retain their original size. This is independent of `FAST_RENDER` and does not skip composition frames.
+
+```bash
+fourier render main.tsx -o output.mp4
+FOURIER_VIDEO_ENCODER=auto fourier render main.tsx -o output.mp4
+fourier render main.tsx -o output.mp4 --video-encoder h264_videotoolbox --video-quality 80
+FOURIER_VIDEO_ENCODER=libx264 fourier render main.tsx -o output.mp4
+```
+
+`--video-quality` / `videoQuality` is VideoToolbox's separate 1–100 quality scale (default 75, higher is better), not an x264 CRF equivalent. Explicit `--crf` or `--preset` selects libx264 in auto mode; those controls cannot be combined with forced hardware encoding. Hardware quality and compression differ from x264. Intermediate modules continue to use qtrle with alpha.
+
+Constant opacity uses an alpha lookup table, ordinary video avoids RGB/YUV round trips, and normal Scene/Template layers overlay directly onto the parent canvas. Simple filter graphs use eight threads on Apple Silicon; graphs containing per-pixel expressions retain FFmpeg's automatic thread selection. Override with `--ffmpeg-threads` / `ffmpegThreads` or `FOURIER_FFMPEG_THREADS` (0 means FFmpeg auto). `renderProject()` and `POST /v1/render` support `videoEncoder`, `videoQuality`, and `ffmpegThreads`; workers inherit both `FOURIER_` environment variables. Explicit options take precedence. These controls apply to project composition; standalone artifact exports retain their existing encoder options.
+
+Run `bun run benchmark:ffmpeg --directory /tmp/fourier-ffmpeg-benchmark --iterations 3` to measure composition separately, or add `--scale 2` for 4K. The report validates dimensions, frame count, FPS, video and audio duration, and separates filter improvements from hardware encoding gains.
+
 ## Project entry point
 
 Every video project uses `main.tsx` as its entry point:

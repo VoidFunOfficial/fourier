@@ -1,0 +1,40 @@
+{
+  "id": "03-reaction-noise",
+  "family": "Reaction",
+  "variant": "noise",
+  "goal": "放大噪点与困惑小鸭反应",
+  "firstParagraph": 7,
+  "lastParagraph": 8,
+  "durationFrames": 178,
+  "startFrame": 811,
+  "beats": [
+    {
+      "paragraph": 7,
+      "start": 0.0,
+      "text": "我观察什么？"
+    },
+    {
+      "paragraph": 8,
+      "start": 1.3666666666666667,
+      "text": "我连哪个是实验现象，哪个是视频噪点都分不清。"
+    }
+  ],
+  "cues": [
+    {
+      "id": "p007-00",
+      "paragraph": 7,
+      "text": "我观察什么？",
+      "startFrame": 0,
+      "durationFrames": 41,
+      "plateWidth": 336
+    },
+    {
+      "id": "p008-00",
+      "paragraph": 8,
+      "text": "我连哪个是实验现象，哪个是视频噪点都分不清。",
+      "startFrame": 41,
+      "durationFrames": 137,
+      "plateWidth": 976
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "id": "07-intro-audience",
+  "family": "Intro",
+  "variant": "audience",
+  "goal": "小鸭、代码和用户目标建立联系",
+  "firstParagraph": 24,
+  "lastParagraph": 27,
+  "durationFrames": 680,
+  "startFrame": 2863,
+  "beats": [
+    {
+      "paragraph": 24,
+      "start": 0.0,
+      "text": "所以我想做这么一个系列。"
+    },
+    {
+      "paragraph": 25,
+      "start": 2.6333333333333333,
+      "text": "叫 AI 时代的 Programming。"
+    },
+    {
+      "paragraph": 26,
+      "start": 4.633333333333334,
+      "text": "就给那些完全没接触过编程，或者学过一点 C 语言、Python，但是到现在也不知道自己到底学了个什么的同学看。"
+    },
+    {
+      "paragraph": 27,
+      "start": 15.266666666666667,
+      "text": "而且我觉得，AI 时代最适合零基础的编程入门方式，跟以前真的不太一样了。"
+    }
+  ],
+  "cues": [
+    {
+      "id": "p024-00",
+      "paragraph": 24,
+      "text": "所以我想做这么一个系列。",
+      "startFrame": 0,
+      "durationFrames": 79,
+      "plateWidth": 576
+    },
+    {
+      "id": "p025-00",
+      "paragraph": 25,
+      "text": "叫 AI 时代的 Programming。",
+      "startFrame": 79,
+      "durationFrames": 60,
+      "plateWidth": 606
+    },
+    {
+      "id": "p026-00",
+      "paragraph": 26,
+      "text": "就给那些完全没接触过编程，",
+      "startFrame": 139,
+      "durationFrames": 85,
+      "plateWidth": 616
+    },
+    {
+      "id": "p026-01",
+      "paragraph": 26,
+      "text": "或者学过一点 C 语言、Python，",
+      "startFrame": 224,
+      "durationFrames": 85,
+      "plateWidth": 671
+    },
+    {
+      "id": "p026-02",
+      "paragraph": 26,
+      "text": "但是到现在也不知道自己到底学了个什么的同学看。",
+      "startFrame": 309,
+      "durationFrames": 149,
+      "plateWidth": 1016
+    },
+    {
+      "id": "p027-00",
+      "paragraph": 27,
+      "text": "而且我觉得，AI 时代最适合零基础的编程入门方式，",
+      "startFrame": 458,
+      "durationFrames": 149,
+      "plateWidth": 1025
+    },
+    {
+      "id": "p027-01",
+      "paragraph": 27,
+      "text": "跟以前真的不太一样了。",
+      "startFrame": 607,
+      "durationFrames": 73,
+      "plateWidth": 536
+    }
+  ]
+}

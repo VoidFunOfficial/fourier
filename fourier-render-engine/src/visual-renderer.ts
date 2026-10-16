@@ -50,6 +50,8 @@ import {
 import type { CompiledVisualArtifact, DynamicSubjectProvider } from "./artifact-compiler.ts";
 import {
   DOM_RENDER_PROFILE,
+  fastRenderProfile,
+  resolveFastRenderSpeed,
   LEGACY_RENDER_PROFILE,
   type RenderProfile,
 } from "./render-profile.ts";
@@ -107,6 +109,7 @@ export interface PreparedTimelineArtifact {
 function timelineArtifactRecord(
   nodeId: string,
   artifact: CompiledVisualArtifact,
+  runtime?: VisualTimelineRuntime,
 ): PreparedTimelineArtifact {
   if (
     !isSupportedSdkAbiVersion(artifact.sdkAbiVersion) ||
@@ -123,7 +126,7 @@ function timelineArtifactRecord(
     renderer,
     snapshotId: artifact.snapshotId,
     dependencyDigest: artifact.dependencyDigest,
-    profile: artifact.renderProfile,
+    profile: runtime?.fastRender ? fastRenderProfile(runtime.fastRenderSpeed) : artifact.renderProfile,
   });
 }
 
@@ -150,6 +153,8 @@ type PreparedMotionSubject =
   | PreparedTextMotionSubject;
 
 interface PrepareOptions {
+  fastRender?: boolean;
+  fastRenderSpeed?: number;
   temporaryDirectory: string;
   ffmpegPath?: string;
   frameConcurrency?: number;
@@ -830,7 +835,7 @@ async function renderReactNode(
         seed,
       }),
     );
-    const pageCount = metadata.static === true
+    const pageCount = metadata.static === true || runtime.fastRender
       ? 1
       : Math.min(
           node.durationFrames,
@@ -863,9 +868,25 @@ async function renderReactNode(
         await Bun.write(staticPath, result.png);
         onFrame(node.durationFrames, "static");
         return {
-          timelineArtifact: timelineArtifactRecord(node.id, compiled),
+          timelineArtifact: timelineArtifactRecord(node.id, compiled, runtime),
           staticPath,
         };
+      }
+      if (first.captureFrames !== undefined) {
+        const statistics = await first.captureFrames({
+          frameCount: node.durationFrames,
+          ...(signal === undefined ? {} : { signal }),
+          onFrame: async (frame, png) => {
+            await Bun.write(join(outputDirectory, frameFileName(frame)), png);
+            onFrame();
+          },
+        });
+        emitDiagnostic(diagnosticTarget, {
+          phase: "preparing", scope: `${scope}/fast-render`, status: "complete",
+          message: "FAST_RENDER 连续捕获完成，输出保持原帧率与时长",
+          details: { ...statistics, totalFrames: node.durationFrames },
+        });
+        return { timelineArtifact: timelineArtifactRecord(node.id, compiled, runtime) };
       }
       await runPool(node.durationFrames, instances.length, async (localFrame, workerIndex) => {
         const instance = instances[workerIndex];
@@ -877,7 +898,7 @@ async function renderReactNode(
         await Bun.write(join(outputDirectory, frameFileName(localFrame)), result.png);
         onFrame();
       }, signal);
-      return { timelineArtifact: timelineArtifactRecord(node.id, compiled) };
+      return { timelineArtifact: timelineArtifactRecord(node.id, compiled, runtime) };
     } finally {
       await Promise.allSettled(instances.map((instance) => instance.close()));
     }
@@ -1431,7 +1452,7 @@ async function renderDomMotionSamples(
   } finally {
     if (ownsRuntime) await runtime.close();
   }
-  return timelineArtifactRecord(motion.id, compiled);
+  return timelineArtifactRecord(motion.id, compiled, runtime);
 }
 
 async function renderSparseVisualBeforeShaders(
@@ -1800,7 +1821,7 @@ async function renderShaderNode(
   } finally {
     await Promise.allSettled(instances.map((instance) => instance.close()));
   }
-  return timelineArtifactRecord(shader.id, compiled);
+  return timelineArtifactRecord(shader.id, compiled, runtime);
 }
 
 interface RenderedFfmpegVideoMotion {
@@ -1978,7 +1999,7 @@ async function renderFfmpegVideoMotion(
     },
   );
   return Object.freeze({
-    timelineArtifact: timelineArtifactRecord(motion.id, compiled),
+    timelineArtifact: timelineArtifactRecord(motion.id, compiled, runtime),
     projections: Object.freeze(projections),
     maskPath: join(maskDirectory, "%08d.png"),
   });
@@ -2359,6 +2380,11 @@ export async function prepareGeneratedVisuals(
   project: ResolvedProject,
   options: PrepareOptions,
 ): Promise<Map<string, PreparedVisual>> {
+  const fastRender = options.fastRender ?? options.timelineRuntime?.fastRender ?? false;
+  const fastRenderSpeed = resolveFastRenderSpeed(options.fastRenderSpeed ?? options.timelineRuntime?.fastRenderSpeed, fastRender ? process.env.FAST_RENDER_SPEED : "");
+  if (options.timelineRuntime !== undefined && (options.timelineRuntime.fastRender !== fastRender || options.timelineRuntime.fastRenderSpeed !== fastRenderSpeed)) {
+    fail("INVALID_RENDER_OPTION", "fastRender 与共享 timelineRuntime 模式不一致");
+  }
   const svgNodes = project.nodes.filter(
     (node): node is ImageNode =>
       node.kind === "image" && node.enabled &&
@@ -2477,6 +2503,7 @@ export async function prepareGeneratedVisuals(
       : project.rootProjectDir,
     options,
     persistentVisualCache,
+    fastRender ? `fast-${fastRenderProfile(fastRenderSpeed).hash}` : "",
   );
   const contentDigester = new VisualContentDigester(project.rootProjectDir);
 
@@ -2574,6 +2601,8 @@ export async function prepareGeneratedVisuals(
   const ownsTimelineRuntime = options.timelineRuntime === undefined;
   const timelineRuntime = options.timelineRuntime ?? new VisualTimelineRuntime({
     maximumDomPages: domPageCount,
+    fastRender,
+    fastRenderSpeed,
   });
   try {
   for (const node of standaloneReactNodes) {

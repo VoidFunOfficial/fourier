@@ -34,6 +34,8 @@ export interface RenderManifest {
   readonly output: { readonly path: string; readonly sha256: string };
   readonly profiles: readonly RenderProfile[];
   readonly snapshots: readonly PreparedTimelineArtifact[];
+  readonly fastRenderSpeed?: number;
+  readonly renderMode: "deterministic" | "fast";
 }
 
 async function fileSha256(path: string): Promise<string> {
@@ -54,6 +56,8 @@ export async function writeRenderManifest(input: {
   executionRevision: typeof PROJECT_EXECUTION_REVISION;
   sourceFingerprint: string;
   artifacts: readonly PreparedTimelineArtifact[];
+  fastRender?: boolean;
+  fastRenderSpeed?: number;
 }): Promise<{ manifest: RenderManifest; manifestPath: string }> {
   const output = resolve(input.output);
   const bySnapshot = new Map<string, PreparedTimelineArtifact>();
@@ -67,6 +71,8 @@ export async function writeRenderManifest(input: {
   for (const artifact of snapshots) byProfile.set(artifact.profile.hash, artifact.profile);
   const manifest = Object.freeze({
     schemaVersion: 2 as const,
+    ...(input.fastRender ? { fastRenderSpeed: input.fastRenderSpeed ?? 4 } : {}),
+    renderMode: input.fastRender ? "fast" as const : "deterministic" as const,
     engine: Object.freeze({ name: "@fourier-video/render-engine" as const, version: "2.0.0" as const }),
     sdk: Object.freeze({
       name: "@fourier-video/sdk" as const,

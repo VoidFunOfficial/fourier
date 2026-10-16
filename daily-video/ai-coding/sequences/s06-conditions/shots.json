@@ -1,0 +1,548 @@
+[
+  {
+    "id": "24-branch-if",
+    "family": "Branch",
+    "variant": "if",
+    "goal": "年龄数据流经18岁判断闸门",
+    "firstParagraph": 123,
+    "lastParagraph": 130,
+    "durationFrames": 491,
+    "startFrame": 12009,
+    "beats": [
+      {
+        "paragraph": 123,
+        "start": 0.0,
+        "text": "那假设我们想让电脑判断一下，这个人有没有成年。"
+      },
+      {
+        "paragraph": 124,
+        "start": 4.766666666666667,
+        "text": "怎么写？"
+      },
+      {
+        "paragraph": 125,
+        "start": 5.966666666666667,
+        "text": "先别急着看符号。"
+      },
+      {
+        "paragraph": 126,
+        "start": 7.766666666666667,
+        "text": "if，英语里面的如果。"
+      },
+      {
+        "paragraph": 127,
+        "start": 9.966666666666667,
+        "text": "age，年龄。"
+      },
+      {
+        "paragraph": 128,
+        "start": 11.166666666666666,
+        "text": "大于等于18。"
+      },
+      {
+        "paragraph": 129,
+        "start": 12.733333333333333,
+        "text": "直接翻译。"
+      },
+      {
+        "paragraph": 130,
+        "start": 13.933333333333334,
+        "text": "如果年龄大于等于18。"
+      }
+    ],
+    "cues": [
+      {
+        "id": "p123-00",
+        "paragraph": 123,
+        "text": "那假设我们想让电脑判断一下，这个人有没有成年。",
+        "startFrame": 0,
+        "durationFrames": 143,
+        "plateWidth": 1016
+      },
+      {
+        "id": "p124-00",
+        "paragraph": 124,
+        "text": "怎么写？",
+        "startFrame": 143,
+        "durationFrames": 36,
+        "plateWidth": 256
+      },
+      {
+        "id": "p125-00",
+        "paragraph": 125,
+        "text": "先别急着看符号。",
+        "startFrame": 179,
+        "durationFrames": 54,
+        "plateWidth": 416
+      },
+      {
+        "id": "p126-00",
+        "paragraph": 126,
+        "text": "if，英语里面的如果。",
+        "startFrame": 233,
+        "durationFrames": 66,
+        "plateWidth": 476
+      },
+      {
+        "id": "p127-00",
+        "paragraph": 127,
+        "text": "age，年龄。",
+        "startFrame": 299,
+        "durationFrames": 36,
+        "plateWidth": 323
+      },
+      {
+        "id": "p128-00",
+        "paragraph": 128,
+        "text": "大于等于18。",
+        "startFrame": 335,
+        "durationFrames": 47,
+        "plateWidth": 340
+      },
+      {
+        "id": "p129-00",
+        "paragraph": 129,
+        "text": "直接翻译。",
+        "startFrame": 382,
+        "durationFrames": 36,
+        "plateWidth": 296
+      },
+      {
+        "id": "p130-00",
+        "paragraph": 130,
+        "text": "如果年龄大于等于18。",
+        "startFrame": 418,
+        "durationFrames": 73,
+        "plateWidth": 500
+      }
+    ]
+  },
+  {
+    "id": "25-branch-true",
+    "family": "Branch",
+    "variant": "true",
+    "goal": "条件满足，成年路径点亮",
+    "firstParagraph": 131,
+    "lastParagraph": 134,
+    "durationFrames": 324,
+    "startFrame": 12500,
+    "beats": [
+      {
+        "paragraph": 131,
+        "start": 0.0,
+        "text": "那如果满足这个条件，干什么呢？"
+      },
+      {
+        "paragraph": 132,
+        "start": 3.066666666666667,
+        "text": "我们在下一行写："
+      },
+      {
+        "paragraph": 133,
+        "start": 4.866666666666666,
+        "text": "所以这两行连起来，就是："
+      },
+      {
+        "paragraph": 134,
+        "start": 7.3,
+        "text": "如果年龄大于等于18，就输出成年。"
+      }
+    ],
+    "cues": [
+      {
+        "id": "p131-00",
+        "paragraph": 131,
+        "text": "那如果满足这个条件，干什么呢？",
+        "startFrame": 0,
+        "durationFrames": 92,
+        "plateWidth": 696
+      },
+      {
+        "id": "p132-00",
+        "paragraph": 132,
+        "text": "我们在下一行写：",
+        "startFrame": 92,
+        "durationFrames": 54,
+        "plateWidth": 416
+      },
+      {
+        "id": "p133-00",
+        "paragraph": 133,
+        "text": "所以这两行连起来，就是：",
+        "startFrame": 146,
+        "durationFrames": 73,
+        "plateWidth": 576
+      },
+      {
+        "id": "p134-00",
+        "paragraph": 134,
+        "text": "如果年龄大于等于18，就输出成年。",
+        "startFrame": 219,
+        "durationFrames": 105,
+        "plateWidth": 740
+      }
+    ]
+  },
+  {
+    "id": "26-branch-else",
+    "family": "Branch",
+    "variant": "else",
+    "goal": "17岁走另一路径，未成年结果出现",
+    "firstParagraph": 135,
+    "lastParagraph": 142,
+    "durationFrames": 423,
+    "startFrame": 12824,
+    "beats": [
+      {
+        "paragraph": 135,
+        "start": 0.0,
+        "text": "那如果不满足呢？"
+      },
+      {
+        "paragraph": 136,
+        "start": 1.8,
+        "text": "再加一句。"
+      },
+      {
+        "paragraph": 137,
+        "start": 3.0,
+        "text": "else。"
+      },
+      {
+        "paragraph": 138,
+        "start": 4.2,
+        "text": "否则。"
+      },
+      {
+        "paragraph": 139,
+        "start": 5.4,
+        "text": "下面写："
+      },
+      {
+        "paragraph": 140,
+        "start": 6.6,
+        "text": "这样整个逻辑就完整了。"
+      },
+      {
+        "paragraph": 141,
+        "start": 9.033333333333333,
+        "text": "如果年龄大于等于18，输出成年。"
+      },
+      {
+        "paragraph": 142,
+        "start": 12.3,
+        "text": "否则，输出未成年。"
+      }
+    ],
+    "cues": [
+      {
+        "id": "p135-00",
+        "paragraph": 135,
+        "text": "那如果不满足呢？",
+        "startFrame": 0,
+        "durationFrames": 54,
+        "plateWidth": 416
+      },
+      {
+        "id": "p136-00",
+        "paragraph": 136,
+        "text": "再加一句。",
+        "startFrame": 54,
+        "durationFrames": 36,
+        "plateWidth": 296
+      },
+      {
+        "id": "p137-00",
+        "paragraph": 137,
+        "text": "else。",
+        "startFrame": 90,
+        "durationFrames": 36,
+        "plateWidth": 209
+      },
+      {
+        "id": "p138-00",
+        "paragraph": 138,
+        "text": "否则。",
+        "startFrame": 126,
+        "durationFrames": 36,
+        "plateWidth": 216
+      },
+      {
+        "id": "p139-00",
+        "paragraph": 139,
+        "text": "下面写：",
+        "startFrame": 162,
+        "durationFrames": 36,
+        "plateWidth": 256
+      },
+      {
+        "id": "p140-00",
+        "paragraph": 140,
+        "text": "这样整个逻辑就完整了。",
+        "startFrame": 198,
+        "durationFrames": 73,
+        "plateWidth": 536
+      },
+      {
+        "id": "p141-00",
+        "paragraph": 141,
+        "text": "如果年龄大于等于18，输出成年。",
+        "startFrame": 271,
+        "durationFrames": 98,
+        "plateWidth": 700
+      },
+      {
+        "id": "p142-00",
+        "paragraph": 142,
+        "text": "否则，输出未成年。",
+        "startFrame": 369,
+        "durationFrames": 54,
+        "plateWidth": 456
+      }
+    ]
+  },
+  {
+    "id": "27-branch-indent",
+    "family": "Branch",
+    "variant": "indent",
+    "goal": "冒号与四格缩进变成清楚的代码归属",
+    "firstParagraph": 143,
+    "lastParagraph": 150,
+    "durationFrames": 998,
+    "startFrame": 13247,
+    "beats": [
+      {
+        "paragraph": 143,
+        "start": 0.0,
+        "text": "你甚至不用懂编程，光看这几个英语单词，大概都能猜出来。"
+      },
+      {
+        "paragraph": 144,
+        "start": 5.4,
+        "text": "当然你可能会问，这个冒号是干什么的？"
+      },
+      {
+        "paragraph": 145,
+        "start": 9.1,
+        "text": "为什么下面还要空四格？"
+      },
+      {
+        "paragraph": 146,
+        "start": 11.533333333333333,
+        "text": "这是 Python 的语法规则。"
+      },
+      {
+        "paragraph": 147,
+        "start": 13.733333333333333,
+        "text": "冒号配合缩进，告诉它哪些代码属于这个判断分支。"
+      },
+      {
+        "paragraph": 148,
+        "start": 18.5,
+        "text": "就像我们写文章要分段，写数学公式要遵守符号规则一样。"
+      },
+      {
+        "paragraph": 149,
+        "start": 23.9,
+        "text": "程序也有自己的书写规范。"
+      },
+      {
+        "paragraph": 150,
+        "start": 26.533333333333335,
+        "text": "但我觉得，刚入门的时候，你先能读懂意思，比你能不能默写出来更重要。"
+      }
+    ],
+    "cues": [
+      {
+        "id": "p143-00",
+        "paragraph": 143,
+        "text": "你甚至不用懂编程，光看这几个英语单词，大概都能猜出来。",
+        "startFrame": 0,
+        "durationFrames": 162,
+        "plateWidth": 1176
+      },
+      {
+        "id": "p144-00",
+        "paragraph": 144,
+        "text": "当然你可能会问，这个冒号是干什么的？",
+        "startFrame": 162,
+        "durationFrames": 111,
+        "plateWidth": 816
+      },
+      {
+        "id": "p145-00",
+        "paragraph": 145,
+        "text": "为什么下面还要空四格？",
+        "startFrame": 273,
+        "durationFrames": 73,
+        "plateWidth": 536
+      },
+      {
+        "id": "p146-00",
+        "paragraph": 146,
+        "text": "这是 Python 的语法规则。",
+        "startFrame": 346,
+        "durationFrames": 66,
+        "plateWidth": 562
+      },
+      {
+        "id": "p147-00",
+        "paragraph": 147,
+        "text": "冒号配合缩进，告诉它哪些代码属于这个判断分支。",
+        "startFrame": 412,
+        "durationFrames": 143,
+        "plateWidth": 1016
+      },
+      {
+        "id": "p148-00",
+        "paragraph": 148,
+        "text": "就像我们写文章要分段，写数学公式要遵守符号规则一样。",
+        "startFrame": 555,
+        "durationFrames": 162,
+        "plateWidth": 1136
+      },
+      {
+        "id": "p149-00",
+        "paragraph": 149,
+        "text": "程序也有自己的书写规范。",
+        "startFrame": 717,
+        "durationFrames": 79,
+        "plateWidth": 576
+      },
+      {
+        "id": "p150-00",
+        "paragraph": 150,
+        "text": "但我觉得，刚入门的时候，你先能读懂意思，",
+        "startFrame": 796,
+        "durationFrames": 117,
+        "plateWidth": 896
+      },
+      {
+        "id": "p150-01",
+        "paragraph": 150,
+        "text": "比你能不能默写出来更重要。",
+        "startFrame": 913,
+        "durationFrames": 85,
+        "plateWidth": 616
+      }
+    ]
+  },
+  {
+    "id": "28-branch-read",
+    "family": "Branch",
+    "variant": "read",
+    "goal": "代码逐行激活，结果可见",
+    "firstParagraph": 151,
+    "lastParagraph": 158,
+    "durationFrames": 589,
+    "startFrame": 14245,
+    "beats": [
+      {
+        "paragraph": 151,
+        "start": 0.0,
+        "text": "你看，现在我们就已经能读懂一个最简单的程序了。"
+      },
+      {
+        "paragraph": 152,
+        "start": 4.766666666666667,
+        "text": "而且你有没有发现，我们刚才其实没学多少东西。"
+      },
+      {
+        "paragraph": 153,
+        "start": 9.333333333333334,
+        "text": "就认识了几个英语单词。"
+      },
+      {
+        "paragraph": 154,
+        "start": 11.766666666666667,
+        "text": "print，输出。"
+      },
+      {
+        "paragraph": 155,
+        "start": 12.966666666666667,
+        "text": "age，年龄。"
+      },
+      {
+        "paragraph": 156,
+        "start": 14.166666666666666,
+        "text": "if，如果。"
+      },
+      {
+        "paragraph": 157,
+        "start": 15.366666666666667,
+        "text": "else，否则。"
+      },
+      {
+        "paragraph": 158,
+        "start": 16.566666666666666,
+        "text": "剩下的无非就是一些符号规则。"
+      }
+    ],
+    "cues": [
+      {
+        "id": "p151-00",
+        "paragraph": 151,
+        "text": "你看，现在我们就已经能读懂一个最简单的程序了。",
+        "startFrame": 0,
+        "durationFrames": 143,
+        "plateWidth": 1016
+      },
+      {
+        "id": "p152-00",
+        "paragraph": 152,
+        "text": "而且你有没有发现，我们刚才其实没学多少东西。",
+        "startFrame": 143,
+        "durationFrames": 137,
+        "plateWidth": 976
+      },
+      {
+        "id": "p153-00",
+        "paragraph": 153,
+        "text": "就认识了几个英语单词。",
+        "startFrame": 280,
+        "durationFrames": 73,
+        "plateWidth": 536
+      },
+      {
+        "id": "p154-00",
+        "paragraph": 154,
+        "text": "print，输出。",
+        "startFrame": 353,
+        "durationFrames": 36,
+        "plateWidth": 334
+      },
+      {
+        "id": "p155-00",
+        "paragraph": 155,
+        "text": "age，年龄。",
+        "startFrame": 389,
+        "durationFrames": 36,
+        "plateWidth": 323
+      },
+      {
+        "id": "p156-00",
+        "paragraph": 156,
+        "text": "if，如果。",
+        "startFrame": 425,
+        "durationFrames": 36,
+        "plateWidth": 276
+      },
+      {
+        "id": "p157-00",
+        "paragraph": 157,
+        "text": "else，否则。",
+        "startFrame": 461,
+        "durationFrames": 36,
+        "plateWidth": 329
+      },
+      {
+        "id": "p158-00",
+        "paragraph": 158,
+        "text": "剩下的无非就是一些符号规则。",
+        "startFrame": 497,
+        "durationFrames": 92,
+        "plateWidth": 656
+      }
+    ]
+  }
+]

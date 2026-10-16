@@ -1,0 +1,53 @@
+{
+  "id": "01-archive-intro",
+  "family": "Archive",
+  "variant": "intro",
+  "goal": "老教学片与课堂投影快速匹配切换",
+  "firstParagraph": 0,
+  "lastParagraph": 2,
+  "durationFrames": 314,
+  "startFrame": 0,
+  "beats": [
+    {
+      "paragraph": 0,
+      "start": 0.0,
+      "text": "我不知道你们有没有看过一种东西。"
+    },
+    {
+      "paragraph": 1,
+      "start": 3.5,
+      "text": "叫清朝老片。"
+    },
+    {
+      "paragraph": 2,
+      "start": 4.866666666666666,
+      "text": "就是以前学校上物理课、化学课，老师给你放的那种实验视频。"
+    }
+  ],
+  "cues": [
+    {
+      "id": "p000-00",
+      "paragraph": 0,
+      "text": "我不知道你们有没有看过一种东西。",
+      "startFrame": 0,
+      "durationFrames": 105,
+      "plateWidth": 736
+    },
+    {
+      "id": "p001-00",
+      "paragraph": 1,
+      "text": "叫清朝老片。",
+      "startFrame": 105,
+      "durationFrames": 41,
+      "plateWidth": 336
+    },
+    {
+      "id": "p002-00",
+      "paragraph": 2,
+      "text": "就是以前学校上物理课、化学课，老师给你放的那种实验视频。",
+      "startFrame": 146,
+      "durationFrames": 168,
+      "plateWidth": 1216
+    }
+  ]
+}
