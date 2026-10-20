@@ -1,3 +1,4 @@
+import { spawnRenderProcess } from "../src/render-process.ts";
 import { afterEach, describe, expect, test } from "bun:test";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -23,7 +24,7 @@ describeIntegration("Core artifact MP4", () => {
 
     const result = await renderVisualArtifactVideo({
       entryPath: componentFixture("DomTimelinePanel.tsx"),
-    }, { output, crf: 30, preset: "ultrafast", domPages: 3, fastRender, fastRenderSpeed: 8 });
+    }, { output, crf: 30, preset: "ultrafast", domPages: 3, fastRender, fastRenderSpeed: 8, fastRenderParallel: 3 });
 
     expect(result).toMatchObject({
       output,
@@ -38,7 +39,7 @@ describeIntegration("Core artifact MP4", () => {
     expect(bytes.byteLength).toBe(result.byteLength);
     expect(bytes.subarray(4, 8).toString()).toBe("ftyp");
 
-    const probe = Bun.spawn([
+    const probe = await spawnRenderProcess([
       "ffprobe",
       "-v", "error",
       "-select_streams", "v:0",

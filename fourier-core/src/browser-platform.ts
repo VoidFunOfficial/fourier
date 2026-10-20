@@ -22,7 +22,7 @@ const commonArgs = [
 ] as const;
 
 // Linux render workers are commonly deployed in containers with a small
-// /dev/shm and a low process/thread limit. Always limit the renderer and its
+// /dev/shm and a low process/thread limit. Default exports limit the renderer and its
 // compositor work; SharedBrowserHost initially adds the stricter process flags
 // and can retry without them when chrome-headless-shell closes its first target.
 const linuxHeadlessArgs = [
@@ -67,6 +67,7 @@ export function chromiumLaunchOptions(
   platform: NodeJS.Platform = process.platform,
   linuxProcessMode: LinuxHeadlessProcessMode = "single-process",
   fastRender = false,
+  parallelRender = false,
 ): LaunchOptions {
   if (fastRender) {
     return {
@@ -75,7 +76,8 @@ export function chromiumLaunchOptions(
       args: [
         "--disable-gpu", "--force-color-profile=srgb", "--hide-scrollbars", "--mute-audio",
         "--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding",
-        ...(platform === "linux" ? ["--disable-dev-shm-usage", "--renderer-process-limit=1"] : []),
+        ...(parallelRender ? ["--disable-frame-rate-limit"] : []),
+        ...(platform === "linux" ? ["--disable-dev-shm-usage", ...(parallelRender ? [] : ["--renderer-process-limit=1"])] : []),
       ],
     };
   }
@@ -91,14 +93,14 @@ export function chromiumLaunchOptions(
     args: [
       "--deterministic-mode",
       "--enable-begin-frame-control",
-      ...(platform === "linux"
+      ...(platform === "linux" && !parallelRender
         ? [
             ...(linuxProcessMode === "single-process"
               ? ["--single-process", "--no-zygote"]
               : []),
             ...linuxHeadlessArgs,
           ]
-        : []),
+        : platform === "linux" ? ["--disable-dev-shm-usage", "--disable-renderer-backgrounding"] : []),
       ...commonArgs,
     ],
   };
@@ -117,14 +119,13 @@ export async function captureCommittedViewport(
   headlessFrameControl?: HeadlessFrameControl,
 ): Promise<{ data: string; hasDamage?: boolean }> {
   if (BROWSER_COMMIT_MODE === "headless-page-capture") {
-    const png = await page.screenshot({
-      type: "png",
-      omitBackground: true,
-      animations: "allow",
-      caret: "hide",
-      scale: "device",
+    // The timeline already commits layout and waits for fonts/images. Avoid
+    // Playwright's repeated DOM preparation and use lossless fast PNG encoding.
+    // Keep alpha explicit: another screenshot consumer may reset the override.
+    await configureTransparentViewport(cdp);
+    return cdp.send("Page.captureScreenshot", {
+      format: "png", fromSurface: true, captureBeyondViewport: false, optimizeForSpeed: true,
     });
-    return { data: png.toString("base64") };
   }
   if (headlessFrameControl === undefined) {
     throw new CoreError(

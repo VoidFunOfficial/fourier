@@ -1,3 +1,4 @@
+import { spawnRenderProcess } from "./render-process.ts";
 import { createHash, randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import { mkdir, mkdtemp, readFile, rename, rm, stat } from "node:fs/promises";
@@ -10,13 +11,17 @@ import {
 } from "./artifact-compiler.ts";
 import { fail } from "./errors.ts";
 import { SampleClock } from "./time.ts";
-import { VisualTimelineRuntime } from "./visual-timeline-runtime.ts";
+import { effectiveDomPageCount, VisualTimelineRuntime } from "./visual-timeline-runtime.ts";
 import type { ArtifactHostOptions } from "./integration-types.ts";
-import { resolveFastRender, resolveFastRenderSpeed } from "./fast-render.ts";
+import { captureParallelFrames, resolveFastRender, resolveFastRenderSpeed, resolveFastRenderParallel } from "./fast-render.ts";
+import { runFrameShards } from "./render-pool.ts";
+import { withFrameStream, type FrameWriter } from "./frame-stream.ts";
 
 export interface RenderVisualArtifactVideoOptions {
   readonly fastRender?: boolean;
   readonly fastRenderSpeed?: number;
+  /** Maximum export workers. Defaults to FAST_RENDER-PARA, then 1. */
+  readonly fastRenderParallel?: number;
   readonly output: string;
   readonly overwrite?: boolean;
   readonly ffmpegPath?: string;
@@ -85,6 +90,7 @@ export async function renderVisualArtifactVideo(
 ): Promise<RenderVisualArtifactVideoResult> {
   const fastRender = resolveFastRender(options.fastRender);
   const fastRenderSpeed = resolveFastRenderSpeed(options.fastRenderSpeed, fastRender ? process.env.FAST_RENDER_SPEED : "");
+  const fastRenderParallel = resolveFastRenderParallel(options.fastRenderParallel);
   validateOptions(options);
   const artifact = "sdkAbiVersion" in input
     ? input
@@ -105,17 +111,20 @@ export async function renderVisualArtifactVideo(
 
   const maximumDomPages = Math.min(
     artifact.composition.durationInFrames,
-    fastRender ? 1 : options.domPages ?? 1,
+    effectiveDomPageCount(fastRender || fastRenderParallel > 1
+      ? Math.min(fastRenderParallel, options.domPages ?? fastRenderParallel) : options.domPages ?? 1, process.platform, fastRenderParallel > 1),
   );
   const runtime = new VisualTimelineRuntime({
     fastRender,
     fastRenderSpeed,
+    fastRenderParallel,
     maximumDomPages,
     resolveAuthorImport: integration.resolveAuthorImport,
   });
   const instances: Array<Awaited<ReturnType<VisualTimelineRuntime["open"]>>> = [];
   let sourceFrameCount = artifact.composition.durationInFrames;
   let encodedFrameCount = sourceFrameCount;
+  let sourceMediaPath: string | undefined;
   try {
     try {
       const first = await runtime.open(artifact);
@@ -124,49 +133,62 @@ export async function renderVisualArtifactVideo(
         sourceFrameCount = 1;
         encodedFrameCount = artifact.composition.fps;
       } else {
-        const additional = await Promise.all(
+        const additional = await Promise.allSettled(
           Array.from(
             { length: maximumDomPages - 1 },
             () => runtime.open(artifact),
           ),
         );
-        instances.push(...additional);
+        for (const result of additional) if (result.status === "fulfilled") instances.push(result.value);
+        const failed = additional.find((result) => result.status === "rejected");
+        if (failed?.status === "rejected") throw failed.reason;
       }
       const clock = new SampleClock(artifact.composition.fpsSource);
-      if (!first.isStatic && first.captureFrames !== undefined) {
-        await first.captureFrames({
-          frameCount: sourceFrameCount,
-          ...(options.signal === undefined ? {} : { signal: options.signal }),
-          onFrame: async (frame, png) => {
-            await Bun.write(join(frameDirectory, `frame-${String(frame).padStart(8, "0")}.png`), png);
-            options.onProgress?.({ phase: "rendering", frame: frame + 1, totalFrames: sourceFrameCount });
-          },
-        });
-      } else {
-        let nextFrame = 0;
-        let renderedFrames = 0;
-        await Promise.all(instances.map(async (instance) => {
-          while (true) {
-            cancelled(options.signal);
-            const frame = nextFrame;
-            nextFrame += 1;
-            if (frame >= sourceFrameCount) return;
+      const renderFrames = async (writeFrame: FrameWriter) => {
+        if (!first.isStatic && first.captureFrames !== undefined) {
+          let renderedFrames = 0;
+          await captureParallelFrames(instances, fastRenderParallel, {
+            frameCount: sourceFrameCount,
+            ...(options.signal === undefined ? {} : { signal: options.signal }),
+            onFrame: async (frame, png) => {
+              await writeFrame(frame, png);
+              options.onProgress?.({ phase: "rendering", frame: ++renderedFrames, totalFrames: sourceFrameCount });
+            },
+          });
+        } else {
+          let renderedFrames = 0;
+          await runFrameShards(sourceFrameCount, fastRenderParallel, instances.length, async (frame, worker, signal) => {
+            const instance = instances[worker];
+            if (instance === undefined) fail("INTERNAL_ERROR", "DOM page worker 不存在");
             const sample = await instance.sample({
               time: clock.frameStart(frame),
-              ...(options.signal === undefined ? {} : { signal: options.signal }),
+              signal,
             });
-            await Bun.write(
-              join(frameDirectory, `frame-${String(frame).padStart(8, "0")}.png`),
-              sample.png,
-            );
+            await writeFrame(frame, sample.png);
             renderedFrames += 1;
             options.onProgress?.({
               phase: "rendering",
               frame: renderedFrames,
               totalFrames: sourceFrameCount,
             });
-          }
-        }));
+          }, options.signal);
+        }
+      };
+      if (!first.isStatic && fastRenderParallel > 1) {
+        const streamed = await withFrameStream({
+          directory: frameDirectory,
+          output: join(temporaryDirectory, "sampled.mov"),
+          frameCount: sourceFrameCount,
+          parallelism: fastRenderParallel,
+          fpsSource: artifact.composition.fpsSource,
+          ...(options.ffmpegPath === undefined ? {} : { ffmpegPath: options.ffmpegPath }),
+          ...(options.signal === undefined ? {} : { signal: options.signal }),
+        }, renderFrames);
+        sourceMediaPath = streamed.mediaPath;
+      } else {
+        await renderFrames(async (frame, png) => {
+          await Bun.write(join(frameDirectory, `frame-${String(frame).padStart(8, "0")}.png`), png);
+        });
       }
     } finally {
       await Promise.allSettled(instances.map((instance) => instance.close()));
@@ -184,7 +206,7 @@ export async function renderVisualArtifactVideo(
           "-i", join(frameDirectory, "frame-00000000.png"),
           "-t", "1",
         ]
-      : [
+      : sourceMediaPath !== undefined ? ["-i", sourceMediaPath, "-frames:v", String(encodedFrameCount)] : [
           "-framerate", artifact.composition.fpsSource,
           "-start_number", "0",
           "-i", join(frameDirectory, "frame-%08d.png"),
@@ -196,9 +218,9 @@ export async function renderVisualArtifactVideo(
       "[bg][fg]overlay=0:0:shortest=1:format=auto,format=yuv420p[v]",
     ].join(";");
     options.onProgress?.({ phase: "encoding", frame: 0, totalFrames: encodedFrameCount });
-    let process: ReturnType<typeof Bun.spawn>;
+    let process: Awaited<ReturnType<typeof spawnRenderProcess>>;
     try {
-      process = Bun.spawn([
+      process = await spawnRenderProcess([
         options.ffmpegPath ?? "ffmpeg",
         "-hide_banner", "-loglevel", "error", "-y",
         ...inputArguments,

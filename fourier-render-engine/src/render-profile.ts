@@ -6,6 +6,7 @@ export {
   fastRenderProfile,
   resolveFastRender,
   resolveFastRenderSpeed,
+  resolveFastRenderParallel,
   LEGACY_RENDER_PROFILE,
   PLAYWRIGHT_VERSION,
 } from "@fourier-video/core/artifact";

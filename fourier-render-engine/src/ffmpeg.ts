@@ -1,3 +1,5 @@
+import { spawnRenderProcess } from "@fourier-video/core/timeline";
+import { withEncoder } from "./render-concurrency.ts";
 import { existsSync } from "node:fs";
 import { mkdir, rename, rm } from "node:fs/promises";
 import { basename, dirname, extname, join, resolve } from "node:path";
@@ -42,6 +44,21 @@ export interface FfmpegPlan {
 }
 
 export type FfmpegOutputProfile = "final" | "module";
+
+export interface FrameRange { startFrame: number; endFrame: number }
+export interface FfmpegSelection {
+  streams?: "video" | "audio";
+  /** Video windows retain host-local sampling; audio is mixed continuously. */
+  videoRange?: FrameRange;
+  /** Validate source identity before the atomic output commit. */
+  beforeCommit?: () => Promise<void>;
+}
+
+function localRange(node: { startFrame: number; durationFrames: number }, range: FrameRange) {
+  const start = Math.max(0, range.startFrame - node.startFrame);
+  const end = Math.min(node.durationFrames, range.endFrame - node.startFrame);
+  return { start, end, length: end - start, offset: Math.max(0, node.startFrame - range.startFrame) };
+}
 
 interface RenderModuleInputBinding {
   node: RenderModuleNode;
@@ -122,18 +139,27 @@ function atempoFilters(rate: number): string[] {
   return factors.map((factor) => `atempo=${decimal(factor)}`);
 }
 
-function videoTimingFilters(project: ResolvedProject, node: VideoNode, pixelFormat = "rgba"): string[] {
+function videoTimingFilters(project: ResolvedProject, node: VideoNode, pixelFormat = "rgba", range?: FrameRange): string[] {
   const sourceStart = node.inFrame / project.canvas.fps;
   const sourceDuration = (node.durationFrames / project.canvas.fps) * node.rate;
   return [
     `trim=start=${decimal(sourceStart)}:duration=${decimal(sourceDuration)}`,
     `setpts=(PTS-STARTPTS)/${decimal(node.rate)}`,
     `fps=${project.canvas.fpsSource}`,
-    `trim=end_frame=${node.durationFrames}`,
+    range === undefined ? `trim=end_frame=${node.durationFrames}`
+      : `trim=start_frame=${localRange(node, range).start}:end_frame=${localRange(node, range).end}`,
     "setpts=PTS-STARTPTS",
     `format=${pixelFormat}`,
     ...fitFilter(node.fit, node.width, node.height),
   ];
+}
+
+/** Keep a clip's color conversion identical across all of its cached windows. */
+export function videoUsesNativeYuv(node: VideoNode): boolean {
+  return node.fit === "stretch" && node.width % 2 === 0 && node.height % 2 === 0 &&
+    node.opacity === 1 && node.rotation === 0 && !node.modifiers.some((modifier) =>
+      modifier.enabled && modifier.kind === "transform" && modifier.keyframes.some((frame) =>
+        frame.opacity !== 1 || frame.rotation !== 0 || frame.scaleX !== 1 || frame.scaleY !== 1));
 }
 
 function roundedAlpha(radius: number, width: number, height: number): string {
@@ -156,13 +182,15 @@ function visualFilters(
   preparedVisual?: PreparedVisual,
   decorationInputIndex?: number,
   maskInputIndex?: number,
+  range: FrameRange = { startFrame: 0, endFrame: project.totalFrames },
 ): string[] {
   const lines: string[] = [];
   const filters: string[] = [];
   let inputLabel = `[${inputIndex}:v]`;
+  const local = localRange(node, range);
   const placements = Array.from(
-    { length: node.durationFrames },
-    (_, frame) => evaluateVisualPlacement(node, frame),
+    { length: local.length },
+    (_, frame) => evaluateVisualPlacement(node, local.start + frame),
   );
   if (preparedVisual?.ffmpegVideo !== undefined) {
     if (
@@ -172,8 +200,8 @@ function visualFilters(
     ) {
       fail("INTERNAL_ERROR", `节点 "${node.id}" 的 FFmpeg Video 输入绑定不完整`);
     }
-    const projections = preparedVisual.ffmpegVideo.projections;
-    if (projections.length !== node.durationFrames) {
+    const projections = preparedVisual.ffmpegVideo.projections.slice(local.start, local.end);
+    if (preparedVisual.ffmpegVideo.projections.length !== node.durationFrames) {
       fail("VIDEO_SURFACE_REQUIRED", `节点 "${node.id}" 的投影帧数量不匹配`);
     }
     const radii = projections.map((surface) => surface.cornerRadiusRatio);
@@ -187,7 +215,7 @@ function visualFilters(
       );
     const radius = (radii[0] ?? 0) * Math.min(node.width, node.height);
     lines.push(
-      `[${inputIndex}:v]${videoTimingFilters(project, node).join(",")},` +
+      `[${inputIndex}:v]${videoTimingFilters(project, node, "rgba", range).join(",")},` +
         `geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='${roundedAlpha(radius, node.width, node.height)}'` +
         `[video_source_${node.declarationOrder}]`,
       `[video_source_${node.declarationOrder}]perspective=` +
@@ -204,7 +232,7 @@ function visualFilters(
         `[video_color_${node.declarationOrder}]`,
       `[video_alpha_source_${node.declarationOrder}]alphaextract` +
         `[video_alpha_${node.declarationOrder}]`,
-      `[${maskInputIndex}:v]trim=end_frame=${node.durationFrames},` +
+      `[${maskInputIndex}:v]trim=start_frame=${local.start}:end_frame=${local.end},` +
         `setpts=PTS-STARTPTS,fps=${project.canvas.fpsSource},format=gray,` +
         `scale=${preparedVisual.width}:${preparedVisual.height}` +
         `[video_quad_mask_${node.declarationOrder}]`,
@@ -214,7 +242,7 @@ function visualFilters(
       `[video_color_${node.declarationOrder}]` +
         `[video_clipped_alpha_${node.declarationOrder}]alphamerge` +
         `[video_surface_${node.declarationOrder}]`,
-      `[${decorationInputIndex}:v]trim=end_frame=${node.durationFrames},` +
+      `[${decorationInputIndex}:v]trim=start_frame=${local.start}:end_frame=${local.end},` +
         `setpts=PTS-STARTPTS,fps=${project.canvas.fpsSource},format=rgba,` +
         `scale=${preparedVisual.width}:${preparedVisual.height}` +
         `[video_panel_${node.declarationOrder}]`,
@@ -225,7 +253,8 @@ function visualFilters(
     inputLabel = `[video_panel_composite_${node.declarationOrder}]`;
   } else if (preparedVisual !== undefined) {
     filters.push(
-      `trim=end_frame=${node.durationFrames}`,
+      preparedVisual.type === "static" ? `trim=end_frame=${local.length}`
+        : `trim=start_frame=${local.start}:end_frame=${local.end}`,
       "setpts=PTS-STARTPTS",
       `fps=${project.canvas.fpsSource}`,
       "format=rgba",
@@ -234,12 +263,11 @@ function visualFilters(
   } else if (node.kind === "video") {
     // Ordinary opaque clips already decode to YUV. Avoid an RGB round trip;
     // keep alpha available for the existing overlay/contain semantics.
-    const nativeYuv = node.fit === "stretch" && node.width % 2 === 0 && node.height % 2 === 0 &&
-      placements.every((p) => p.opacity === 1 && p.rotation === 0 && p.scaleX === 1 && p.scaleY === 1);
-    filters.push(...videoTimingFilters(project, node, nativeYuv ? "yuva420p" : "rgba"));
+    const nativeYuv = videoUsesNativeYuv(node);
+    filters.push(...videoTimingFilters(project, node, nativeYuv ? "yuva420p" : "rgba", range));
   } else if (node.kind === "image") {
     filters.push(
-      `trim=end_frame=${node.durationFrames}`,
+      `trim=end_frame=${local.length}`,
       "setpts=PTS-STARTPTS",
       `fps=${project.canvas.fpsSource}`,
       "format=rgba",
@@ -247,7 +275,7 @@ function visualFilters(
     );
   } else {
     filters.push(
-      `trim=end_frame=${node.durationFrames}`,
+      `trim=end_frame=${local.length}`,
       "setpts=PTS-STARTPTS",
       `fps=${project.canvas.fpsSource}`,
       "format=rgba",
@@ -289,7 +317,7 @@ function visualFilters(
     );
   }
   filters.push(
-    `setpts=PTS+${node.startFrame}/${project.canvas.fpsSource}/TB`,
+    `setpts=PTS+${local.offset}/${project.canvas.fpsSource}/TB`,
   );
   lines.push(
     `${inputLabel}${filters.join(",")}[visual_${node.declarationOrder}]`,
@@ -334,26 +362,28 @@ function audioFilters(
 function renderModuleVisualFilters(
   project: ResolvedProject,
   binding: RenderModuleInputBinding,
+  range: FrameRange,
 ): string[] {
   const node = binding.node;
+  const local = localRange(node, range);
   const visual = `scene_visual_${node.declarationOrder}`;
   const canvas = `scene_canvas_${node.declarationOrder}`;
   const full = `scene_full_${node.declarationOrder}`;
   const filters = [
-    `[${binding.inputIndex}:v]trim=end_frame=${node.durationFrames},` +
+    `[${binding.inputIndex}:v]trim=start_frame=${local.start}:end_frame=${local.end},` +
       `setpts=PTS-STARTPTS,fps=${project.canvas.fpsSource},format=rgba,` +
       (node.opacity === 1 ? "" : `colorchannelmixer=aa=${decimal(node.opacity)},`) +
-      `setpts=PTS+${node.startFrame}/${project.canvas.fpsSource}/TB[${visual}]`,
+      `setpts=PTS+${local.offset}/${project.canvas.fpsSource}/TB[${visual}]`,
   ];
   // Normal layers can overlay the timed clip directly. Blend modes still need
   // a full-length transparent surface for their alpha-mask merge.
   if (node.blend === "normal") return filters;
   return [...filters,
     `color=c=black@0:s=${project.canvas.width}x${project.canvas.height}:` +
-      `r=${project.canvas.fpsSource}:d=${decimal(project.totalFrames / project.canvas.fps)},` +
+      `r=${project.canvas.fpsSource}:d=${decimal((range.endFrame - range.startFrame) / project.canvas.fps)},` +
       `format=rgba[${canvas}]`,
     `[${canvas}][${visual}]overlay=x=0:y=0:eof_action=pass:repeatlast=0:` +
-      `shortest=0:format=auto:enable='between(n,${node.startFrame},${node.endFrame - 1})'[${full}]`,
+      `shortest=0:format=auto:enable='between(n,${local.offset},${local.offset + local.length - 1})'[${full}]`,
   ];
 }
 
@@ -374,7 +404,7 @@ function renderModuleAudioFilters(
     `adelay=delays=${delaySamples}S:all=1[scene_audio_${node.declarationOrder}]`;
 }
 
-function createTemporaryOutput(output: string): string {
+export function createTemporaryOutput(output: string): string {
   const extension = extname(output) || ".mp4";
   const stem = basename(output, extname(output));
   return join(
@@ -390,7 +420,19 @@ export function buildFfmpegPlan(
   options: RenderOptions,
   sceneUnits: ReadonlyMap<string, RenderModuleUnit> = new Map(),
   profile: FfmpegOutputProfile = "final",
+  selection: FfmpegSelection = {},
 ): FfmpegPlan {
+  const video = selection.streams !== "audio";
+  const audio = selection.streams !== "video";
+  const range = selection.videoRange ?? { startFrame: 0, endFrame: project.totalFrames };
+  if (!Number.isSafeInteger(range.startFrame) || !Number.isSafeInteger(range.endFrame) ||
+      range.startFrame < 0 || range.endFrame > project.totalFrames || range.endFrame <= range.startFrame ||
+      (selection.videoRange !== undefined && selection.streams !== "video")) {
+    fail("INVALID_RENDER_OPTION", "视频分段必须是工程范围内的非空整数帧区间，且只包含视频流");
+  }
+  const frameCount = range.endFrame - range.startFrame;
+  const overlaps = (node: { enabled: boolean; startFrame: number; endFrame: number }) =>
+    node.enabled && node.startFrame < range.endFrame && node.endFrame > range.startFrame;
   const encoding = profile === "final"
     ? resolveFfmpegEncoding(options, project.canvas.width, project.canvas.height)
     : undefined;
@@ -415,8 +457,17 @@ export function buildFfmpegPlan(
   const renderModuleBindings: RenderModuleInputBinding[] = [];
   let inputIndex = 2;
 
-  const enabledNodes = project.nodes.filter((node) => node.enabled);
+  const enabledNodes = project.nodes.filter(overlaps);
   for (const node of enabledNodes) {
+    if (!video) {
+      if (node.kind === "audio" || (node.kind === "video" && node.audio) || isVoicedTextNode(node)) {
+        if (node.kind === "video" && node.loop) args.push("-stream_loop", "-1");
+        args.push("-i", isVoicedTextNode(node) ? node.voice.sourcePath : node.sourcePath);
+        bindings.push({ node, inputIndex, audioInputIndex: inputIndex++ });
+      }
+      continue;
+    }
+    if (!audio && node.kind === "audio") continue;
     const generated = prepared.get(node.id);
     if (node.kind === "audio") {
       args.push("-i", node.sourcePath);
@@ -470,7 +521,7 @@ export function buildFfmpegPlan(
           inputIndex: videoInputIndex,
           decorationInputIndex,
           maskInputIndex,
-          ...(node.audio ? { audioInputIndex: videoInputIndex } : {}),
+          ...(audio && node.audio ? { audioInputIndex: videoInputIndex } : {}),
           preparedVisual: generated,
         });
         continue;
@@ -497,7 +548,7 @@ export function buildFfmpegPlan(
         args.push("-i", generated.path);
       }
       const visualInputIndex = inputIndex++;
-      if (isVoicedTextNode(node)) {
+      if (audio && isVoicedTextNode(node)) {
         args.push("-i", node.voice.sourcePath);
         bindings.push({
           node,
@@ -505,7 +556,7 @@ export function buildFfmpegPlan(
           audioInputIndex: inputIndex++,
           preparedVisual: generated,
         });
-      } else if (node.kind === "video" && node.audio) {
+      } else if (audio && node.kind === "video" && node.audio) {
         if (node.loop) args.push("-stream_loop", "-1");
         args.push("-i", node.sourcePath);
         bindings.push({
@@ -544,14 +595,15 @@ export function buildFfmpegPlan(
     bindings.push({
       node,
       inputIndex,
-      ...(node.kind === "video" && node.audio
+      ...(audio && node.kind === "video" && node.audio
         ? { audioInputIndex: inputIndex }
         : {}),
     });
     inputIndex++;
   }
 
-  for (const node of [...project.sceneNodes, ...project.templateNodes]) {
+  for (const node of [...project.sceneNodes, ...project.templateNodes].filter(overlaps)) {
+    if (!video && !node.audio) continue;
     const unit = sceneUnits.get(node.id);
     if (unit === undefined) {
       fail("MISSING_RENDER_MODULE_UNIT", `${node.kind} "${node.id}" 缺少 Render Unit`, {
@@ -563,16 +615,16 @@ export function buildFfmpegPlan(
     inputIndex++;
   }
 
-  const filterLines: string[] = [
-    `[0:v]trim=end_frame=${project.totalFrames},setpts=PTS-STARTPTS,format=rgba[canvas]`,
-  ];
+  const filterLines: string[] = video ? [
+    `[0:v]trim=end_frame=${frameCount},setpts=PTS-STARTPTS,format=rgba[canvas]`,
+  ] : [];
   const visualBindings = bindings
     .filter(
       (
         binding,
       ): binding is InputBinding & {
         node: Exclude<RenderNode, AudioNode>;
-      } => isVisualNode(binding.node),
+      } => video && isVisualNode(binding.node),
     );
 
   for (const binding of visualBindings) {
@@ -584,11 +636,14 @@ export function buildFfmpegPlan(
         binding.preparedVisual,
         binding.decorationInputIndex,
         binding.maskInputIndex,
+        // framesync can inspect the next scaled frame when negotiating the
+        // overlay dimensions. Preserve that lookahead at a cache boundary.
+        { ...range, endFrame: Math.min(project.totalFrames, range.endFrame + 1) },
       ),
     );
   }
-  for (const binding of renderModuleBindings) {
-    filterLines.push(...renderModuleVisualFilters(project, binding));
+  for (const binding of video ? renderModuleBindings : []) {
+    filterLines.push(...renderModuleVisualFilters(project, binding, range));
   }
 
   const compositeBindings: Array<
@@ -596,7 +651,7 @@ export function buildFfmpegPlan(
     | { kind: "module"; binding: RenderModuleInputBinding }
   > = [
     ...visualBindings.map((binding) => ({ kind: "node" as const, binding })),
-    ...renderModuleBindings.map((binding) => ({ kind: "module" as const, binding })),
+    ...(video ? renderModuleBindings : []).map((binding) => ({ kind: "module" as const, binding })),
   ].sort((left, right) => {
     const leftNode = left.binding.node;
     const rightNode = right.binding.node;
@@ -611,12 +666,13 @@ export function buildFfmpegPlan(
     const next = `composite_${index}`;
     if (entry.kind === "module") {
       const node = entry.binding.node;
+      const local = localRange(node, range);
       const sceneLabel = `scene_full_${node.declarationOrder}`;
       if (node.blend === "normal") {
         filterLines.push(
           `[${composite}][scene_visual_${node.declarationOrder}]overlay=x=0:y=0:` +
             `eof_action=pass:repeatlast=0:shortest=0:` +
-            `enable='between(n,${node.startFrame},${node.endFrame - 1})'[${next}]`,
+            `enable='between(n,${local.offset},${local.offset + local.length - 1})'[${next}]`,
         );
       } else {
         const baseKeep = `scene_base_keep_${index}`;
@@ -653,122 +709,95 @@ export function buildFfmpegPlan(
     }
     const binding = entry.binding;
     const node = binding.node;
+    const local = localRange(node, range);
     const x = frameExpression(
       Array.from(
-        { length: node.durationFrames },
-        (_, frame) => evaluateVisualPlacement(node, frame).x,
+        { length: local.length },
+        (_, frame) => evaluateVisualPlacement(node, local.start + frame).x,
       ),
       "n",
-      node.startFrame + 1,
+      local.offset + 1,
     );
     const y = frameExpression(
       Array.from(
-        { length: node.durationFrames },
-        (_, frame) => evaluateVisualPlacement(node, frame).y,
+        { length: local.length },
+        (_, frame) => evaluateVisualPlacement(node, local.start + frame).y,
       ),
       "n",
-      node.startFrame + 1,
+      local.offset + 1,
     );
     filterLines.push(
       `[${composite}][visual_${node.declarationOrder}]overlay=` +
         `x='(${x})-overlay_w/2':` +
         `y='(${y})-overlay_h/2':` +
         "eof_action=pass:repeatlast=0:shortest=0:" +
-        `enable='between(n,${node.startFrame},${node.endFrame - 1})'[${next}]`,
+        `enable='between(n,${local.offset},${local.offset + local.length - 1})'[${next}]`,
     );
     composite = next;
   }
-  filterLines.push(
+  if (video) filterLines.push(
     `[${composite}]format=${encoding?.pixelFormat ?? "argb"}[vout]`,
   );
 
-  const audioBindings = bindings.filter(
-    (
-      binding,
-    ): binding is InputBinding & {
-      node: AudioNode | VideoNode | VoicedTextNode;
-    } =>
-      binding.node.kind === "audio" ||
-      (binding.node.kind === "video" && binding.node.audio) ||
-      isVoicedTextNode(binding.node),
-  );
-  const totalSeconds = project.totalFrames / project.canvas.fps;
-  filterLines.push(
-    `[1:a]atrim=end=${decimal(totalSeconds)},asetpts=PTS-STARTPTS,aresample=${project.metadata.audioSampleRate}[silence]`,
-  );
-  for (const binding of audioBindings) {
+  if (audio) {
+    const audioBindings = bindings.filter(
+      (
+        binding,
+      ): binding is InputBinding & {
+        node: AudioNode | VideoNode | VoicedTextNode;
+      } =>
+        binding.node.kind === "audio" ||
+        (binding.node.kind === "video" && binding.node.audio) ||
+        isVoicedTextNode(binding.node),
+    );
+    const totalSeconds = project.totalFrames / project.canvas.fps;
     filterLines.push(
-      audioFilters(
-        project,
-        binding.node,
-        binding.audioInputIndex ?? binding.inputIndex,
+      `[1:a]atrim=end=${decimal(totalSeconds)},asetpts=PTS-STARTPTS,aresample=${project.metadata.audioSampleRate}[silence]`,
+    );
+    for (const binding of audioBindings) {
+      filterLines.push(
+        audioFilters(
+          project,
+          binding.node,
+          binding.audioInputIndex ?? binding.inputIndex,
+        ),
+      );
+    }
+    const enabledModuleAudio = renderModuleBindings.filter(
+      (binding) => binding.node.audio,
+    );
+    for (const binding of enabledModuleAudio) {
+      filterLines.push(renderModuleAudioFilters(project, binding));
+    }
+    const audioLabels = [
+      "[silence]",
+      ...audioBindings.map(
+        (binding) => `[audio_${binding.node.declarationOrder}]`,
       ),
+      ...enabledModuleAudio.map(
+        (binding) => `[scene_audio_${binding.node.declarationOrder}]`,
+      ),
+    ].join("");
+    const mixedAudioCount = audioBindings.length + enabledModuleAudio.length + 1;
+    filterLines.push(
+      `${audioLabels}amix=inputs=${mixedAudioCount}:duration=longest:` +
+        `dropout_transition=0:normalize=0,atrim=end=${decimal(totalSeconds)},` +
+        `asetpts=N/SR/TB[aout]`,
     );
   }
-  const enabledModuleAudio = renderModuleBindings.filter(
-    (binding) => binding.node.audio,
-  );
-  for (const binding of enabledModuleAudio) {
-    filterLines.push(renderModuleAudioFilters(project, binding));
-  }
-  const audioLabels = [
-    "[silence]",
-    ...audioBindings.map(
-      (binding) => `[audio_${binding.node.declarationOrder}]`,
-    ),
-    ...enabledModuleAudio.map(
-      (binding) => `[scene_audio_${binding.node.declarationOrder}]`,
-    ),
-  ].join("");
-  const mixedAudioCount = audioBindings.length + enabledModuleAudio.length + 1;
-  filterLines.push(
-    `${audioLabels}amix=inputs=${mixedAudioCount}:duration=longest:` +
-      `dropout_transition=0:normalize=0,atrim=end=${decimal(totalSeconds)},` +
-      `asetpts=N/SR/TB[aout]`,
-  );
-
   const temporaryOutput = createTemporaryOutput(output);
   const filterThreads = resolveFfmpegThreads(options.ffmpegThreads, process.env.FOURIER_FFMPEG_THREADS,
     process.platform === "darwin" && process.arch === "arm64" && !filterLines.some((line) => line.includes("geq=")));
   if (filterThreads !== undefined) args.unshift("-filter_complex_threads", String(filterThreads));
-  args.push(
-    "-filter_complex_script",
-    "__FILTER_SCRIPT__",
-    "-map",
-    "[vout]",
-    "-map",
-    "[aout]",
-    "-frames:v",
-    String(project.totalFrames),
-  );
-  if (profile === "module") {
-    args.push(
-      "-c:v",
-      "qtrle",
-      "-pix_fmt",
-      "argb",
-      "-c:a",
-      "pcm_s16le",
-      "-ar",
-      String(project.metadata.audioSampleRate),
-    );
-  } else {
-    args.push(
-      ...encoding!.args,
-      "-pix_fmt",
-      encoding!.pixelFormat,
-      "-color_primaries",
-      "bt709",
-      "-color_trc",
-      "iec61966-2-1",
-      "-colorspace",
-      "bt709",
-      "-c:a",
-      "aac",
-      "-ar",
-      String(project.metadata.audioSampleRate),
-    );
+  args.push("-filter_complex_script", "__FILTER_SCRIPT__");
+  if (video) args.push("-map", "[vout]", "-frames:v", String(frameCount));
+  if (audio) args.push("-map", "[aout]");
+  if (video) {
+    if (profile === "module") args.push("-c:v", "qtrle", "-pix_fmt", "argb");
+    else args.push(...encoding!.args, "-pix_fmt", encoding!.pixelFormat,
+      "-color_primaries", "bt709", "-color_trc", "iec61966-2-1", "-colorspace", "bt709");
   }
+  if (audio) args.push("-c:a", profile === "module" ? "pcm_s16le" : "aac", "-ar", String(project.metadata.audioSampleRate));
   args.push(
     "-map_metadata",
     "-1",
@@ -792,40 +821,47 @@ async function consumeProgress(
   onProgress: RenderOptions["onProgress"],
   onDiagnostic: RenderOptions["onDiagnostic"],
   scope: string,
+  operation: "编码" | "封装",
 ): Promise<void> {
   const reader = stream.getReader();
   const decoder = new TextDecoder();
   let buffer = "";
   let lastDiagnosticBucket = -1;
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    buffer += decoder.decode(value, { stream: true });
-    const lines = buffer.split(/\r?\n/);
-    buffer = lines.pop() ?? "";
-    for (const line of lines) {
-      if (!line.startsWith("frame=")) continue;
-      const frame = Number(line.slice("frame=".length));
-      if (!Number.isFinite(frame)) continue;
-      onProgress?.({
-        phase: "encoding",
-        progress: Math.min(1, frame / project.totalFrames),
-        frame,
-        totalFrames: project.totalFrames,
-        message: `FFmpeg 已编码 ${frame}/${project.totalFrames} 帧`,
-      });
-      const bucket = Math.floor((frame / Math.max(1, project.totalFrames)) * 20);
-      if (bucket !== lastDiagnosticBucket) {
-        lastDiagnosticBucket = bucket;
-        onDiagnostic?.({
-          phase: scope === "ffmpeg/final" ? "encoding" : "preparing",
-          scope,
-          status: "progress",
-          message: `FFmpeg 已处理 ${frame}/${project.totalFrames} 帧`,
-          details: { frame, totalFrames: project.totalFrames },
+  let complete = false;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) { complete = true; break; }
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split(/\r?\n/);
+      buffer = lines.pop() ?? "";
+      for (const line of lines) {
+        if (!line.startsWith("frame=")) continue;
+        const frame = Number(line.slice("frame=".length));
+        if (!Number.isFinite(frame)) continue;
+        onProgress?.({
+          phase: "encoding",
+          progress: Math.min(1, frame / project.totalFrames),
+          frame,
+          totalFrames: project.totalFrames,
+          message: `FFmpeg 已${operation} ${frame}/${project.totalFrames} 帧`,
         });
+        const bucket = Math.floor((frame / Math.max(1, project.totalFrames)) * 20);
+        if (bucket !== lastDiagnosticBucket) {
+          lastDiagnosticBucket = bucket;
+          onDiagnostic?.({
+            phase: scope === "ffmpeg/final" ? "encoding" : "preparing",
+            scope,
+            status: "progress",
+            message: `FFmpeg 已处理 ${frame}/${project.totalFrames} 帧`,
+            details: { frame, totalFrames: project.totalFrames },
+          });
+        }
       }
     }
+  } finally {
+    if (!complete) await reader.cancel().catch(() => undefined);
+    reader.releaseLock();
   }
 }
 
@@ -837,10 +873,11 @@ export async function executeFfmpegPlan(
   options: RenderOptions,
   sceneUnits: ReadonlyMap<string, RenderModuleUnit> = new Map(),
   profile: FfmpegOutputProfile = "final",
+  selection: FfmpegSelection = {},
 ): Promise<string> {
   if (options.signal?.aborted) fail("RENDER_CANCELLED", "渲染已取消");
   if (profile === "module") {
-    return executeFfmpegAttempt(project, prepared, outputSource, temporaryDirectory, options, sceneUnits, profile);
+    return executeFfmpegAttempt(project, prepared, outputSource, temporaryDirectory, options, sceneUnits, profile, selection);
   }
   const requested = resolveVideoEncoder(options.videoEncoder);
   const encoding = resolveFfmpegEncoding(options, project.canvas.width, project.canvas.height);
@@ -853,12 +890,12 @@ export async function executeFfmpegPlan(
     if (!probe.available) {
       emitDiagnostic(options, { phase: "encoding", scope: "ffmpeg/encoder", status: "info",
         message: "VideoToolbox 当前不可用，使用 libx264", details: { reason: probe.reason } });
-      return executeFfmpegAttempt(project, prepared, outputSource, temporaryDirectory, softwareOptions, sceneUnits, profile);
+      return executeFfmpegAttempt(project, prepared, outputSource, temporaryDirectory, softwareOptions, sceneUnits, profile, selection);
     }
   }
   try {
     return await executeFfmpegAttempt(project, prepared, outputSource, temporaryDirectory,
-      { ...options, videoEncoder: encoding.encoder }, sceneUnits, profile);
+      { ...options, videoEncoder: encoding.encoder }, sceneUnits, profile, selection);
   } catch (error) {
     const stderr = error instanceof RenderEngineError ? String(error.details?.stderr ?? "") : "";
     if (requested !== "auto" || encoding.encoder !== "h264_videotoolbox" || options.signal?.aborted ||
@@ -867,7 +904,7 @@ export async function executeFfmpegPlan(
     invalidateVideoToolboxProbe(ffmpegPath);
     emitDiagnostic(options, { phase: "encoding", scope: "ffmpeg/encoder", status: "info",
       message: "VideoToolbox 编码会话失败，使用 libx264 重试", details: { reason: stderr.slice(-2000) } });
-    return executeFfmpegAttempt(project, prepared, outputSource, temporaryDirectory, softwareOptions, sceneUnits, profile);
+    return executeFfmpegAttempt(project, prepared, outputSource, temporaryDirectory, softwareOptions, sceneUnits, profile, selection);
   }
 }
 
@@ -879,6 +916,7 @@ async function executeFfmpegAttempt(
   options: RenderOptions,
   sceneUnits: ReadonlyMap<string, RenderModuleUnit>,
   profile: FfmpegOutputProfile,
+  selection: FfmpegSelection,
 ): Promise<string> {
   if (options.signal?.aborted) fail("RENDER_CANCELLED", "渲染已取消");
   const output = resolve(outputSource);
@@ -899,105 +937,149 @@ async function executeFfmpegAttempt(
     options,
     sceneUnits,
     profile,
+    selection,
   );
-  const filterPath = join(temporaryDirectory, "filter-complex.txt");
-  await Bun.write(filterPath, plan.filterGraph);
-  const args = plan.args.map((arg) =>
-    arg === "__FILTER_SCRIPT__" ? filterPath : arg
-  );
-  const diagnosticPhase = profile === "final" ? "encoding" : "preparing";
-  const diagnosticScope = profile === "final" ? "ffmpeg/final" : "ffmpeg/module";
-  emitDiagnostic(options, {
-    phase: diagnosticPhase,
-    scope: diagnosticScope,
-    status: "info",
-    message: "FFmpeg 渲染计划已生成",
-    details: {
-      profile,
-      output,
-      temporaryOutput: plan.temporaryOutput,
-      filterGraphPath: filterPath,
-      filterGraphLines: plan.filterGraph.split("\n").length,
-      videoEncoder: plan.args[plan.args.indexOf("-c:v") + 1],
-      filterThreads: plan.args.includes("-filter_complex_threads")
-        ? Number(plan.args[plan.args.indexOf("-filter_complex_threads") + 1]) : "auto",
-      command: [options.ffmpegPath ?? "ffmpeg", ...args],
-    },
-  });
+  const progressProject = selection.videoRange === undefined ? project : {
+    ...project, totalFrames: selection.videoRange.endFrame - selection.videoRange.startFrame,
+  };
+  return executeFfmpegCommand(progressProject, plan, output, temporaryDirectory, options, profile, selection.beforeCommit);
+}
 
-  let process: ReturnType<typeof Bun.spawn>;
-  try {
-    process = Bun.spawn([options.ffmpegPath ?? "ffmpeg", ...args], {
-      stdout: "pipe",
-      stderr: "pipe",
-      ...(options.signal === undefined ? {} : { signal: options.signal }),
-    });
-  } catch (error) {
-    fail(
-      "FFMPEG_START_FAILED",
-      `无法启动 FFmpeg: ${error instanceof Error ? error.message : String(error)}`,
+/** Shared atomic execution path for final and module composition. */
+export async function executeFfmpegCommand(
+  project: ResolvedProject,
+  plan: FfmpegPlan,
+  output: string,
+  temporaryDirectory: string,
+  options: RenderOptions,
+  profile: FfmpegOutputProfile,
+  beforeCommit?: () => Promise<void>,
+): Promise<string> {
+  return withEncoder(options.signal, async () => {
+    if (options.signal?.aborted) fail("RENDER_CANCELLED", "渲染已取消");
+    if (existsSync(output) && !options.overwrite) fail("OUTPUT_EXISTS", `输出文件已存在: ${output}`, { output });
+    await mkdir(dirname(output), { recursive: true });
+    const filterPath = join(temporaryDirectory, "filter-complex.txt");
+    if (plan.filterGraph) await Bun.write(filterPath, plan.filterGraph);
+    const args = plan.args.map((arg) =>
+      arg === "__FILTER_SCRIPT__" ? filterPath : arg
     );
-  }
-  emitDiagnostic(options, {
-    phase: diagnosticPhase,
-    scope: diagnosticScope,
-    status: "info",
-    message: "FFmpeg 子进程已启动",
-    details: { pid: process.pid, profile, totalFrames: project.totalFrames },
-  });
-  if (
-    !(process.stdout instanceof ReadableStream) ||
-    !(process.stderr instanceof ReadableStream)
-  ) {
-    fail("INTERNAL_ERROR", "FFmpeg 输出管道不可读");
-  }
-  const stderrPromise = new Response(process.stderr).text();
-  const progressPromise = consumeProgress(
-    process.stdout,
-    project,
-    options.onProgress,
-    options.onDiagnostic,
-    diagnosticScope,
-  );
-  const [exitCode, stderr] = await traceOperation(
-    options,
-    {
+    const diagnosticPhase = profile === "final" ? "encoding" : "preparing";
+    const diagnosticScope = profile === "final" ? "ffmpeg/final" : "ffmpeg/module";
+    const copyingVideo = args[args.indexOf("-c:v") + 1] === "copy";
+    const operation = copyingVideo ? "封装" : "编码";
+    emitDiagnostic(options, {
       phase: diagnosticPhase,
       scope: diagnosticScope,
-      message: profile === "final"
-        ? "等待最终 FFmpeg 编码"
-        : "等待模块 FFmpeg 编码",
-      details: { pid: process.pid, profile, totalFrames: project.totalFrames },
-    },
-    () => Promise.all([
-      process.exited,
-      stderrPromise,
-      progressPromise,
-    ]).then(([code, errorText]) => [code, errorText] as const),
-  );
-  if (exitCode !== 0) {
-    await rm(plan.temporaryOutput, { force: true }).catch(() => {});
-    if (options.signal?.aborted) {
-      fail("RENDER_CANCELLED", "渲染已取消");
-    }
-    fail("FFMPEG_FAILED", "FFmpeg 渲染失败", {
-      exitCode,
-      stderr: stderr.trim().slice(-12_000),
-      filterGraph: plan.filterGraph,
+      status: "info",
+      message: copyingVideo ? "FFmpeg 封装计划已生成" : "FFmpeg 渲染计划已生成",
+      details: {
+        profile,
+        output,
+        temporaryOutput: plan.temporaryOutput,
+        filterGraphPath: filterPath,
+        filterGraphLines: plan.filterGraph.split("\n").length,
+        videoEncoder: plan.args[plan.args.indexOf("-c:v") + 1],
+        filterThreads: plan.args.includes("-filter_complex_threads")
+          ? Number(plan.args[plan.args.indexOf("-filter_complex_threads") + 1]) : "auto",
+        command: [options.ffmpegPath ?? "ffmpeg", ...args],
+      },
     });
-  }
-  if (!existsSync(plan.temporaryOutput)) {
-    fail("FFMPEG_FAILED", "FFmpeg 成功退出但没有生成输出文件");
-  }
-  try {
-    await rename(plan.temporaryOutput, output);
-  } catch (error) {
-    await rm(plan.temporaryOutput, { force: true }).catch(() => {});
-    fail(
-      "OUTPUT_COMMIT_FAILED",
-      `无法提交输出文件: ${error instanceof Error ? error.message : String(error)}`,
-      { output },
-    );
-  }
-  return output;
+
+    let process: Awaited<ReturnType<typeof spawnRenderProcess>>;
+    if (options.signal?.aborted) fail("RENDER_CANCELLED", "渲染已取消");
+    try {
+      process = await spawnRenderProcess([options.ffmpegPath ?? "ffmpeg", ...args], {
+        stdout: "pipe",
+        stderr: "pipe",
+        ...(options.signal === undefined ? {} : { signal: options.signal }),
+      });
+    } catch (error) {
+      if (options.signal?.aborted) fail("RENDER_CANCELLED", "渲染已取消");
+      fail(
+        "FFMPEG_START_FAILED",
+        `无法启动 FFmpeg: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
+    const pending: Promise<unknown>[] = [];
+    try {
+      emitDiagnostic(options, {
+        phase: diagnosticPhase,
+        scope: diagnosticScope,
+        status: "info",
+        message: "FFmpeg 子进程已启动",
+        details: { pid: process.pid, profile, totalFrames: project.totalFrames },
+      });
+      if (
+        !(process.stdout instanceof ReadableStream) ||
+        !(process.stderr instanceof ReadableStream)
+      ) {
+        fail("INTERNAL_ERROR", "FFmpeg 输出管道不可读");
+      }
+      const stderrPromise = new Response(process.stderr).text();
+      const progressPromise = consumeProgress(
+        process.stdout,
+        project,
+        options.onProgress,
+        options.onDiagnostic,
+        diagnosticScope,
+        operation,
+      );
+      pending.push(stderrPromise, progressPromise);
+      const [exitCode, stderr] = await traceOperation(
+        options,
+        {
+          phase: diagnosticPhase,
+          scope: diagnosticScope,
+          message: `等待${profile === "final" ? "最终" : "模块"} FFmpeg ${operation}`,
+          details: { pid: process.pid, profile, totalFrames: project.totalFrames },
+        },
+        () => Promise.all([
+          process.exited,
+          stderrPromise,
+          progressPromise,
+        ]).then(([code, errorText]) => [code, errorText] as const),
+      );
+      if (exitCode !== 0) {
+        await rm(plan.temporaryOutput, { force: true }).catch(() => {});
+        if (options.signal?.aborted) {
+          fail("RENDER_CANCELLED", "渲染已取消");
+        }
+        fail("FFMPEG_FAILED", "FFmpeg 渲染失败", {
+          exitCode,
+          stderr: stderr.trim().slice(-12_000),
+          filterGraph: plan.filterGraph,
+        });
+      }
+      if (!existsSync(plan.temporaryOutput)) {
+        fail("FFMPEG_FAILED", "FFmpeg 成功退出但没有生成输出文件");
+      }
+      await beforeCommit?.();
+      if (options.signal?.aborted) {
+        await rm(plan.temporaryOutput, { force: true }).catch(() => {});
+        fail("RENDER_CANCELLED", "渲染已取消");
+      }
+      try {
+        await rename(plan.temporaryOutput, output);
+      } catch (error) {
+        await rm(plan.temporaryOutput, { force: true }).catch(() => {});
+        fail(
+          "OUTPUT_COMMIT_FAILED",
+          `无法提交输出文件: ${error instanceof Error ? error.message : String(error)}`,
+          { output },
+        );
+      }
+      return output;
+    } catch (error) {
+      process.kill();
+      await Promise.allSettled([
+        ...pending,
+        process.stdout?.cancel(),
+        process.stderr.cancel(),
+        process.exited,
+      ]);
+      await rm(plan.temporaryOutput, { force: true }).catch(() => undefined);
+      throw error;
+    }
+  });
 }

@@ -1,4 +1,7 @@
 import { describe, expect, test } from "bun:test";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import {
   Canvas,
   defineProject,
@@ -9,11 +12,40 @@ import {
   Transform,
   Video,
 } from "@fourier-video/sdk/project";
-import { buildFfmpegPlan } from "../src/ffmpeg.ts";
+import { buildFfmpegPlan, executeFfmpegCommand } from "../src/ffmpeg.ts";
+import { withRenderConcurrency } from "../src/render-concurrency.ts";
+import type { RenderDiagnostic } from "../src/types.ts";
 import { compileProjectDeclaration } from "../src/project-compiler.ts";
 import type { PreparedVisual } from "../src/visual-renderer.ts";
 
 describe("FFmpeg consumes Project JSX IR", () => {
+  test.each(["progress", "diagnostic"])("%s 回调失败时终止子进程、清理部分输出并归还编码额度", async (callback) => {
+    const directory = await mkdtemp(join(tmpdir(), "fourier-encoder-callback-"));
+    const output = join(directory, "result.mp4"), temporaryOutput = join(directory, "partial.mp4");
+    const project = compileProjectDeclaration(serializeProjectDefinition(defineProject(
+      <Project id="callback" version="1.0" audioSampleRate={48_000}>
+        <Canvas width={64} height={64} fps={30} background="#000" colorSpace="sRGB" />
+        <Timeline><Image id="card" at="0f" duration="30f" src="card.png" fit="stretch"
+          x={32} y={32} width={64} height={64} layer={0} /></Timeline>
+      </Project>,
+    )), { projectDir: directory, validateAssets: false });
+    const original = new Error("callback failed");
+    const diagnostics: RenderDiagnostic[] = [];
+    try {
+      await expect(withRenderConcurrency(2, () => executeFfmpegCommand(project, {
+        filterGraph: "", temporaryOutput,
+        args: ["-e", `await Bun.write(${JSON.stringify(temporaryOutput)}, "partial"); setInterval(() => console.log("frame=1"), 10);`],
+      }, output, directory, {
+        output, ffmpegPath: process.execPath,
+        onProgress: () => { if (callback === "progress") throw original; },
+        onDiagnostic: (event) => { if (callback === "diagnostic" && event.message === "FFmpeg 子进程已启动") throw original; },
+      }, "final"), { onDiagnostic: (event) => diagnostics.push(event) })).rejects.toBe(original);
+      expect(await Bun.file(temporaryOutput).exists()).toBe(false);
+      expect(await Bun.file(output).exists()).toBe(false);
+      expect(diagnostics.at(-1)?.details?.activeEncoders).toBe(0);
+    } finally { await rm(directory, { recursive: true, force: true }); }
+  });
+
   test("Transform 仍生成逐帧 overlay 表达式", () => {
     const project = compileProjectDeclaration(serializeProjectDefinition(defineProject(
       <Project id="transform-frame-index" version="1.0" audioSampleRate={48_000}>

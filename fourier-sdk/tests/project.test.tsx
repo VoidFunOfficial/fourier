@@ -110,6 +110,11 @@ describe("Project JSX SDK", () => {
     const invalidAudio = <Video id="bad" duration="1s" src="v.mp4" sourceIn="0f" fit="cover" audio="off" x={1} y={1} width={1} height={1} layer={1} />;
     // @ts-expect-error props 必须是对象。
     const invalidProps = <ReactLayer id="bad" duration="1s" component="Card.tsx" props="count=2" x={1} y={1} width={1} height={1} layer={1} />;
+    const withPackage = <Project id="narrated" version="1.0" audioSampleRate={48000} recordingPackage="audio/voice.subtitle-record.json" />;
+    expect(readProjectElement(withPackage)?.props.recordingPackage).toBe("audio/voice.subtitle-record.json");
+    // @ts-expect-error recordingPackage 必须是路径字符串。
+    const invalidPackage = <Project id="bad" version="1.0" audioSampleRate={48000} recordingPackage={true} />;
+    expect(invalidPackage).toBeDefined();
     const subtitle = <Subtitle id="record" at="0f" record={true} recordSrc="voice.webm" content="配音"
       x={1} y={1} layer={1} font="Inter" fontSize={12} lineHeight={1.2} color="#fff" align="left" />;
     expect(readProjectElement(subtitle)?.props).toMatchObject({ record: true, recordSrc: "voice.webm" });

@@ -110,6 +110,8 @@ describeDom("DOM timeline Phase 0 conformance", () => {
     return {
       context,
       page,
+      cdp,
+      headlessFrameControl,
       async capture(milliseconds: number, waitMilliseconds = 0) {
         await page.evaluate((time) => window.phase0Harness.setTime(time), milliseconds);
         if (waitMilliseconds > 0) await Bun.sleep(waitMilliseconds);
@@ -126,6 +128,29 @@ describeDom("DOM timeline Phase 0 conformance", () => {
       },
     };
   }
+
+  test("无损快速截图与标准截图的全部 RGBA 像素一致", async () => {
+    const harness = await openHarness();
+    try {
+      for (const time of [0, 500, 1000, 0]) {
+        await harness.page.evaluate((milliseconds) => window.phase0Harness.setTime(milliseconds), time);
+        const direct = await captureCommittedViewport(harness.cdp, harness.page, harness.headlessFrameControl);
+        const reference = await harness.page.screenshot({ type: "png", omitBackground: true, animations: "allow", caret: "hide", scale: "device" });
+        const equal = await harness.page.evaluate(async ([first, second]) => {
+          const decode = async (source: string) => {
+            const image = new Image(); image.src = `data:image/png;base64,${source}`; await image.decode();
+            const canvas = document.createElement("canvas"); canvas.width = image.width; canvas.height = image.height;
+            const context = canvas.getContext("2d"); if (context === null) throw new Error("Missing canvas context");
+            context.drawImage(image, 0, 0);
+            return context.getImageData(0, 0, canvas.width, canvas.height).data;
+          };
+          const [a, b] = await Promise.all([decode(first!), decode(second!)]);
+          return a.length === b.length && a.every((value, index) => value === b[index]);
+        }, [direct.data, reference.toString("base64")]);
+        expect(equal).toBe(true);
+      }
+    } finally { await harness.context.close(); }
+  }, 30_000);
 
   test(`${BROWSER_COMMIT_MODE} 在乱序、重复和真实等待后保持绝对时间像素`, async () => {
     const first = await openHarness();

@@ -1,3 +1,4 @@
+import { RenderCapacity } from "./render-pool.ts";
 import { createHash } from "node:crypto";
 import { availableParallelism } from "node:os";
 import {
@@ -42,6 +43,7 @@ import {
   captureFastSequence,
   captureFastViewport,
   resolveFastRenderSpeed,
+  resolveFastRenderParallel,
   type FastCaptureRequest,
   type FastCaptureResult,
 } from "./fast-render.ts";
@@ -194,7 +196,7 @@ async function terminateTimedOutExecution(
 }
 
 class SharedBrowserHost {
-  constructor(readonly fastRender = false) {}
+  constructor(readonly fastRender = false, readonly parallelRender = false) {}
   #browserPromise: Promise<Browser> | undefined;
   #closing: Promise<void> | undefined;
   #keepAliveContext: BrowserContext | undefined;
@@ -318,7 +320,7 @@ class SharedBrowserHost {
         // timeout cleanup. Racing launch with our generic timeout can orphan a
         // browser process after the wrapper rejects.
         current = chromium.launch({
-          ...chromiumLaunchOptions(process.platform, this.#preferredLinuxLaunchMode, this.fastRender),
+          ...chromiumLaunchOptions(process.platform, this.#preferredLinuxLaunchMode, this.fastRender, this.parallelRender),
           timeout: browserOperationTimeout(),
         });
         this.#browserPromise = current;
@@ -343,7 +345,7 @@ class SharedBrowserHost {
           this.#browserLaunchMode = undefined;
         }
         if (
-          process.platform === "linux" &&
+          process.platform === "linux" && !this.parallelRender &&
           launchMode === "single-process" &&
           recoverableBrowserFailure(error)
         ) {
@@ -426,6 +428,8 @@ class SharedBrowserHost {
 
 const sharedBrowserHost = new SharedBrowserHost();
 const fastBrowserHost = new SharedBrowserHost(true);
+const parallelBrowserHost = new SharedBrowserHost(false, true);
+const parallelFastBrowserHost = new SharedBrowserHost(true, true);
 
 class BrowserPagePool {
   readonly host: SharedBrowserHost;
@@ -440,14 +444,15 @@ class BrowserPagePool {
   #waiters: Array<{ resolve: () => void; reject: (error: unknown) => void }> = [];
   #closed = false;
 
-  constructor(maximumPages = defaultDomPageCount(), readonly fastRender = false) {
-    this.#maximumPages = effectiveDomPageCount(maximumPages);
-    this.host = fastRender ? fastBrowserHost : sharedBrowserHost;
+  constructor(maximumPages = defaultDomPageCount(), readonly fastRender = false, readonly parallelRender = false) {
+    this.#maximumPages = effectiveDomPageCount(maximumPages, process.platform, parallelRender);
+    this.host = parallelRender ? (fastRender ? parallelFastBrowserHost : parallelBrowserHost)
+      : fastRender ? fastBrowserHost : sharedBrowserHost;
     this.host.retain();
   }
 
   async #contextInstance(): Promise<BrowserContext> {
-    const current = this.#contextPromise;
+    const current = this.parallelRender ? undefined : this.#contextPromise;
     if (current !== undefined) {
       const context = await current;
       if (!context.isClosed()) return context;
@@ -458,7 +463,7 @@ class BrowserPagePool {
 
     const pending = (async () => {
       const browser = await this.host.browser();
-      const keepAlive = this.host.claimHeadlessKeepAlive();
+      const keepAlive = this.parallelRender ? undefined : this.host.claimHeadlessKeepAlive();
       const context = keepAlive?.context ?? await withTimeout(
         "Chromium context initialization",
         browser.newContext({
@@ -486,7 +491,7 @@ class BrowserPagePool {
         throw error;
       }
     })();
-    this.#contextPromise = pending;
+    if (!this.parallelRender) this.#contextPromise = pending;
     try {
       return await pending;
     } catch (error) {
@@ -709,8 +714,9 @@ export function defaultDomPageCount(
 export function effectiveDomPageCount(
   requested?: number,
   platform: NodeJS.Platform = process.platform,
+  parallelRender = false,
 ): number {
-  if (platform === "linux") return 1;
+  if (platform === "linux" && !parallelRender) return 1;
   return requested ?? defaultDomPageCount(platform);
 }
 
@@ -764,8 +770,8 @@ const blankDomDocument = "<!doctype html><html><head></head><body><div id=\"four
 export class DomTimelineAdapter implements TimelineAdapter {
   readonly #pool: BrowserPagePool;
 
-  constructor(maximumPages?: number, readonly fastRender = false, readonly fastRenderSpeed = 4) {
-    this.#pool = new BrowserPagePool(maximumPages, fastRender);
+  constructor(maximumPages?: number, readonly fastRender = false, readonly fastRenderSpeed = 4, parallelRender = false) {
+    this.#pool = new BrowserPagePool(maximumPages, fastRender, parallelRender);
   }
 
   async open(
@@ -824,6 +830,7 @@ export class DomTimelineAdapter implements TimelineAdapter {
       });
       await withTimeout("DOM stylesheet initialization", resource.page.addStyleTag({ content: `
         html,body,#fourier-root{width:${artifact.composition.width}px;height:${artifact.composition.height}px;margin:0;padding:0;background:transparent;overflow:hidden}
+        ${this.fastRender ? "" : "#fourier-root,#fourier-root *{caret-color:transparent!important}"}
         *{box-sizing:border-box}
         ${bundleSnapshot.css}
       ` }));
@@ -1093,14 +1100,21 @@ export class DomTimelineAdapter implements TimelineAdapter {
 
 export class VisualTimelineRuntime {
   readonly #dom: DomTimelineAdapter;
+  readonly #capacity: RenderCapacity;
   readonly #resolveAuthorImport: ResolveAuthorImport;
   readonly fastRender: boolean;
   readonly fastRenderSpeed: number;
+  readonly fastRenderParallel: number;
+  readonly maximumDomPages: number;
 
   constructor(options: VisualTimelineRuntimeOptions) {
     this.fastRender = options.fastRender ?? false;
     this.fastRenderSpeed = resolveFastRenderSpeed(options.fastRenderSpeed, this.fastRender ? process.env.FAST_RENDER_SPEED : "");
-    this.#dom = new DomTimelineAdapter(options.maximumDomPages, this.fastRender, this.fastRenderSpeed);
+    // Preview/runtime users opt in explicitly; export entrypoints resolve the environment.
+    this.fastRenderParallel = resolveFastRenderParallel(options.fastRenderParallel, "");
+    this.maximumDomPages = effectiveDomPageCount(options.maximumDomPages ?? (this.fastRenderParallel > 1 ? this.fastRenderParallel : undefined), process.platform, this.fastRenderParallel > 1);
+    this.#dom = new DomTimelineAdapter(this.maximumDomPages, this.fastRender, this.fastRenderSpeed, this.fastRenderParallel > 1);
+    this.#capacity = new RenderCapacity(this.maximumDomPages);
     this.#resolveAuthorImport = options.resolveAuthorImport;
   }
 
@@ -1120,12 +1134,37 @@ export class VisualTimelineRuntime {
         resolveAuthorImport: this.#resolveAuthorImport,
       });
     }
-    return this.#dom.open(artifact, dynamicSubjectProvider === undefined
-      ? {}
-      : { dynamicSubjectProvider });
+    const lease = await this.#capacity.acquire(1);
+    try {
+      const instance = await this.#dom.open(artifact, dynamicSubjectProvider === undefined ? {} : { dynamicSubjectProvider });
+      let closing: Promise<void> | undefined;
+      return Object.freeze({ ...instance, close: () => closing ??= instance.close().finally(() => lease.release()) });
+    } catch (error) {
+      lease.release();
+      throw error;
+    }
+  }
+
+  /** Export groups share one page budget; concurrent nodes cannot deadlock acquiring pages. */
+  async openMany(artifact: CompiledVisualArtifact, maximumCount: number, options: TimelineOpenOptions = {}, signal?: AbortSignal): Promise<readonly TimelineInstance[]> {
+    const lease = await this.#capacity.acquire(artifact.static === true ? 1 : maximumCount, signal);
+    const settled = await Promise.allSettled(Array.from({ length: lease.count }, () => this.#dom.open(artifact, options)));
+    const instances = settled.flatMap((result) => result.status === "fulfilled" ? [result.value] : []);
+    const failure = settled.find((result) => result.status === "rejected");
+    if (failure?.status === "rejected" || signal?.aborted) {
+      await Promise.allSettled(instances.map((instance) => instance.close()));
+      lease.release();
+      if (failure?.status === "rejected") throw failure.reason;
+      fail("RENDER_CANCELLED", "打开渲染页面时已取消");
+    }
+    return instances.map((instance) => {
+      let closing: Promise<void> | undefined;
+      return Object.freeze({ ...instance, close: () => closing ??= instance.close().finally(() => lease.release(1)) });
+    });
   }
 
   async close(): Promise<void> {
+    this.#capacity.close();
     await this.#dom.close();
   }
 }
@@ -1133,6 +1172,7 @@ export class VisualTimelineRuntime {
 export interface VisualTimelineRuntimeOptions {
   readonly fastRender?: boolean;
   readonly fastRenderSpeed?: number;
+  readonly fastRenderParallel?: number;
   readonly maximumDomPages?: number;
   readonly resolveAuthorImport: ResolveAuthorImport;
 }

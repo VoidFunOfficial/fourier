@@ -96,3 +96,15 @@ report.md
 报告包含 wall-clock 耗时、引擎耗时、渲染 FPS、实时倍率、MP/s、输出大小以及
 校验/画面预生成/编码的近似阶段耗时。阶段边界来自引擎进度事件，适合定位瓶颈，
 总耗时和整体吞吐量才是跨机器比较的主要指标。
+
+
+## 多路采样与编码
+
+```bash
+bun run benchmark:parallel --workers 1,4,8 --iterations 2
+bun run benchmark:parallel --workers 1,4 --mode deterministic --frames 60
+```
+
+默认生成四个连续的动态 React 节点，每个 120 帧、1280×720、30 fps。每个并发数与每轮测量使用独立源码目录，随后用相同目录测量一次热缓存。偶数轮反转并发数顺序。可用 `--nodes`、`--frames`、`--width`、`--height`、`--output` 调整样例。
+
+`report.json` 记录总耗时、CFR 帧数、尺寸、时长、实际捕获/重复帧数和缓存复用。每次导出的 JSONL 诊断实时写入测量目录，可检查采样与流式编码是否重叠，以及 `render/parallel` 中的峰值编码器数。快速模式仍按既定时钟策略补齐遗漏帧；不要只比较耗时而忽略捕获统计。安全执行模式由当前环境决定，对照测试应保持相同配置。

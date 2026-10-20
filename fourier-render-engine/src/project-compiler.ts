@@ -1,3 +1,6 @@
+import { materializeRecording, readRecordingPackage } from "./recording-package.ts";
+import { MAX_AUDIO_BYTES, type RecordingSegment, type SubtitleRecordPackage } from "./subtitle-record-protocol.ts";
+import { readFile } from "node:fs/promises";
 import { existsSync, realpathSync, statSync } from "node:fs";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import {
@@ -99,6 +102,9 @@ export interface PreloadedTemplateProject {
 }
 
 export interface LoadProjectOptions {
+  recordingPackage?: string;
+  /** Export-only: collects enabled narration without synthesizing TTS or decoding audio. */
+  recordingCatalog?: RecordingSegment[];
   validateAssets?: boolean;
   tts?: TtsOptions;
   signal?: AbortSignal;
@@ -491,7 +497,7 @@ function resolveProjectPath(
 }
 
 function parseMetadata(project: AuthorElement): ProjectMetadata {
-  assertAllowedAttributes(project, ["id", "version", "audioSampleRate", "duration"]);
+  assertAllowedAttributes(project, ["id", "version", "audioSampleRate", "duration", "recordingPackage"]);
   assertWhitespaceOnly(project);
   const version = requiredAttribute(project, "version");
   if (version !== "1.0") {
@@ -2612,6 +2618,9 @@ interface RecursiveLoadContext {
   executionSession: ProjectExecutionSession;
   abortController: AbortController;
   moduleConcurrency: number;
+  instancePath: string[];
+  recordingPackage?: SubtitleRecordPackage;
+  usedRecordingKeys: Set<string>;
 }
 
 function canonicalBindings(bindings: Readonly<Record<string, TemplatePropValue>>): string {
@@ -2639,6 +2648,7 @@ async function loadRenderModuleSource(
     });
   }
   const key = [
+    context.recordingPackage || context.options.recordingCatalog ? JSON.stringify([...context.instancePath, declaration.id]) : "",
     declaration.kind,
     declaration.sourcePath,
     parentTemplateDir ?? "",
@@ -2679,7 +2689,7 @@ async function loadRenderModuleSource(
       peerModuleDirectories,
       // Each admitted branch traverses its descendants serially. Giving every
       // nested template its own parallel pool would multiply evaluator demand.
-      { ...context, moduleConcurrency: 1 },
+      { ...context, moduleConcurrency: 1, instancePath: [...context.instancePath, declaration.id] },
       [...stack, declaration.sourcePath],
     );
     return {
@@ -2704,6 +2714,59 @@ async function loadResolvedProject(
   context: RecursiveLoadContext,
   stack: readonly string[],
 ): Promise<ResolvedProject> {
+  // Clone before applying an instance-specific recording; module snapshots may be cached/reused.
+  if (context.recordingPackage || context.options.recordingCatalog) authorProject = structuredClone(authorProject);
+  const packageSources = new Map<string, string>();
+  const visitNarration = async (element: AuthorElement, enabled = true): Promise<void> => {
+    enabled = enabled && element.attributes.enabled !== "false";
+    const narratable = (element.name === "subtitle" || element.name === "text" && element.attributes.role === "subtitle") && (element.attributes.record === "true" || element.children.some(child => child.name === "tts"));
+    if (!enabled && narratable) {
+      // Disabled nodes still participate in structural compilation. Keep a silent
+      // placeholder so exporting/applying a package never synthesizes their TTS.
+      element.name = "subtitle";
+      element.attributes.record = "true";
+      delete element.attributes.recordSrc;
+      element.children = element.children.filter(child => child.name !== "tts");
+    }
+    if (enabled && narratable) {
+      if (element.attributes.record === "true" && element.children.some(child => child.name === "tts"))
+        fail("CONFLICTING_VOICE", "record 与 tts 不能同时启用", { node: element.attributes.id });
+      if (context.recordingPackage || context.options.recordingCatalog) element.name = "subtitle";
+      const nodeId = requiredAttribute(element, "id");
+      const key = JSON.stringify([...context.instancePath, nodeId]);
+      const text = element.children.find(child => child.name === "content")?.text ?? "";
+      const module = relative(context.rootProjectDir, sourcePath).replaceAll("\\", "/");
+      const segment = context.recordingPackage?.segments.find(item => item.key === key);
+      if (segment) {
+        if (segment.text !== text || segment.module !== module) fail("RECORDING_MISMATCH", `录音包字幕已变化: ${key}`);
+        context.usedRecordingKeys.add(key);
+        if (!segment.audio) fail("RECORDING_INCOMPLETE", `录音包尚未录完: ${key}`);
+        packageSources.set(nodeId, await materializeRecording(segment, context.rootProjectDir));
+        element.attributes.record = "true";
+        element.attributes.recordSrc = "@recording-package";
+        element.children = element.children.filter(child => child.name !== "tts");
+      } else if (context.recordingPackage) {
+        fail("RECORDING_INCOMPLETE", `录音包缺少字幕: ${key}`);
+      }
+      if (context.options.recordingCatalog) {
+        const source = element.attributes.recordSrc;
+        let audio: RecordingSegment["audio"];
+        if (source) {
+          const path = resolveProjectPath(projectDir, context.rootProjectDir, privateModuleDirectories, source, "subtitle.recordSrc", true, parentTemplateDir);
+          if (statSync(path).size > MAX_AUDIO_BYTES) fail("INVALID_RECORDING", `单段录音超过 32 MiB: ${path}`);
+          const extension = path.split(".").at(-1)?.toLowerCase();
+          const mimeType = ({ wav: "audio/wav", webm: "audio/webm", ogg: "audio/ogg", mp3: "audio/mpeg", m4a: "audio/mp4", mp4: "audio/mp4" } as Record<string, string>)[extension ?? ""];
+          if (!mimeType) fail("INVALID_RECORDING", `不支持导出的录音格式: ${path}`);
+          audio = { mimeType, base64: (await readFile(path)).toString("base64") };
+        }
+        context.options.recordingCatalog.push({ key, module, nodeId, text, ...(audio ? { audio } : {}) });
+        element.attributes.record = "true";
+        delete element.attributes.recordSrc;
+        element.children = element.children.filter(child => child.name !== "tts");
+      }
+    }
+    for (const child of element.children) await visitNarration(child, enabled);
+  };
   const declarations = collectEnabledRenderModuleDeclarations(authorProject, projectDir);
   if (projectKind === "scene" && declarations.length > 0) {
     fail("NESTED_SCENE", "Scene main.tsx 不允许包含 Scene 或 Template");
@@ -2713,6 +2776,7 @@ async function loadResolvedProject(
     ...peerModuleDirectories,
     ...moduleDirectories,
   ])];
+  if (context.recordingPackage || context.options.recordingCatalog) await visitNarration(authorProject);
   const sceneProjects = new Map<string, PreloadedSceneProject>();
   const templateProjects = new Map<string, PreloadedTemplateProject>();
   const loadDeclaration = async (declaration: RenderModuleDeclaration): Promise<void> => {
@@ -2792,7 +2856,7 @@ async function loadResolvedProject(
   const recordingArtifacts = new Map<string, SubtitleTtsArtifact>();
   const prepareRecordings = async (element: AuthorElement): Promise<void> => {
     if (element.name === "subtitle" && element.attributes.record === "true" && element.attributes.recordSrc) {
-      const source = resolveProjectPath(projectDir, context.rootProjectDir, privateModuleDirectories,
+      const source = packageSources.get(requiredAttribute(element, "id")) ?? resolveProjectPath(projectDir, context.rootProjectDir, privateModuleDirectories,
         element.attributes.recordSrc, "subtitle.recordSrc", true, parentTemplateDir);
       recordingArtifacts.set(requiredAttribute(element, "id"), await prepareSubtitleRecording(source, projectDir, context.options.signal));
     }
@@ -2820,6 +2884,12 @@ export async function loadProject(
   projectPath: string,
   options: LoadProjectOptions = {},
 ): Promise<ResolvedProject> {
+  if (projectPath.endsWith(".subtitle-record.zip") || projectPath.endsWith(".subtitle-record.json")) {
+    const pack = await readRecordingPackage(projectPath);
+    const entry = resolve(dirname(resolve(projectPath)), pack.project.entry);
+    if (!entry.endsWith(".tsx")) fail("INVALID_RECORDING_PACKAGE", "录音包 entry 必须指向 main.tsx 工程");
+    return loadProject(entry, { ...options, recordingPackage: resolve(projectPath) });
+  }
   const sourcePath = resolve(projectPath);
   const projectDir = dirname(sourcePath);
   const executionSession = new ProjectExecutionSession(projectDir, options.signal);
@@ -2845,6 +2915,10 @@ export async function resolveProjectDefinition(
   };
   const executionSession = new ProjectExecutionSession(projectDir, loadOptions.signal);
   const materialized = projectElement(definition);
+  const packagePath = options.recordingCatalog ? undefined : options.recordingPackage ?? materialized.project.attributes.recordingPackage;
+  const recordingPackage = packagePath ? await readRecordingPackage(resolve(projectDir, packagePath)) : undefined;
+  if (recordingPackage && recordingPackage.project.id !== materialized.project.attributes.id)
+    fail("RECORDING_MISMATCH", "录音包不属于当前工程");
   const context: RecursiveLoadContext = {
     rootProjectDir: projectDir,
     options: loadOptions,
@@ -2852,6 +2926,9 @@ export async function resolveProjectDefinition(
     executionSession,
     abortController,
     moduleConcurrency: 2,
+    instancePath: [],
+    usedRecordingKeys: new Set(),
+    ...(recordingPackage ? { recordingPackage } : {}),
   };
   const project = await loadResolvedProject(
     materialized.project,
@@ -2864,6 +2941,8 @@ export async function resolveProjectDefinition(
     context,
     [sourcePath],
   );
+  if (recordingPackage && context.usedRecordingKeys.size !== recordingPackage.segments.length)
+    fail("RECORDING_MISMATCH", "录音包含有工程中已删除或禁用的字幕，请重新导出");
   if (options.validateAssets ?? true) {
     await resolveProjectTextLayouts(project);
   }

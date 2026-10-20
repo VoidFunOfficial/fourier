@@ -67,4 +67,4 @@ export {
   CHROMIUM_VERSION,
 } from "./render-profile.ts";
 export type { RenderProfile } from "./render-profile.ts";
-export { resolveFastRender, resolveFastRenderSpeed, FAST_RENDER_PLAYBACK_RATE } from "./fast-render.ts";
+export { resolveFastRender, resolveFastRenderSpeed, resolveFastRenderParallel, FAST_RENDER_PLAYBACK_RATE } from "./fast-render.ts";

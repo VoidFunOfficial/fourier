@@ -543,3 +543,18 @@ ABI v1 preview server 编译 entry 中的 DOM bundle、CSS 和字体资源，浏
 `@fourier-video/sdk/avatar` 提供 `Avatar`、`defineAvatar`、`compileAvatarTimeline`、标准参数与动作库、离线 Viseme、PNG/mesh rig、WebGL mask 和 Cubism Core 结构适配器。完整格式、混合顺序、错误条件和 Cubism 边界见 [AVATAR.md](./AVATAR.md)。
 
 `Avatar` 的可选 `rig: AvatarModel` 与低层 `createAvatarMeshRig(backend, rig)` 可按网格 ID 为已有 MOC 网格叠加 Fourier 变换。位置和锚点使用底层画布坐标；`position === anchor` 保持中性形态。rig 仅接收变换节点，保留底层图集、UV、遮罩与混合方式，包装器接管 backend 的释放。示例见 `VoidAvatarActions.tsx`。
+
+### 整个工程的 subtitle-record 录音包
+
+根 `Project` 支持 `recordingPackage?: string`，路径相对于根 `main.tsx`。渲染器将包内录音按 Scene / Template 实例路径及字幕 ID 匹配，校验文本后覆盖源配音，并以真实音频时长解析时间轴。显式选包要求全部配音完成；不选包时保留已有缺失配音警告行为。
+
+```tsx
+<Project id="lesson" version="1.0" audioSampleRate={48000}
+  recordingPackage="audio/voice.subtitle-record.zip">
+  {/* Canvas / Timeline */}
+</Project>
+```
+
+`fourier record-export main.tsx -o script.subtitle-record.zip` 导出录音任务；`fourier render main.tsx --recording-package voice.subtitle-record.zip -o out.mp4` 可覆盖声明；`fourier render voice.subtitle-record.zip -o out.mp4` 可直接从包定位原工程。
+
+完整格式、Android 录音应用与路径规则见 [subtitle-record ZIP v2](../../docs/subtitle-record-v1.md)。

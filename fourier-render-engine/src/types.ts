@@ -260,12 +260,23 @@ export interface TemplateNode extends RenderModuleNodeBase {
 
 export type RenderModuleNode = SceneNode | TemplateNode;
 
+export interface RenderVideoSegment {
+  readonly startFrame: number;
+  readonly endFrame: number;
+  readonly key: string;
+}
+
 export interface RenderModuleUnit {
   nodeId: string;
   moduleKind: "scene" | "template";
   path: string;
   contentKey: string;
   unitKey: string;
+  /** Independent stream identities for incremental parent composition. */
+  videoKey?: string;
+  audioKey?: string;
+  /** Unit-local intervals propagate partial invalidation through nested modules. */
+  videoSegments?: readonly RenderVideoSegment[];
 }
 
 export interface SceneRenderUnit extends RenderModuleUnit {
@@ -334,11 +345,14 @@ export interface RenderDiagnostic {
 export type VideoEncoder = "auto" | "libx264" | "h264_videotoolbox";
 
 export interface RenderOptions {
+  recordingPackage?: string;
   output: string;
   /** Experimental continuous capture. Defaults to the FAST_RENDER environment switch. */
   fastRender?: boolean;
   /** Logical clock multiplier. Defaults to FAST_RENDER_SPEED, then 4. */
   fastRenderSpeed?: number;
+  /** Export workers. Defaults to FAST_RENDER-PARA, then 1; independent of fastRender. */
+  fastRenderParallel?: number;
   overwrite?: boolean;
   ffmpegPath?: string;
   ffprobePath?: string;

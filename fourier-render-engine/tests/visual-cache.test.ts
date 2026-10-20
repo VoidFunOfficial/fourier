@@ -55,7 +55,7 @@ describe("persistent visual cache", () => {
         height: 9,
       },
     });
-    expect(committed.path).toContain(".render-cache/visuals/v1/key-1/visual.mov");
+    expect(committed.path).toContain(".render-cache/visuals/v2/key-1/visual.mov");
     diagnostics.length = 0;
     const cached = await cache.load("key-1");
     expect(cached).toMatchObject({ nodeId: "panel", type: "media", cacheKey: "key-1" });
@@ -117,5 +117,16 @@ describe("persistent visual cache", () => {
     const [left, right] = await Promise.all([create("left"), create("right")]);
     expect(left.path).toBe(right.path);
     expect(["left", "right"]).toContain(await Bun.file(left.path).text());
+  });
+
+  test("相同静态内容可绑定到新的节点 ID", async () => {
+    const directory = await projectDirectory();
+    const cache = new VisualCache(directory);
+    const staging = await cache.createStaging("shared-static");
+    const path = join(staging, "static.png");
+    await Bun.write(path, "pixels");
+    await cache.commit({ key: "shared-static", staging, frameCount: 10,
+      visual: { nodeId: "first", type: "static", path, width: 1, height: 1 } });
+    expect((await cache.load("shared-static", true, "second"))?.nodeId).toBe("second");
   });
 });

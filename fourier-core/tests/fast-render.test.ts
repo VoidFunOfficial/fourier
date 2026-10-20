@@ -1,9 +1,41 @@
 import { describe, expect, test } from "bun:test";
-import { resolveFastRender, resolveFastRenderSpeed } from "../src/fast-render.ts";
+import { captureParallelFrames, resolveFastRender, resolveFastRenderSpeed, resolveFastRenderParallel, type FastCaptureRequest } from "../src/fast-render.ts";
 import { chromiumLaunchOptions } from "../src/browser-platform.ts";
 import { DOM_RENDER_PROFILE, FAST_RENDER_PROFILE, fastRenderProfile } from "../src/render-profile.ts";
 
 describe("FAST_RENDER configuration", () => {
+  test("并发数默认 1，显式参数优先，并拒绝非正整数和溢出", () => {
+    expect(resolveFastRenderParallel(undefined, "")).toBe(1);
+    expect(resolveFastRenderParallel(undefined, " 4 ")).toBe(4);
+    expect(resolveFastRenderParallel(1, "8")).toBe(1);
+    for (const value of ["0", "-1", "1.5", "Infinity", "NaN", "bad", "9007199254740992"]) {
+      expect(() => resolveFastRenderParallel(undefined, value)).toThrow();
+    }
+    expect(() => resolveFastRenderParallel("4" as never, "")).toThrow();
+    expect(fastRenderProfile(4, 1).hash).toBe(FAST_RENDER_PROFILE.hash);
+    expect(fastRenderProfile(4, 2).hash).not.toBe(fastRenderProfile(4, 4).hash);
+  });
+  test("页面少于分片时仍使用固定绝对帧边界，短序列不产生空分片", async () => {
+    const capture = async (pages: number, frames: number, shards: number) => {
+      const ranges: number[][] = [];
+      const output: number[] = [];
+      const instances = Array.from({ length: pages }, () => ({
+        async captureFrames(request: FastCaptureRequest) {
+          ranges.push([request.startFrame!, request.frameCount]);
+          for (let i = 0; i < request.frameCount; i++) await request.onFrame(request.startFrame! + i, new Uint8Array());
+          return { capturedFrames: request.frameCount, repeatedFrames: 0 };
+        },
+      }));
+      const result = await captureParallelFrames(instances, shards, { startFrame: 7, frameCount: frames,
+        onFrame: async (frame) => { output.push(frame); } });
+      expect(result).toEqual({ capturedFrames: frames, repeatedFrames: 0 });
+      expect(output.sort((a, b) => a - b)).toEqual(Array.from({ length: frames }, (_, i) => i + 7));
+      return ranges;
+    };
+    expect(await capture(2, 11, 4)).toEqual([[7, 3], [10, 3], [13, 3], [16, 2]]);
+    expect(await capture(1, 11, 4)).toEqual([[7, 3], [10, 3], [13, 3], [16, 2]]);
+    expect(await capture(4, 2, 8)).toEqual([[7, 1], [8, 1]]);
+  });
   test("clock speed is configurable and each speed has a separate cache identity", () => {
     expect(resolveFastRenderSpeed(undefined, "")).toBe(4);
     expect(resolveFastRenderSpeed(undefined, "8")).toBe(8);

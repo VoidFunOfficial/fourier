@@ -44,16 +44,18 @@ describe("SDK component production Adapter", () => {
     )).resolves.toEqual([helperPath, componentPath].sort());
   });
 
-  test("组件依赖收集把 CSS 作为叶子依赖", async () => {
+  test("组件依赖收集追踪 CSS 中的字体资源", async () => {
     const directory = await mkdtemp(join(import.meta.dir, ".sdk-component-css-"));
     directories.push(directory);
     const components = join(directory, "components");
     await mkdir(components, { recursive: true });
     const componentPath = join(components, "Panel.tsx");
     const cssPath = join(components, "panel.css");
+    const fontPath = join(components, "panel.woff2");
     await Promise.all([
       Bun.write(componentPath, `import "./panel.css";\nexport default () => <div />;`),
       Bun.write(cssPath, `@font-face { font-family: "Panel"; src: url("panel.woff2"); }`),
+      Bun.write(fontPath, new Uint8Array([0, 255, 128, 64])),
     ]);
 
     await expect(collectComponentDependencies(
@@ -65,7 +67,7 @@ describe("SDK component production Adapter", () => {
         exportName: "default",
       },
       [directory],
-    )).resolves.toEqual([cssPath, componentPath].sort());
+    )).resolves.toEqual([cssPath, componentPath, fontPath].sort());
   });
 
   test("嵌套 Scene 组件可从根资源目录导入字体叶子依赖", async () => {

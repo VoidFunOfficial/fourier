@@ -7,6 +7,7 @@ export type {
 export { summarizeProject } from "./project-summary.ts";
 export type { ProjectSummary } from "./project-summary.ts";
 export { renderProject, validateProject } from "./renderer.ts";
+export { resolveFastRenderParallel } from "./render-profile.ts";
 export { checkArtifact } from "./artifact-check.ts";
 export { checkBrowserRuntime } from "./browser-check.ts";
 export { renderManifestPath, writeRenderManifest } from "./render-manifest.ts";
@@ -65,6 +66,7 @@ export type {
   RenderModuleNode,
   RenderModuleNodeBase,
   RenderModuleUnit,
+  RenderVideoSegment,
   RenderResult,
   ResolvedProject,
   SceneBlend,
@@ -81,3 +83,11 @@ export type {
   TtsOptions,
   VisualModifier,
 } from "./types.ts";
+
+export { exportRecordingPackage, readRecordingPackage } from "./recording-package.ts";
+export { parseRecordingPackage, parseRecordingPackageText } from "./subtitle-record-protocol.ts";
+export type { SubtitleRecordPackage, RecordingSegment, RecordingAudio } from "./subtitle-record-protocol.ts";
+
+export { encodeRecordingPackage, decodeRecordingPackage } from "./recording-archive.ts";
+export { compactRenderCache } from "./cache-maintenance.ts";
+export type { CacheUsage, CompactCacheResult } from "./cache-maintenance.ts";

@@ -82,6 +82,22 @@ describe("secure execution", () => {
     })).rejects.toMatchObject({ code: "SECURE_EXECUTION_LIMIT" });
   }, 10_000);
 
+  test("并发 evaluator 在空闲回收后可以再次启动", async () => {
+    const host = new SecureExecutionHost();
+    const evaluate = () => host.execute({
+      profile: "artifact-inspect",
+      workerJavascript: `globalThis.onmessage = () => globalThis.postMessage(JSON.stringify({
+        revision: 1, profile: "artifact-inspect", ok: true, value: 42,
+      }));`,
+      input: {},
+    });
+    for (let cycle = 0; cycle < 3; cycle += 1) {
+      expect(await Promise.all([evaluate(), evaluate()])).toEqual([42, 42]);
+      // Both pool slots reach the idle close path before the next acquisition.
+      await Bun.sleep(1_300);
+    }
+  }, 15_000);
+
   test("main page can terminate a synchronously stuck Dedicated Worker", async () => {
     const controller = new AbortController();
     setTimeout(() => controller.abort(new Error("cancel evaluator")), 100);

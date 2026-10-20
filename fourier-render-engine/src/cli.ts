@@ -1,4 +1,6 @@
 #!/usr/bin/env bun
+import { exportRecordingPackage } from "./recording-package.ts";
+import { compactRenderCache } from "./cache-maintenance.ts";
 
 import { readFileSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -30,6 +32,8 @@ import type {
 } from "./types.ts";
 
 const COMMANDS = [
+  "cache",
+  "record-export",
   "check",
   "render",
   "preview",
@@ -112,7 +116,12 @@ interface TtsInvocation {
   baseUrl?: string;
 }
 
+interface RecordExportInvocation extends ProjectInvocationBase { kind: "record-export"; output: string; }
+interface CacheInvocation extends ProjectInvocationBase { kind: "cache"; dryRun: boolean; }
+
 export type CliInvocation =
+  | CacheInvocation
+  | RecordExportInvocation
   | HelpInvocation
   | VersionInvocation
   | RenderInvocation
@@ -166,8 +175,12 @@ const ROOT_HELP = `Fourier TSX Render Engine
 
 用法:
   fourier <command> [选项]
+  fourier record-export <main.tsx> -o <name.subtitle-record.zip>
+  fourier render <main.tsx|name.subtitle-record.zip> --recording-package <包路径> -o <video.mp4>
 
 命令:
+  cache       合并旧索引并去重渲染缓存
+  record-export  导出整个工程的字幕录音任务
   check       检查 SDK artifact ABI 与固定 Chromium
   render      渲染 TSX 工程为视频
   preview     生成静态设计预览 PNG
@@ -184,16 +197,23 @@ const ROOT_HELP = `Fourier TSX Render Engine
 运行 fourier <command> --help 查看子命令参数。`;
 
 const COMMAND_HELP: Record<CommandName, string> = {
+  cache: `用法:
+  fourier cache compact <工程目录|main.tsx> [--dry-run] [--ai]
+
+合并文件/依赖索引、压缩 manifest、按实际 SHA-256 去重相同媒体。
+--dry-run 只检查并报告，不修改缓存。媒体保持无损，不删除素材和成片。`,
   check: `用法:
   fourier check <artifact.tsx> [选项]
 
 选项:
   --ai                     输出 JSONL 事件流`,
+  "record-export": `用法: fourier record-export <main.tsx> -o <name.subtitle-record.zip>\n导出全部启用的 Subtitle record/TTS 文本及已有录音。输出文件必须尚不存在。`,
   render: `用法:
-  fourier render <main.tsx> -o <output.mp4> [选项]
+  fourier render <main.tsx|name.subtitle-record.zip> -o <output.mp4> [选项]
 
 选项:
   -o, --output <path>       输出文件（.mp4/.mov/.mkv）
+  --recording-package <path>  使用录音包，覆盖 Project.recordingPackage
   --overwrite              覆盖已有输出
   --crf <number>           H.264 CRF，0—51，默认 18
   --preset <name>          x264 preset，显式设置时选择软件编码
@@ -204,6 +224,7 @@ const COMMAND_HELP: Record<CommandName, string> = {
   --dom-pages <n>          DOM Timeline page 数（Linux headless 固定为 1）
   --fast-render            实验性连续捕获（也可 FAST_RENDER=1）
   --fast-render-speed <n>  渲染时钟倍率（FAST_RENDER_SPEED，默认 4）
+  --fast-render-para <n>   并行渲染任务数（FAST_RENDER-PARA，默认 1）
   --no-fast-render         强制确定性逐帧渲染，覆盖环境开关
   --verbose                输出 Scene、节点、缓存和 FFmpeg 的详细追踪
   --no-media-validation    跳过 ffprobe 时长校验
@@ -491,10 +512,30 @@ function helpRequested(values: Record<string, unknown>): boolean {
   return values.help === true;
 }
 
+function parseCache(args: string[], ai: boolean): CliInvocation {
+  const parsed = parseCommandArgs("cache", args, { ...HELP_OPTION, "dry-run": { type: "boolean" } });
+  if (helpRequested(parsed.values)) return { kind: "help", ai, target: "cache" };
+  const [action, project, ...extra] = parsed.positionals;
+  if (action !== "compact" || project === undefined || extra.length > 0) {
+    throw usageError("用法: fourier cache compact <工程目录|main.tsx> [--dry-run]", "cache");
+  }
+  return { kind: "cache", ai, project: resolve(project), dryRun: parsed.values["dry-run"] === true };
+}
+
+function parseRecordExport(args: string[], ai: boolean): CliInvocation {
+  const parsed = parseCommandArgs("record-export", args, { ...HELP_OPTION, output: { type: "string", short: "o" } });
+  if (helpRequested(parsed.values)) return { kind: "help", ai, target: "record-export" };
+  const project = oneProject("record-export", parsed.positionals);
+  if (typeof parsed.values.output !== "string" || !parsed.values.output.endsWith(".subtitle-record.zip"))
+    throw usageError("输出必须使用 .subtitle-record.zip 后缀", "record-export");
+  return { kind: "record-export", ai, project, output: resolve(parsed.values.output) };
+}
+
 function parseRender(args: string[], ai: boolean): CliInvocation {
   const parsed = parseCommandArgs("render", args, {
     ...HELP_OPTION,
     output: { type: "string", short: "o" },
+    "recording-package": { type: "string" },
     overwrite: { type: "boolean" },
     crf: { type: "string" },
     preset: { type: "string" },
@@ -505,6 +546,7 @@ function parseRender(args: string[], ai: boolean): CliInvocation {
     "dom-pages": { type: "string" },
     "fast-render": { type: "boolean" },
     "fast-render-speed": { type: "string" },
+    "fast-render-para": { type: "string" },
     "no-fast-render": { type: "boolean" },
     verbose: { type: "boolean" },
     "keep-temp": { type: "boolean" },
@@ -544,6 +586,8 @@ function parseRender(args: string[], ai: boolean): CliInvocation {
   const videoQuality = numberValue(parsed.values["video-quality"] as string | undefined, "--video-quality", "render", { minimum: 1, maximum: 100 });
   const ffmpegThreads = numberValue(parsed.values["ffmpeg-threads"] as string | undefined, "--ffmpeg-threads", "render", { integer: true, minimum: 0, maximum: 256 });
   const speedSource = parsed.values["fast-render-speed"] as string | undefined;
+  const fastRenderParallel = numberValue(parsed.values["fast-render-para"] as string | undefined,
+    "--fast-render-para", "render", { integer: true, minimum: 1, maximum: Number.MAX_SAFE_INTEGER });
   const fastRenderSpeed = speedSource === undefined ? undefined : Number(speedSource);
   if (fastRenderSpeed !== undefined && (!Number.isFinite(fastRenderSpeed) || fastRenderSpeed <= 0)) {
     throw usageError("--fast-render-speed 必须是有限正数", "render");
@@ -555,12 +599,14 @@ function parseRender(args: string[], ai: boolean): CliInvocation {
     project,
     options: {
       output: resolve(outputSource),
+      ...(typeof parsed.values["recording-package"] === "string" ? { recordingPackage: resolve(parsed.values["recording-package"]) } : {}),
       ...(videoEncoder === undefined ? {} : { videoEncoder }),
       ...(videoQuality === undefined ? {} : { videoQuality }),
       ...(ffmpegThreads === undefined ? {} : { ffmpegThreads }),
       ...(parsed.values["no-fast-render"] ? { fastRender: false }
         : parsed.values["fast-render"] ? { fastRender: true } : {}),
       ...(fastRenderSpeed === undefined ? {} : { fastRenderSpeed }),
+      ...(fastRenderParallel === undefined ? {} : { fastRenderParallel }),
       overwrite: parsed.values.overwrite === true,
       validateMedia: parsed.values["no-media-validation"] !== true,
       keepTemporaryFiles: parsed.values["keep-temp"] === true,
@@ -853,6 +899,10 @@ export function parseCli(argv: string[]): CliInvocation {
     });
   }
   switch (command as CommandName) {
+    case "cache":
+      return parseCache(commandArgs, ai);
+    case "record-export":
+      return parseRecordExport(commandArgs, ai);
     case "check":
       return parseCheck(commandArgs, ai);
     case "render":
@@ -1084,6 +1134,21 @@ async function executeInvocation(
 ): Promise<void> {
   const verbose = invocation.kind === "render" && invocation.verbose;
   const reporter = createReporter(invocation.kind, invocation.ai, verbose, io);
+  if (invocation.kind === "cache") {
+    reporter.start({ project: invocation.project, dryRun: invocation.dryRun });
+    const result = await compactRenderCache(invocation.project, { dryRun: invocation.dryRun });
+    const mib = (bytes: number) => (bytes / 1024 / 1024).toFixed(1);
+    reporter.result(result, invocation.dryRun
+      ? `可移除 ${result.removedCompositionEntries} 个已停用的合成缓存（${mib(result.removedCompositionBytes)} MiB），可去重 ${result.deduplicatedFiles} 个媒体文件（约 ${mib(result.duplicateBytes)} MiB），可合并/清理 ${result.migratedIndexes} 个索引；跳过 ${result.skippedFiles} 个无效或变化中的文件`
+      : `缓存整理完成：${result.before.files} → ${result.after.files} 个文件，实际占用 ${mib(result.before.allocatedBytes)} → ${mib(result.after.allocatedBytes)} MiB；跳过 ${result.skippedFiles} 个无效或变化中的文件`);
+    return;
+  }
+  if (invocation.kind === "record-export") {
+    reporter.start({ project: invocation.project, output: invocation.output });
+    const pack = await exportRecordingPackage(invocation.project, invocation.output);
+    reporter.result({ output: invocation.output, segments: pack.segments.length });
+    return;
+  }
   if (invocation.kind === "tts") {
     reporter.start({
       action: invocation.action,

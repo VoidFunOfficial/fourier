@@ -1,8 +1,10 @@
+import { withRenderConcurrency } from "./render-concurrency.ts";
+import { runRenderPool } from "@fourier-video/core/timeline";
 import { missingRecordingWarnings } from "./subtitle-recording.ts";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { executeFfmpegPlan } from "./ffmpeg.ts";
+import { executeCompositionRender } from "./composition-renderer.ts";
 import { resolveFfmpegEncoding, resolveFfmpegThreads, resolveVideoEncoder } from "./ffmpeg-encoding.ts";
 import { fail } from "./errors.ts";
 import {
@@ -24,7 +26,7 @@ import {
   VisualTimelineRuntime,
 } from "./visual-timeline-runtime.ts";
 import { writeRenderManifest } from "./render-manifest.ts";
-import { resolveFastRender, resolveFastRenderSpeed } from "./render-profile.ts";
+import { resolveFastRender, resolveFastRenderSpeed, resolveFastRenderParallel } from "./render-profile.ts";
 
 function validateRenderOptions(options: RenderOptions): void {
   if (
@@ -70,16 +72,22 @@ export async function validateProject(
   return project;
 }
 
-export async function renderProject(
+export async function renderProject(projectPath: string, options: RenderOptions, resolvedProject?: ResolvedProject): Promise<RenderResult> {
+  return withRenderConcurrency(resolveFastRenderParallel(options.fastRenderParallel),
+    () => renderProjectInternal(projectPath, options, resolvedProject), options);
+}
+
+async function renderProjectInternal(
   projectPath: string,
   options: RenderOptions,
   resolvedProject?: ResolvedProject,
 ): Promise<RenderResult> {
   const fastRender = resolveFastRender(options.fastRender);
   const fastRenderSpeed = resolveFastRenderSpeed(options.fastRenderSpeed, fastRender ? process.env.FAST_RENDER_SPEED : "");
+  const fastRenderParallel = resolveFastRenderParallel(options.fastRenderParallel);
   const videoEncoder = resolveVideoEncoder(options.videoEncoder);
   resolveFfmpegThreads(options.ffmpegThreads);
-  options = { ...options, fastRender, fastRenderSpeed, videoEncoder };
+  options = { ...options, fastRender, fastRenderSpeed, fastRenderParallel, videoEncoder };
   validateRenderOptions(options);
   const startedAt = performance.now();
   options.onProgress?.({
@@ -97,6 +105,7 @@ export async function renderProject(
       details: { projectPath },
     },
     async () => resolvedProject ?? loadProject(projectPath, {
+      ...(options.recordingPackage === undefined ? {} : { recordingPackage: options.recordingPackage }),
       ...(options.tts === undefined ? {} : { tts: options.tts }),
       ...(options.signal === undefined ? {} : { signal: options.signal }),
     }),
@@ -151,6 +160,7 @@ export async function renderProject(
       projectId: project.metadata.id,
       fastRender,
       fastRenderSpeed,
+      fastRenderParallel,
       totalFrames: project.totalFrames,
       scenes: project.sceneNodes.length,
       templates: project.templateNodes.length,
@@ -161,14 +171,17 @@ export async function renderProject(
     },
   });
   const timelineRuntime = new VisualTimelineRuntime({
-    maximumDomPages: effectiveDomPageCount(options.domPages),
+    maximumDomPages: effectiveDomPageCount(fastRenderParallel > 1
+      ? Math.min(fastRenderParallel, options.domPages ?? fastRenderParallel) : options.domPages, process.platform, fastRenderParallel > 1),
     fastRender,
     fastRenderSpeed,
+    fastRenderParallel,
   });
   try {
     const prepareOptions = {
       fastRender,
       fastRenderSpeed,
+      fastRenderParallel,
       ...(options.ffmpegThreads === undefined ? {} : { ffmpegThreads: options.ffmpegThreads }),
       temporaryDirectory,
       timelineRuntime,
@@ -187,26 +200,19 @@ export async function renderProject(
         : { onDiagnostic: options.onDiagnostic }),
       ...(options.signal === undefined ? {} : { signal: options.signal }),
     };
-    const renderModuleUnits = await traceOperation(
-      options,
-      {
-        phase: "preparing",
-        scope: "modules/all",
-        message: "准备 Scene 与 Template 渲染单元",
-      },
-      () => prepareRenderModuleUnits(project, prepareOptions),
-    );
-    const prepared = await traceOperation(
-      options,
-      {
-        phase: "preparing",
-        scope: "visuals/root",
-        message: "准备主工程生成式视觉节点",
-      },
-      () => prepareGeneratedVisuals(project, prepareOptions),
-    );
+    let renderModuleUnits: Awaited<ReturnType<typeof prepareRenderModuleUnits>> = new Map();
+    let prepared: Awaited<ReturnType<typeof prepareGeneratedVisuals>> = new Map();
+    await runRenderPool(2, fastRenderParallel, async (task, _worker, signal) => {
+      const localOptions = { ...prepareOptions, signal };
+      if (task === 0) renderModuleUnits = await traceOperation(options, {
+        phase: "preparing", scope: "modules/all", message: "准备 Scene 与 Template 渲染单元",
+      }, () => prepareRenderModuleUnits(project, localOptions));
+      else prepared = await traceOperation(options, {
+        phase: "preparing", scope: "visuals/root", message: "准备主工程生成式视觉节点",
+      }, () => prepareGeneratedVisuals(project, localOptions));
+    }, options.signal);
     if (options.signal?.aborted) fail("RENDER_CANCELLED", "渲染已取消");
-    const output = await executeFfmpegPlan(
+    const { output } = await executeCompositionRender(
       project,
       prepared,
       resolve(options.output),
@@ -220,6 +226,7 @@ export async function renderProject(
     const { manifestPath } = await writeRenderManifest({
       fastRender,
       fastRenderSpeed,
+      fastRenderParallel,
       output,
       projectId: project.metadata.id,
       totalFrames: project.totalFrames,

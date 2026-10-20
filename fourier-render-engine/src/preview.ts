@@ -1,4 +1,5 @@
 import { existsSync } from "node:fs";
+import { spawnRenderProcess } from "@fourier-video/core/timeline";
 import { createHash } from "node:crypto";
 import { mkdir, mkdtemp, rename, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -450,7 +451,7 @@ async function executeComposition(
     dirname(output),
     `.${basename(output, extname(output))}.${crypto.randomUUID()}.preview.png`,
   );
-  const process = Bun.spawn(
+  const process = await spawnRenderProcess(
     [
       options.ffmpegPath ?? "ffmpeg",
       ...args,

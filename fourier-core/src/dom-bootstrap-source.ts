@@ -497,8 +497,8 @@ async function startFast(config) {
     function tick() {
       try {
         const milliseconds = Math.min(config.durationMilliseconds, Math.max(0, performance.now() - start) * config.playbackRate);
-        fastMilliseconds = milliseconds;
-        drawFast(milliseconds);
+        fastMilliseconds = (config.startMilliseconds ?? 0) + milliseconds;
+        drawFast(fastMilliseconds);
         // The wall clock advances independently of compositor frame delivery.
         if (milliseconds < config.durationMilliseconds) fastFrame = setTimeout(tick, 1000 / 120);
         else stopFast();

@@ -47,6 +47,8 @@ interface VisualProps {
 interface VisualNodeProps extends TimeNodeProps, VisualProps {}
 
 export interface ProjectProps extends WithChildren {
+  /** Root-project-relative subtitle-record v1 package. CLI/API override takes precedence. */
+  readonly recordingPackage?: string;
   readonly id: string;
   readonly version: "1.0";
   readonly audioSampleRate: number;

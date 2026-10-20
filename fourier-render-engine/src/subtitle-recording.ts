@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { spawnRenderProcess } from "@fourier-video/core/timeline";
 import { mkdir, readFile, writeFile, rename, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { fail } from "./errors.ts";
@@ -22,7 +23,7 @@ export async function prepareSubtitleRecording(
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
   }
-  const child = Bun.spawn(["ffmpeg", "-v", "error", "-nostdin", "-i", source,
+  const child = await spawnRenderProcess(["ffmpeg", "-v", "error", "-nostdin", "-i", source,
     "-map", "0:a:0", "-vn", "-ac", "1", "-ar", "48000", "-f", "s16le", "pipe:1"],
     { stdout: "pipe", stderr: "pipe" });
   const abort = () => { child.kill(); };

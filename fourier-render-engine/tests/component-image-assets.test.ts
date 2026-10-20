@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { mkdtemp, realpath, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
@@ -16,6 +16,27 @@ const ONE_PIXEL_PNG = Uint8Array.from(
 );
 
 describe("React component image assets", () => {
+  test("缓存依赖包含 CSS 间接资源和 Cubism 的纹理与模型文件", async () => {
+    const directory = await realpath(await mkdtemp(join(tmpdir(), "fourier-transitive-assets-")));
+    try {
+      await mkdir(join(directory, "model"));
+      await Promise.all([
+        Bun.write(join(directory, "Panel.tsx"), `import "./style.css"; import model from "./model/avatar.moc3"; export default model;`),
+        Bun.write(join(directory, "style.css"), `@import "./theme.css"; .panel { background: url('./poster.png') }`),
+        Bun.write(join(directory, "theme.css"), `@font-face { font-family: Local; src: url('./local.woff2') }`),
+        Bun.write(join(directory, "poster.png"), ONE_PIXEL_PNG),
+        Bun.write(join(directory, "local.woff2"), "font-data"),
+        Bun.write(join(directory, "model/avatar.moc3"), "MOC3"),
+        Bun.write(join(directory, "model/avatar.model3.json"), JSON.stringify({ Version: 3, FileReferences: { Moc: "avatar.moc3", Textures: ["texture.png"] } })),
+        Bun.write(join(directory, "model/texture.png"), ONE_PIXEL_PNG),
+      ]);
+      const files = await collectComponentDependencies({ id: "panel", component: "Panel.tsx", componentPath: join(directory, "Panel.tsx"), exportName: "default" }, [directory]);
+      expect(files).toEqual(["Panel.tsx", "local.woff2", "model/avatar.moc3", "model/avatar.model3.json", "model/texture.png", "poster.png", "style.css", "theme.css"].map((path) => join(directory, path)).sort());
+      await Bun.write(join(directory, "theme.css"), `@import "../outside.css";`);
+      await expect(collectComponentDependencies({ id: "panel", component: "Panel.tsx", componentPath: join(directory, "Panel.tsx"), exportName: "default" }, [directory])).rejects.toMatchObject({ code: "COMPONENT_IMPORT_NOT_FOUND" });
+    } finally { await rm(directory, { recursive: true, force: true }); }
+  });
+
   test("PNG imports remain binary dependencies instead of being parsed as TSX", async () => {
     const directory = await mkdtemp(join(tmpdir(), "fourier-component-image-"));
     const bundleDirectory = join(directory, "bundles");

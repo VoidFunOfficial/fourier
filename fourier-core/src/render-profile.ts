@@ -12,6 +12,7 @@ export interface RenderProfile {
   readonly chromiumVersion?: typeof CHROMIUM_VERSION;
   readonly commitMode?: typeof BROWSER_COMMIT_MODE | "fast-screencast";
   readonly playbackRate?: number;
+  readonly parallelism?: number;
   readonly runtimeRevision?: string;
 }
 
@@ -42,10 +43,10 @@ export const DOM_RENDER_PROFILE = profile({
   commitMode: BROWSER_COMMIT_MODE,
   // Bump whenever launch/commit semantics can change rendered pixels so stale
   // frame caches from the previous runtime are never reused.
-  runtimeRevision: "6",
+  runtimeRevision: "7",
 });
 
-export const fastRenderProfile = (playbackRate = FAST_RENDER_PLAYBACK_RATE): RenderProfile => profile({
+export const fastRenderProfile = (playbackRate = FAST_RENDER_PLAYBACK_RATE, parallelism = 1): RenderProfile => profile({
   adapter: "dom-timeline",
   platform: hostPlatform,
   playwright: PLAYWRIGHT_VERSION,
@@ -53,7 +54,8 @@ export const fastRenderProfile = (playbackRate = FAST_RENDER_PLAYBACK_RATE): Ren
   chromiumVersion: CHROMIUM_VERSION,
   commitMode: "fast-screencast",
   playbackRate,
-  runtimeRevision: "fast-2",
+  ...(parallelism > 1 ? { parallelism } : {}),
+  runtimeRevision: parallelism > 1 ? "fast-parallel-2" : "fast-2",
 });
 
 export const FAST_RENDER_PROFILE = fastRenderProfile();

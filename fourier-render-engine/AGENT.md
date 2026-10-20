@@ -105,7 +105,7 @@ ReactLayer / Motion artifact
 ### DOM runtime 与浏览器资源
 
 - 一次正式渲染共享一个 `VisualTimelineRuntime`；不要按节点或按帧启动 Chromium。每个 `TimelineInstance` 串行采样自身 page，不同 instance 通过 page pool 并行。
-- macOS 使用静默的 headless page capture，其他平台使用 headless BeginFrame。Linux 无论调用方请求多少 `domPages` 都固定为 1，并保留单 renderer/process 的容器约束和有界恢复路径。
+- macOS 使用静默的 headless page capture；宿主完成资源/布局屏障后，通过 CDP 直接截图并快速无损压缩 PNG，保留截图前后状态校验。其他平台使用 headless BeginFrame。Linux 默认固定为 1 个页面并保留单 renderer/process 容器约束；显式 `fastRenderParallel > 1` 时使用独立 context、多个 renderer 和共享页面额度，不再套用单进程限制。多个节点必须通过 `runtime.openMany()` 原子申请可用页面，禁止各自持有部分页面等待其余页面。
 - 截图前后 animation/media state 必须相同；透明背景必须保留 alpha。修改虚拟时间、BeginFrame、media seek 或 lifecycle barrier 时必须运行真实 DOM suite。
 - 所有 browser、context、page、CDP session、TimelineInstance 和 runtime 都必须在成功、失败、超时和取消路径关闭。不要用外层竞速超时包住 Playwright launch 并留下孤儿进程。
 - 任何可能改变像素的 browser/runtime 语义都要评估 `DOM_RENDER_PROFILE.runtimeRevision`、snapshot identity、视觉缓存和 render manifest；不能让旧像素缓存被误命中。
@@ -116,8 +116,10 @@ ReactLayer / Motion artifact
 - Text Motion 必须走独立 `textComponent` 能力；不要先把文字栅格化后伪装成已声明的 Text Motion。
 - 持久视觉缓存仅用于拥有真实 `sourcePath` 的工程；内存 fixture/同步编译测试使用临时缓存，不能污染 fixture 目录。
 - 缓存键必须覆盖所有影响像素或投影的输入：节点语义、props/type、组件和本地依赖内容、字体/媒体、subject key、seed、profile、FPS、Motion 区间与 fill。新增影响项时同步 cache identity。
-- 持久动态帧先封装成无损 Alpha 媒体，再提交缓存。缓存写入使用 staging + rename；读取验证 schema、路径边界、文件集合、size 和 SHA-256；损坏条目要隔离后重建。
-- Scene/Template 缓存分 raw content 和 derived unit 两层。内容键覆盖 source fingerprint、工程依赖、Template bindings 和 child unit；派生键再覆盖 `in/out/duration/overflow`。不要把表现层参数混进 raw key，也不要漏掉内容依赖。
+- 持久动态帧先封装成无损 Alpha 媒体，再提交缓存。并行导出中 React/普通 Motion/Shader 帧直接流入无损分片编码器；采样和编码重叠，全局编码额度在嵌套模块间共享。缓存写入使用 staging + rename；读取验证 schema、路径边界、文件集合、size 和 SHA-256；损坏条目要隔离后重建。
+- Scene/Template 缓存分 raw content 和 derived unit 两层。v5 内容键覆盖编译后的节点语义、实际资源依赖、Template bindings 和 child unit；source fingerprint 保留在输出 manifest 审计，不参与像素缓存身份。派生键再覆盖 `in/out/duration/overflow`。不要把父级摆放参数混进 raw key，也不要漏掉内容依赖。
+- `render-cache-index.ts` 负责文件到节点及节点到时间区间的依赖索引；`composition-renderer.ts` 复用节点与完整模块后连续编码一次，禁止恢复两秒网格、持久合成分片、独立音轨缓存或最终分片拼接。模块通过 `videoSegments` 逐层传递裁切/loop/hold 后的局部依赖；这些区间只作为内存元数据，不触发编码或生成媒体文件。
+- 文件摘要索引必须比较文件身份、size、纳秒级 mtime/ctime，且检测生成期间的素材变化；不能只用 mtime 或大小判断未修改。视频键还必须包含 FFmpeg 构建、编码配置、线程设置和渲染模式。
 
 ### FFmpeg、媒体与输出
 

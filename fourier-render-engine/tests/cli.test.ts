@@ -70,6 +70,13 @@ afterAll(async () => {
 });
 
 describe("Fourier CLI 参数接口", () => {
+  test("并发渲染参数独立于 fast-render 开关，并校验正整数", () => {
+    expect(parseCli(["render", "main.tsx", "-o", "out.mp4", "--fast-render-para", "4", "--no-fast-render"]))
+      .toMatchObject({ options: { fastRenderParallel: 4, fastRender: false } });
+    for (const count of ["0", "-1", "2.5", "Infinity", "bad", "9007199254740992"]) {
+      expect(() => parseCli(["render", "main.tsx", "-o", "out.mp4", "--fast-render-para", count])).toThrow();
+    }
+  });
   test("FFmpeg encoder, hardware quality and filter threads reach render options", () => {
     expect(parseCli(["render", "main.tsx", "-o", "out.mp4", "--video-encoder", "h264_videotoolbox", "--video-quality", "80", "--ffmpeg-threads", "0"]))
       .toMatchObject({ options: { videoEncoder: "h264_videotoolbox", videoQuality: 80, ffmpegThreads: 0 } });

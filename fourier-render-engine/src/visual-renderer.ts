@@ -1,3 +1,6 @@
+import { spawnRenderProcess } from "@fourier-video/core/timeline";
+import { withRenderConcurrency, withEncoder } from "./render-concurrency.ts";
+import { withVisualFrameStream, type VisualFrameWriter } from "./visual-frame-stream.ts";
 import { existsSync, statSync } from "node:fs";
 import { mkdir, readdir, realpath, rm } from "node:fs/promises";
 import { createHash } from "node:crypto";
@@ -14,6 +17,7 @@ import {
 import { fileURLToPath } from "node:url";
 import { Resvg } from "@resvg/resvg-js";
 import React from "react";
+import { captureParallelFrames, runRenderPool, runFrameShards } from "@fourier-video/core/timeline";
 import satori from "satori";
 import {
   isCompilerInjectedReactImport,
@@ -52,6 +56,7 @@ import {
   DOM_RENDER_PROFILE,
   fastRenderProfile,
   resolveFastRenderSpeed,
+  resolveFastRenderParallel,
   LEGACY_RENDER_PROFILE,
   type RenderProfile,
 } from "./render-profile.ts";
@@ -126,7 +131,7 @@ function timelineArtifactRecord(
     renderer,
     snapshotId: artifact.snapshotId,
     dependencyDigest: artifact.dependencyDigest,
-    profile: runtime?.fastRender ? fastRenderProfile(runtime.fastRenderSpeed) : artifact.renderProfile,
+    profile: runtime?.fastRender ? fastRenderProfile(runtime.fastRenderSpeed, runtime.fastRenderParallel) : artifact.renderProfile,
   });
 }
 
@@ -155,6 +160,7 @@ type PreparedMotionSubject =
 interface PrepareOptions {
   fastRender?: boolean;
   fastRenderSpeed?: number;
+  fastRenderParallel?: number;
   temporaryDirectory: string;
   ffmpegPath?: string;
   frameConcurrency?: number;
@@ -574,8 +580,40 @@ export async function collectComponentDependencies(
     }
     visited.add(canonical);
     const extension = extname(canonical).toLowerCase();
+    if (extension === ".moc3" || canonical.endsWith(".model3.json")) {
+      const settings = extension === ".moc3" ? canonical.replace(/\.moc3$/, ".model3.json") : canonical;
+      const model: unknown = await Bun.file(settings).json();
+      if (!model || typeof model !== "object" || !("FileReferences" in model) ||
+          !model.FileReferences || typeof model.FileReferences !== "object") {
+        fail("INVALID_CUBISM_ASSET", "Cubism 导出缺少 FileReferences");
+      }
+      const refs = model.FileReferences as Record<string, unknown>;
+      if (!Array.isArray(refs.Textures)) fail("INVALID_CUBISM_ASSET", "Cubism 导出缺少 Textures");
+      await visit(settings);
+      for (const value of [refs.Moc, ...refs.Textures]) {
+        if (typeof value !== "string" || !value || /^(?:[a-z]+:|\/|\\)/i.test(value)) {
+          fail("INVALID_CUBISM_ASSET", "Cubism 资源必须是模型目录内的相对路径");
+        }
+        const path = await realpath(resolve(dirname(settings), value));
+        if (!isWithinRoot(path, dirname(settings))) fail("INVALID_CUBISM_ASSET", "Cubism 资源不能越过模型目录");
+        await visit(path);
+      }
+      return;
+    }
+    if (extension === ".css") {
+      const source = (await Bun.file(canonical).text()).replace(/\/\*[\s\S]*?\*\//g, "");
+      const resources = [
+        ...[...source.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/gi)].map((match) => match[1]?.trim()),
+        ...[...source.matchAll(/@import\s+["']([^"']+)["']/gi)].map((match) => match[1]?.trim()),
+      ];
+      for (const resource of resources) {
+        if (!resource || resource.startsWith("data:") || resource.startsWith("#")) continue;
+        if (/^(?:[a-z]+:|\/\/|\/)/i.test(resource)) fail("INVALID_COMPONENT_IMPORT", "CSS 资源必须是本地相对路径");
+        await visit(resolveLocalImport(canonical, resource));
+      }
+      return;
+    }
     if (
-      extension === ".css" ||
       extension === ".json" ||
       componentBinaryAssetExtensions.has(extension)
     ) return;
@@ -678,22 +716,10 @@ export async function inspectSdkArtifact(
 async function runPool(
   count: number,
   concurrency: number,
-  task: (index: number, workerIndex: number) => Promise<void>,
+  task: (index: number, workerIndex: number, signal: AbortSignal) => Promise<void>,
   signal?: AbortSignal,
 ): Promise<void> {
-  let cursor = 0;
-  const workers = Array.from(
-    { length: Math.min(count, Math.max(1, concurrency)) },
-    async (_, workerIndex) => {
-      while (true) {
-        if (signal?.aborted) fail("RENDER_CANCELLED", "渲染已取消");
-        const index = cursor++;
-        if (index >= count) return;
-        await task(index, workerIndex);
-      }
-    },
-  );
-  await Promise.all(workers);
+  await runRenderPool(count, concurrency, task, signal);
 }
 
 async function openTimelineInstances(
@@ -701,27 +727,10 @@ async function openTimelineInstances(
   artifact: CompiledVisualArtifact,
   count: number,
   dynamicSubjectProvider?: DynamicSubjectProvider,
+  signal?: AbortSignal,
 ): Promise<readonly TimelineInstance[]> {
-  const settled = await Promise.allSettled(
-    Array.from({ length: count }, () => runtime.open(
-      artifact,
-      dynamicSubjectProvider === undefined ? {} : { dynamicSubjectProvider },
-    )),
-  );
-  const instances: TimelineInstance[] = [];
-  let failure: unknown;
-  for (const result of settled) {
-    if (result.status === "fulfilled") {
-      instances.push(result.value);
-    } else if (failure === undefined) {
-      failure = result.reason;
-    }
-  }
-  if (failure !== undefined) {
-    await Promise.allSettled(instances.map((instance) => instance.close()));
-    throw failure;
-  }
-  return instances;
+  return runtime.openMany(artifact, count,
+    dynamicSubjectProvider === undefined ? {} : { dynamicSubjectProvider }, signal);
 }
 
 async function openTimelineInstancesForArtifact(
@@ -729,24 +738,9 @@ async function openTimelineInstancesForArtifact(
   artifact: CompiledVisualArtifact,
   maximumCount: number,
   dynamicSubjectProvider?: DynamicSubjectProvider,
+  signal?: AbortSignal,
 ): Promise<readonly TimelineInstance[]> {
-  const first = await runtime.open(
-    artifact,
-    dynamicSubjectProvider === undefined ? {} : { dynamicSubjectProvider },
-  );
-  if (first.isStatic || maximumCount === 1) return [first];
-  try {
-    const remaining = await openTimelineInstances(
-      runtime,
-      artifact,
-      maximumCount - 1,
-      dynamicSubjectProvider,
-    );
-    return [first, ...remaining];
-  } catch (error) {
-    await first.close().catch(() => undefined);
-    throw error;
-  }
+  return openTimelineInstances(runtime, artifact, maximumCount, dynamicSubjectProvider, signal);
 }
 
 function frameFileName(frame: number): string {
@@ -775,6 +769,7 @@ async function renderReactNode(
   onFrame: RenderProgressReporter,
   signal?: AbortSignal,
   onDiagnostic?: RenderOptions["onDiagnostic"],
+  writeFrame?: VisualFrameWriter,
 ): Promise<RenderedReactNode> {
   const diagnosticTarget = {
     ...(onDiagnostic === undefined ? {} : { onDiagnostic }),
@@ -835,12 +830,13 @@ async function renderReactNode(
         seed,
       }),
     );
-    const pageCount = metadata.static === true || runtime.fastRender
+    const pageCount = metadata.static === true
       ? 1
       : Math.min(
           node.durationFrames,
           concurrency,
-          effectiveDomPageCount(domPages),
+          runtime.maximumDomPages,
+          runtime.fastRender ? runtime.fastRenderParallel : Infinity,
         );
     const instances = await traceOperation(
       diagnosticTarget,
@@ -853,7 +849,7 @@ async function renderReactNode(
           declaredStatic: metadata.static === true,
         },
       },
-      () => openTimelineInstancesForArtifact(runtime, compiled, pageCount),
+      () => openTimelineInstancesForArtifact(runtime, compiled, pageCount, undefined, signal),
     );
     const clock = new SampleClock(project.canvas.fpsSource);
     try {
@@ -873,29 +869,31 @@ async function renderReactNode(
         };
       }
       if (first.captureFrames !== undefined) {
-        const statistics = await first.captureFrames({
+        const statistics = await captureParallelFrames(instances, runtime.fastRenderParallel, {
           frameCount: node.durationFrames,
           ...(signal === undefined ? {} : { signal }),
           onFrame: async (frame, png) => {
-            await Bun.write(join(outputDirectory, frameFileName(frame)), png);
+            if (writeFrame) await writeFrame(frame, png);
+            else await Bun.write(join(outputDirectory, frameFileName(frame)), png);
             onFrame();
           },
         });
         emitDiagnostic(diagnosticTarget, {
           phase: "preparing", scope: `${scope}/fast-render`, status: "complete",
           message: "FAST_RENDER 连续捕获完成，输出保持原帧率与时长",
-          details: { ...statistics, totalFrames: node.durationFrames },
+          details: { ...statistics, totalFrames: node.durationFrames, workers: instances.length, shards: Math.min(runtime.fastRenderParallel, node.durationFrames) },
         });
         return { timelineArtifact: timelineArtifactRecord(node.id, compiled, runtime) };
       }
-      await runPool(node.durationFrames, instances.length, async (localFrame, workerIndex) => {
+      await runFrameShards(node.durationFrames, runtime.fastRenderParallel, instances.length, async (localFrame, workerIndex, workerSignal) => {
         const instance = instances[workerIndex];
         if (instance === undefined) fail("INTERNAL_ERROR", "DOM page worker 不存在");
         const result = await instance.sample({
           time: clock.frameStart(localFrame),
-          ...(signal === undefined ? {} : { signal }),
+          signal: workerSignal,
         });
-        await Bun.write(join(outputDirectory, frameFileName(localFrame)), result.png);
+        if (writeFrame) await writeFrame(localFrame, result.png);
+        else await Bun.write(join(outputDirectory, frameFileName(localFrame)), result.png);
         onFrame();
       }, signal);
       return { timelineArtifact: timelineArtifactRecord(node.id, compiled, runtime) };
@@ -988,6 +986,7 @@ async function renderVideoSubjects(
   outputDirectory: string,
   ffmpegPath: string,
 ): Promise<void> {
+  return withEncoder(undefined, async () => {
   const filters = [
     `trim=start=${node.inFrame / project.canvas.fps}:duration=${
       (node.durationFrames / project.canvas.fps) * node.rate
@@ -999,7 +998,7 @@ async function renderVideoSubjects(
     "format=rgba",
     ...videoFitFilters(node),
   ].join(",");
-  const process = Bun.spawn(
+  const process = await spawnRenderProcess(
     [
       ffmpegPath,
       "-hide_banner",
@@ -1028,6 +1027,7 @@ async function renderVideoSubjects(
       `无法为 Motion 提取视频宿主 "${node.id}": ${stderr}`,
     );
   }
+  });
 }
 
 async function renderVideoSubjectFrame(
@@ -1039,7 +1039,7 @@ async function renderVideoSubjectFrame(
 ): Promise<void> {
   const sourceSeconds =
     (node.inFrame + localFrame * node.rate) / project.canvas.fps;
-  const process = Bun.spawn(
+  const process = await spawnRenderProcess(
     [
       ffmpegPath,
       "-hide_banner",
@@ -1122,7 +1122,7 @@ async function compositeFfmpegVideoMotionFrame(
     `[1:v]format=rgba,scale=${node.width}:${node.height}[panel]`,
     "[panel][video]overlay=x=0:y=0:shortest=1[out]",
   ].join(";");
-  const process = Bun.spawn([
+  const process = await spawnRenderProcess([
     ffmpegPath,
     "-hide_banner", "-loglevel", "error", "-y",
     ...(node.loop ? ["-stream_loop", "-1"] : []),
@@ -1339,6 +1339,7 @@ async function renderDomMotionSamples(
   signal?: AbortSignal,
   sharedRuntime?: VisualTimelineRuntime,
   onDiagnostic?: RenderOptions["onDiagnostic"],
+  writeFrame?: VisualFrameWriter,
 ): Promise<PreparedTimelineArtifact> {
   const metadata = readSdkArtifact(component, "motion");
   if (metadata === undefined || !isSupportedSdkAbiVersion(metadata.sdkAbiVersion)) {
@@ -1416,7 +1417,7 @@ async function renderDomMotionSamples(
   const pageCount = Math.min(
     frames.length,
     concurrency,
-    effectiveDomPageCount(domPages),
+    sharedRuntime?.maximumDomPages ?? effectiveDomPageCount(domPages),
   );
   const ownsRuntime = sharedRuntime === undefined;
   const runtime = sharedRuntime ?? new VisualTimelineRuntime({ maximumDomPages: pageCount });
@@ -1429,21 +1430,22 @@ async function renderDomMotionSamples(
         message: `启动 ${pageCount} 个 Motion DOM Timeline page`,
         details: { pageCount, host: node.id },
       },
-      () => openTimelineInstances(runtime, compiled, pageCount, provider),
+      () => openTimelineInstances(runtime, compiled, pageCount, provider, signal),
     );
     try {
-      await runPool(frames.length, pageCount, async (index, workerIndex) => {
+      await runFrameShards(frames.length, runtime.fastRenderParallel, instances.length, async (index, workerIndex, workerSignal) => {
         const hostFrame = frames[index];
         const instance = instances[workerIndex];
         if (hostFrame === undefined || instance === undefined) {
           fail("INTERNAL_ERROR", "DOM Motion page worker 不存在");
         }
-        if (signal?.aborted) fail("RENDER_CANCELLED", "Motion 渲染已取消");
+        if (workerSignal.aborted) fail("RENDER_CANCELLED", "Motion 渲染已取消");
         const result = await instance.sample({
           time: clock.frameStart(hostFrame),
-          ...(signal === undefined ? {} : { signal }),
+          signal: workerSignal,
         });
-        await Bun.write(outputPath(hostFrame), result.png);
+        if (writeFrame) await writeFrame(hostFrame, result.png);
+        else await Bun.write(outputPath(hostFrame), result.png);
         onFrame();
       }, signal);
     } finally {
@@ -1724,6 +1726,7 @@ async function renderMotionNode(
   onFrame: () => void,
   signal?: AbortSignal,
   onDiagnostic?: RenderOptions["onDiagnostic"],
+  writeFrame?: VisualFrameWriter,
 ): Promise<PreparedTimelineArtifact> {
   return renderDomMotionSamples(
     project,
@@ -1739,6 +1742,7 @@ async function renderMotionNode(
     signal,
     runtime,
     onDiagnostic,
+    writeFrame,
   );
 }
 
@@ -1755,6 +1759,7 @@ async function renderShaderNode(
   onFrame: RenderProgressReporter,
   signal?: AbortSignal,
   onDiagnostic?: RenderOptions["onDiagnostic"],
+  writeFrame?: VisualFrameWriter,
 ): Promise<PreparedTimelineArtifact> {
   const metadata = readSdkArtifact(component, "shader");
   if (metadata === undefined || !isSupportedSdkAbiVersion(metadata.sdkAbiVersion)) {
@@ -1803,19 +1808,20 @@ async function renderShaderNode(
   const pageCount = Math.min(
     node.durationFrames,
     concurrency,
-    effectiveDomPageCount(domPages),
+    runtime.maximumDomPages,
   );
-  const instances = await openTimelineInstances(runtime, compiled, pageCount, provider);
+  const instances = await openTimelineInstances(runtime, compiled, pageCount, provider, signal);
   try {
-    await runPool(node.durationFrames, instances.length, async (hostFrame, workerIndex) => {
-      if (signal?.aborted) fail("RENDER_CANCELLED", "Shader 渲染已取消");
+    await runFrameShards(node.durationFrames, runtime.fastRenderParallel, instances.length, async (hostFrame, workerIndex, workerSignal) => {
+      if (workerSignal.aborted) fail("RENDER_CANCELLED", "Shader 渲染已取消");
       const instance = instances[workerIndex];
       if (instance === undefined) fail("INTERNAL_ERROR", "Shader DOM page worker 不存在");
       const result = await instance.sample({
         time: clock.frameStart(hostFrame),
-        ...(signal === undefined ? {} : { signal }),
+        signal: workerSignal,
       });
-      await Bun.write(join(outputDirectory, frameFileName(hostFrame)), result.png);
+      if (writeFrame) await writeFrame(hostFrame, result.png);
+      else await Bun.write(join(outputDirectory, frameFileName(hostFrame)), result.png);
       onFrame();
     }, signal);
   } finally {
@@ -1917,9 +1923,9 @@ async function renderFfmpegVideoMotion(
   const pageCount = Math.min(
     node.durationFrames,
     concurrency,
-    effectiveDomPageCount(domPages),
+    runtime.maximumDomPages,
   );
-  const instances = await openTimelineInstances(runtime, compiled, pageCount);
+  const instances = await openTimelineInstances(runtime, compiled, pageCount, undefined, signal);
   const projections = new Array<TimelineVideoSurface>(node.durationFrames);
   const maskDirectory = join(outputDirectory, "video-mask");
   await mkdir(maskDirectory, { recursive: true });
@@ -1933,8 +1939,8 @@ async function renderFfmpegVideoMotion(
     [],
   );
   try {
-    await runPool(node.durationFrames, instances.length, async (hostFrame, workerIndex) => {
-      if (signal?.aborted) fail("RENDER_CANCELLED", "渲染已取消");
+    await runPool(node.durationFrames, instances.length, async (hostFrame, workerIndex, workerSignal) => {
+      if (workerSignal.aborted) fail("RENDER_CANCELLED", "渲染已取消");
       const outputPath = join(outputDirectory, frameFileName(hostFrame));
       if (sampleModifier(motion, hostFrame) === undefined) {
         const surface = flatVideoSurface(node.width, node.height);
@@ -1953,7 +1959,7 @@ async function renderFfmpegVideoMotion(
       if (instance === undefined) fail("INTERNAL_ERROR", "DOM page worker 不存在");
       const result = await instance.sample({
         time: clock.frameStart(hostFrame),
-        ...(signal === undefined ? {} : { signal }),
+        signal: workerSignal,
       });
       if (result.videoSurfaces.length === 0) {
         fail(
@@ -2013,7 +2019,8 @@ async function encodeLosslessVisualSequence(input: {
   ffmpegPath: string;
   signal?: AbortSignal;
 }): Promise<void> {
-  const process = Bun.spawn([
+  return withEncoder(input.signal, async () => {
+  const process = await spawnRenderProcess([
     input.ffmpegPath,
     "-hide_banner",
     "-loglevel",
@@ -2051,6 +2058,7 @@ async function encodeLosslessVisualSequence(input: {
       output: input.output,
     });
   }
+  });
 }
 
 async function packageVisualForCache(input: {
@@ -2129,9 +2137,10 @@ async function decodeVisualMedia(
   ffmpegPath: string,
   signal?: AbortSignal,
 ): Promise<string> {
+  return withEncoder(signal, async () => {
   await mkdir(outputDirectory, { recursive: true });
   const pattern = join(outputDirectory, "%08d.png");
-  const process = Bun.spawn([
+  const process = await spawnRenderProcess([
     ffmpegPath,
     "-hide_banner",
     "-loglevel",
@@ -2158,6 +2167,7 @@ async function decodeVisualMedia(
     fail("VISUAL_RENDER_FAILED", `无法解码 Shader 输入缓存: ${stderr}`);
   }
   return pattern;
+  });
 }
 
 async function materializeShaderSubject(
@@ -2250,17 +2260,20 @@ function textCacheIdentity(node: TextNode): Record<string, unknown> {
 function baseNodeCacheIdentity(
   project: ResolvedProject,
   node: Exclude<RenderNode, AudioNode>,
+  animated = false,
 ): Record<string, unknown> {
+  const temporal = animated || node.kind === "react" || node.kind === "video";
   const common = {
-    projectId: project.metadata.id,
-    nodeId: node.id,
+    ...(temporal ? {
+      projectId: project.metadata.id,
+      nodeId: node.id,
+      durationFrames: node.durationFrames,
+      fps: project.canvas.fps,
+      fpsSource: project.canvas.fpsSource,
+    } : {}),
     kind: node.kind,
-    startFrame: node.startFrame,
-    durationFrames: node.durationFrames,
     width: node.width,
     height: node.height,
-    fps: project.canvas.fps,
-    fpsSource: project.canvas.fpsSource,
     canvasWidth: project.canvas.width,
     profiles: [LEGACY_RENDER_PROFILE.hash, DOM_RENDER_PROFILE.hash],
   };
@@ -2291,7 +2304,7 @@ function baseNodeCacheIdentity(
   fail("INTERNAL_ERROR", `无法计算视觉缓存身份: ${node.id}`);
 }
 
-async function visualNodeCacheKey(input: {
+export async function visualNodeCacheKey(input: {
   project: ResolvedProject;
   node: Exclude<RenderNode, AudioNode>;
   digester: VisualContentDigester;
@@ -2315,9 +2328,9 @@ async function visualNodeCacheKey(input: {
     files.add(node.sourcePath);
   }
   for (const component of components) {
-    for (const path of await collectComponentDependencies(
-      component,
-      project.resourceRoots,
+    for (const path of await input.digester.dependencies(
+      JSON.stringify([component.componentPath, project.resourceRoots]),
+      () => collectComponentDependencies(component, project.resourceRoots),
     )) files.add(path);
   }
   if (components.length > 0) {
@@ -2327,7 +2340,7 @@ async function visualNodeCacheKey(input: {
   }
   return input.digester.digest({
     phase,
-    base: baseNodeCacheIdentity(project, node),
+    base: baseNodeCacheIdentity(project, node, phase === "motion"),
     subjectKey: input.subjectKey,
     ...(motion === undefined
       ? {}
@@ -2347,20 +2360,20 @@ async function visualNodeCacheKey(input: {
   }, [...files]);
 }
 
-async function shaderCacheKey(input: {
+export async function shaderCacheKey(input: {
   project: ResolvedProject;
   node: Exclude<RenderNode, AudioNode>;
   shader: ShaderNode;
   subjectKey: string;
   digester: VisualContentDigester;
 }): Promise<string> {
-  const dependencies = await collectComponentDependencies(
-    input.shader,
-    input.project.resourceRoots,
+  const dependencies = await input.digester.dependencies(
+    JSON.stringify([input.shader.componentPath, input.project.resourceRoots]),
+    () => collectComponentDependencies(input.shader, input.project.resourceRoots),
   );
   return input.digester.digest({
     phase: "shader",
-    base: baseNodeCacheIdentity(input.project, input.node),
+    base: baseNodeCacheIdentity(input.project, input.node, true),
     subjectKey: input.subjectKey,
     shader: {
       id: input.shader.id,
@@ -2376,13 +2389,19 @@ async function shaderCacheKey(input: {
   }, dependencies);
 }
 
-export async function prepareGeneratedVisuals(
+export async function prepareGeneratedVisuals(project: ResolvedProject, options: PrepareOptions): Promise<Map<string, PreparedVisual>> {
+  return withRenderConcurrency(resolveFastRenderParallel(options.fastRenderParallel ?? options.timelineRuntime?.fastRenderParallel),
+    () => prepareGeneratedVisualsInternal(project, options), options);
+}
+
+async function prepareGeneratedVisualsInternal(
   project: ResolvedProject,
   options: PrepareOptions,
 ): Promise<Map<string, PreparedVisual>> {
   const fastRender = options.fastRender ?? options.timelineRuntime?.fastRender ?? false;
   const fastRenderSpeed = resolveFastRenderSpeed(options.fastRenderSpeed ?? options.timelineRuntime?.fastRenderSpeed, fastRender ? process.env.FAST_RENDER_SPEED : "");
-  if (options.timelineRuntime !== undefined && (options.timelineRuntime.fastRender !== fastRender || options.timelineRuntime.fastRenderSpeed !== fastRenderSpeed)) {
+  const fastRenderParallel = resolveFastRenderParallel(options.fastRenderParallel ?? options.timelineRuntime?.fastRenderParallel);
+  if (options.timelineRuntime !== undefined && (options.timelineRuntime.fastRender !== fastRender || options.timelineRuntime.fastRenderSpeed !== fastRenderSpeed || options.timelineRuntime.fastRenderParallel !== fastRenderParallel)) {
     fail("INVALID_RENDER_OPTION", "fastRender 与共享 timelineRuntime 模式不一致");
   }
   const svgNodes = project.nodes.filter(
@@ -2503,27 +2522,36 @@ export async function prepareGeneratedVisuals(
       : project.rootProjectDir,
     options,
     persistentVisualCache,
-    fastRender ? `fast-${fastRenderProfile(fastRenderSpeed).hash}` : "",
+    fastRender ? `fast-${fastRenderProfile(fastRenderSpeed, fastRenderParallel).hash}` : "",
   );
-  const contentDigester = new VisualContentDigester(project.rootProjectDir);
+  const contentDigester = new VisualContentDigester(project.rootProjectDir, persistentVisualCache);
 
   // FFmpeg builds do not necessarily include an SVG decoder. Use the same
   // fitted raster as frame previews, then apply Transform/Motion/Shader normally.
-  for (const node of svgNodes) {
+  const prepareSvg = async (node: ImageNode, options: PrepareOptions): Promise<void> => {
     if (options.signal?.aborted) fail("RENDER_CANCELLED", "渲染已取消");
-    const path = join(generatedDirectory, `svg-subject-${node.id}.png`);
-    await renderImageSubject(node, path);
-    result.set(node.id, {
-      nodeId: node.id,
-      type: "static",
-      path,
-      width: node.width,
-      height: node.height,
-    });
-    report(`已生成 SVG ${node.id}`);
-  }
+    const key = await visualNodeCacheKey({ project, node, digester: contentDigester, phase: "base" });
+    const cached = await visualCache.load(key, true, node.id);
+    if (cached !== undefined) {
+      result.set(node.id, cached);
+      report(`已复用 SVG ${node.id}`);
+      return;
+    }
+    const staging = await visualCache.createStaging(key);
+    try {
+      const path = join(staging, "static.png");
+      await renderImageSubject(node, path);
+      await contentDigester.assertUnchanged();
+      result.set(node.id, await visualCache.commit({ key, staging, frameCount: node.durationFrames,
+        visual: { nodeId: node.id, type: "static", path, width: node.width, height: node.height } }));
+      report(`已生成 SVG ${node.id}`);
+    } catch (error) {
+      await visualCache.discard(staging);
+      throw error;
+    }
+  };
 
-  for (const node of staticTextNodes) {
+  const prepareText = async (node: TextNode, options: PrepareOptions): Promise<void> => {
     if (options.signal?.aborted) fail("RENDER_CANCELLED", "渲染已取消");
     const key = await visualNodeCacheKey({
       project,
@@ -2532,11 +2560,11 @@ export async function prepareGeneratedVisuals(
       phase: "base",
       ...(options.ffmpegPath === undefined ? {} : { ffmpegPath: options.ffmpegPath }),
     });
-    const cached = await visualCache.load(key);
+    const cached = await visualCache.load(key, true, node.id);
     if (cached !== undefined) {
       result.set(node.id, cached);
       report(`已复用文本 ${node.id}`);
-      continue;
+      return;
     }
     const staging = await visualCache.createStaging(key);
     try {
@@ -2551,6 +2579,7 @@ export async function prepareGeneratedVisuals(
         },
         () => renderTextNode(node, path, project.canvas.width),
       );
+      await contentDigester.assertUnchanged();
       const committed = await visualCache.commit({
         key,
         staging,
@@ -2570,7 +2599,7 @@ export async function prepareGeneratedVisuals(
       await visualCache.discard(staging);
       throw error;
     }
-  }
+  };
 
   const fonts = reactNodes.length === 0 && motionHosts.length === 0
     ? []
@@ -2585,8 +2614,10 @@ export async function prepareGeneratedVisuals(
       () => loadProjectFonts(project.resourceRoots),
     );
   const concurrency =
-    options.frameConcurrency ?? Math.min(4, availableParallelism());
-  const domPageCount = effectiveDomPageCount(options.domPages);
+    fastRenderParallel > 1 ? Math.min(fastRenderParallel, options.frameConcurrency ?? fastRenderParallel)
+      : options.frameConcurrency ?? Math.min(4, availableParallelism());
+  const domPageCount = Math.min(options.timelineRuntime?.maximumDomPages ?? Infinity, effectiveDomPageCount(fastRenderParallel > 1
+    ? Math.min(fastRenderParallel, options.domPages ?? fastRenderParallel) : options.domPages, process.platform, fastRenderParallel > 1));
   emitDiagnostic(options, {
     phase: "preparing",
     scope: "visuals/runtime",
@@ -2595,6 +2626,7 @@ export async function prepareGeneratedVisuals(
     details: {
       frameConcurrency: concurrency,
       domPages: domPageCount,
+      fastRenderParallel,
       fonts: fonts.length,
     },
   });
@@ -2603,9 +2635,19 @@ export async function prepareGeneratedVisuals(
     maximumDomPages: domPageCount,
     fastRender,
     fastRenderSpeed,
+    fastRenderParallel,
   });
   try {
-  for (const node of standaloneReactNodes) {
+  const streamFrames = <T>(node: Exclude<RenderNode, AudioNode>, directory: string, options: PrepareOptions,
+    render: (write: VisualFrameWriter) => Promise<T>) => withVisualFrameStream({
+      directory, frameCount: node.durationFrames, parallelism: fastRenderParallel,
+      fpsSource: project.canvas.fpsSource, nodeId: node.id,
+      enabled: persistentVisualCache && fastRenderParallel > 1,
+      ...(options.ffmpegPath === undefined ? {} : { ffmpegPath: options.ffmpegPath }),
+      ...(options.signal === undefined ? {} : { signal: options.signal }),
+      ...(options.onDiagnostic === undefined ? {} : { onDiagnostic: options.onDiagnostic }),
+    }, render);
+  const prepareReactBase = async (node: ReactNode, options: PrepareOptions): Promise<void> => {
     const key = await visualNodeCacheKey({
       project,
       node,
@@ -2613,17 +2655,17 @@ export async function prepareGeneratedVisuals(
       phase: "base",
       ...(options.ffmpegPath === undefined ? {} : { ffmpegPath: options.ffmpegPath }),
     });
-    const cached = await visualCache.load(key);
+    const cached = await visualCache.load(key, true, node.id);
     if (cached !== undefined) {
       result.set(node.id, cached);
       report(`已复用 React 组件 ${node.id}`, node.durationFrames);
-      continue;
+      return;
     }
     const staging = await visualCache.createStaging(key);
     try {
       const directory = join(staging, "frames");
       await mkdir(directory, { recursive: true });
-      const rendered = await traceOperation(
+      const { value: rendered, mediaPath } = await streamFrames(node, directory, options, (write) => traceOperation(
         options,
         {
           phase: "preparing",
@@ -2642,7 +2684,7 @@ export async function prepareGeneratedVisuals(
           bundleDirectory,
           fonts,
           concurrency,
-          options.domPages,
+          domPageCount,
           timelineRuntime,
           frameReporter(
             `visual/react/${node.id}/frames`,
@@ -2651,8 +2693,9 @@ export async function prepareGeneratedVisuals(
           ),
           options.signal,
           options.onDiagnostic,
+          write,
         ),
-      );
+      ));
       const packaged = await packageVisualForCache({
         project,
         staging,
@@ -2665,8 +2708,8 @@ export async function prepareGeneratedVisuals(
           : { onDiagnostic: options.onDiagnostic }),
         visual: {
           nodeId: node.id,
-          type: rendered.staticPath === undefined ? "sequence" : "static",
-          path: rendered.staticPath ?? join(directory, "%08d.png"),
+          type: rendered.staticPath !== undefined ? "static" : mediaPath !== undefined ? "media" : "sequence",
+          path: rendered.staticPath ?? mediaPath ?? join(directory, "%08d.png"),
           width: node.width,
           height: node.height,
           cacheKey: key,
@@ -2675,6 +2718,7 @@ export async function prepareGeneratedVisuals(
             : { timelineArtifacts: Object.freeze([rendered.timelineArtifact]) }),
         },
       });
+      await contentDigester.assertUnchanged();
       const committed = await visualCache.commit({
         key,
         staging,
@@ -2686,15 +2730,14 @@ export async function prepareGeneratedVisuals(
       await visualCache.discard(staging);
       throw error;
     }
-  }
-
-  for (const node of motionHosts) {
+  };
+  const prepareMotion = async (node: Exclude<RenderNode, AudioNode>, options: PrepareOptions): Promise<void> => {
     if (options.signal?.aborted) fail("RENDER_CANCELLED", "渲染已取消");
     const motion = node.modifiers.find(
       (modifier): modifier is MotionNode =>
         modifier.kind === "motion" && modifier.enabled,
     );
-    if (motion === undefined) continue;
+    if (motion === undefined) return;
     const prepared = result.get(node.id);
     const subjectKey = prepared?.cacheKey ?? await visualNodeCacheKey({
       project,
@@ -2711,14 +2754,14 @@ export async function prepareGeneratedVisuals(
       subjectKey,
       ...(options.ffmpegPath === undefined ? {} : { ffmpegPath: options.ffmpegPath }),
     });
-    const cached = await visualCache.load(motionKey);
+    const cached = await visualCache.load(motionKey, true, node.id);
     if (cached !== undefined) {
       result.set(node.id, cached);
       if (node.kind === "react") {
         report(`已复用 React 组件 ${node.id}`, node.durationFrames);
       }
       report(`已复用 Motion ${motion.id}`, node.durationFrames);
-      continue;
+      return;
     }
     const component = await traceOperation(
       options,
@@ -2766,7 +2809,7 @@ export async function prepareGeneratedVisuals(
             component,
             directory,
             concurrency,
-            options.domPages,
+            domPageCount,
             timelineRuntime,
             frameReporter(
               `visual/motion/${motion.id}/frames`,
@@ -2801,6 +2844,7 @@ export async function prepareGeneratedVisuals(
             timelineArtifacts: Object.freeze([rendered.timelineArtifact]),
           },
         });
+        await contentDigester.assertUnchanged();
         const committed = await visualCache.commit({
           key: motionKey,
           staging,
@@ -2812,7 +2856,7 @@ export async function prepareGeneratedVisuals(
         await visualCache.discard(staging);
         throw error;
       }
-      continue;
+      return;
     }
     let subject: PreparedMotionSubject | undefined;
     if (node.kind === "text" || node.kind === "subtitle") {
@@ -2830,46 +2874,13 @@ export async function prepareGeneratedVisuals(
         ),
       };
     } else if (node.kind === "react") {
-      const directory = join(generatedDirectory, `react-subject-${node.id}`);
-      await mkdir(directory, { recursive: true });
-      const rendered = await traceOperation(
-        options,
-        {
-          phase: "preparing",
-          scope: `visual/react/${node.id}`,
-          message: `准备 Motion 的 React 宿主 ${node.id}`,
-          details: { frames: node.durationFrames, outputDirectory: directory },
-        },
-        () => renderReactNode(
-          project,
-          node,
-          directory,
-          bundleDirectory,
-          fonts,
-          concurrency,
-          options.domPages,
-          timelineRuntime,
-          frameReporter(
-            `visual/react/${node.id}/frames`,
-            node.durationFrames,
-            `正在生成 React 组件 ${node.id}`,
-          ),
-          options.signal,
-          options.onDiagnostic,
-        ),
+      await prepareReactBase(node, options);
+      const base = result.get(node.id);
+      if (base === undefined) fail("MISSING_GENERATED_VISUAL", `React 宿主 "${node.id}" 缺少本体画面`);
+      const visual = await materializeShaderSubject(
+        project, node, base, join(generatedDirectory, `motion-subject-${node.id}`),
+        options.ffmpegPath ?? "ffmpeg", concurrency, options.signal,
       );
-      const visual: PreparedVisual = {
-        nodeId: node.id,
-        type: rendered.staticPath === undefined ? "sequence" : "static",
-        path: rendered.staticPath ?? join(directory, "%08d.png"),
-        width: node.width,
-        height: node.height,
-        cacheKey: subjectKey,
-        ...(rendered.timelineArtifact === undefined
-          ? {}
-          : { timelineArtifacts: Object.freeze([rendered.timelineArtifact]) }),
-      };
-      result.set(node.id, visual);
       subject = { kind: "raster", visual };
     } else if (prepared !== undefined) {
       subject = { kind: "raster", visual: prepared };
@@ -2925,7 +2936,7 @@ export async function prepareGeneratedVisuals(
     try {
       const directory = join(staging, "frames");
       await mkdir(directory, { recursive: true });
-      const timelineArtifact = await traceOperation(
+      const { value: timelineArtifact, mediaPath } = await streamFrames(node, directory, options, (write) => traceOperation(
         options,
         {
           phase: "preparing",
@@ -2947,7 +2958,7 @@ export async function prepareGeneratedVisuals(
           directory,
           fonts,
           concurrency,
-          options.domPages,
+          domPageCount,
           timelineRuntime,
           frameReporter(
             `visual/motion/${motion.id}/frames`,
@@ -2956,8 +2967,9 @@ export async function prepareGeneratedVisuals(
           ),
           options.signal,
           options.onDiagnostic,
+          write,
         ),
-      );
+      ));
       const { width, height } = motionSubjectSize(subject);
       const packaged = await packageVisualForCache({
         project,
@@ -2971,8 +2983,8 @@ export async function prepareGeneratedVisuals(
           : { onDiagnostic: options.onDiagnostic }),
         visual: {
           nodeId: node.id,
-          type: "sequence",
-          path: join(directory, "%08d.png"),
+          type: mediaPath === undefined ? "sequence" : "media",
+          path: mediaPath ?? join(directory, "%08d.png"),
           width,
           height,
           cacheKey: motionKey,
@@ -2986,6 +2998,7 @@ export async function prepareGeneratedVisuals(
               }),
         },
       });
+      await contentDigester.assertUnchanged();
       const committed = await visualCache.commit({
         key: motionKey,
         staging,
@@ -2997,9 +3010,9 @@ export async function prepareGeneratedVisuals(
       await visualCache.discard(staging);
       throw error;
     }
-  }
+  };
 
-  for (const node of shaderHosts) {
+  const prepareShaders = async (node: Exclude<RenderNode, AudioNode>, options: PrepareOptions): Promise<void> => {
     const shaders = node.modifiers
       .filter((modifier): modifier is ShaderNode =>
         modifier.kind === "shader" && modifier.enabled
@@ -3024,7 +3037,7 @@ export async function prepareGeneratedVisuals(
         subjectKey,
         digester: contentDigester,
       });
-      const cached = await visualCache.load(key);
+      const cached = await visualCache.load(key, true, node.id);
       if (cached !== undefined) {
         visual = cached;
         subjectKey = key;
@@ -3088,7 +3101,7 @@ export async function prepareGeneratedVisuals(
       try {
         const directory = join(staging, "frames");
         await mkdir(directory, { recursive: true });
-        const timelineArtifact = await traceOperation(
+        const { value: timelineArtifact, mediaPath } = await streamFrames(node, directory, options, (write) => traceOperation(
           options,
           {
             phase: "preparing",
@@ -3104,7 +3117,7 @@ export async function prepareGeneratedVisuals(
             component,
             directory,
             concurrency,
-            options.domPages,
+            domPageCount,
             timelineRuntime,
             frameReporter(
               `visual/shader/${shader.id}/frames`,
@@ -3113,8 +3126,9 @@ export async function prepareGeneratedVisuals(
             ),
             options.signal,
             options.onDiagnostic,
+            write,
           ),
-        );
+        ));
         const packaged = await packageVisualForCache({
           project,
           staging,
@@ -3125,8 +3139,8 @@ export async function prepareGeneratedVisuals(
           ...(options.onDiagnostic === undefined ? {} : { onDiagnostic: options.onDiagnostic }),
           visual: {
             nodeId: node.id,
-            type: "sequence",
-            path: join(directory, "%08d.png"),
+            type: mediaPath === undefined ? "sequence" : "media",
+            path: mediaPath ?? join(directory, "%08d.png"),
             width: visual.width,
             height: visual.height,
             cacheKey: key,
@@ -3136,6 +3150,7 @@ export async function prepareGeneratedVisuals(
             ]),
           },
         });
+        await contentDigester.assertUnchanged();
         visual = await visualCache.commit({
           key,
           staging,
@@ -3149,7 +3164,23 @@ export async function prepareGeneratedVisuals(
         throw error;
       }
     }
-  }
+  };
+  const svgIds = new Set(svgNodes.map((node) => node.id));
+  const textIds = new Set(staticTextNodes.map((node) => node.id));
+  const reactIds = new Set(standaloneReactNodes.map((node) => node.id));
+  const motionIds = new Set(motionHosts.map((node) => node.id));
+  const shaderIds = new Set(shaderHosts.map((node) => node.id));
+  const jobs = project.nodes.filter((node): node is Exclude<RenderNode, AudioNode> => node.kind !== "audio" &&
+    (svgIds.has(node.id) || textIds.has(node.id) || reactIds.has(node.id) || motionIds.has(node.id) || shaderIds.has(node.id)));
+  await runRenderPool(jobs.length, fastRenderParallel, async (index, _worker, signal) => {
+    const node = jobs[index]!;
+    const taskOptions = { ...options, signal };
+    if (node.kind === "image" && svgIds.has(node.id)) await prepareSvg(node, taskOptions);
+    if ((node.kind === "text" || node.kind === "subtitle") && textIds.has(node.id)) await prepareText(node, taskOptions);
+    if (node.kind === "react" && reactIds.has(node.id)) await prepareReactBase(node, taskOptions);
+    if (motionIds.has(node.id)) await prepareMotion(node, taskOptions);
+    if (shaderIds.has(node.id)) await prepareShaders(node, taskOptions);
+  }, options.signal);
   emitDiagnostic(options, {
     phase: "preparing",
     scope: "visuals/plan",

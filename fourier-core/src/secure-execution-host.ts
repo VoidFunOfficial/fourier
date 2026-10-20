@@ -207,6 +207,46 @@ async function launchSandboxedBrowser(temporaryHome: string): Promise<Browser> {
   }
 }
 
+/** Match the DOM host's bounded shutdown; launch retains Playwright's own timeout. */
+async function closeSandboxedBrowser(browser: { close(): Promise<void> } | undefined): Promise<void> {
+  if (browser === undefined) return;
+  let timeout: ReturnType<typeof setTimeout> | undefined;
+  try {
+    // Bun may miss a pipe close after Chromium exits. An idle close must not
+    // permanently consume one of the two admission slots in that case.
+    await Promise.race([
+      browser.close().catch(() => undefined),
+      new Promise<void>((resolve) => { timeout = setTimeout(resolve, 5_000); }),
+    ]);
+  } finally {
+    if (timeout !== undefined) clearTimeout(timeout);
+  }
+}
+
+class SecureBrowserStartupTimeout extends Error {}
+
+async function openSecureResource<T extends { close(): Promise<void> }>(opening: Promise<T>): Promise<T> {
+  let expired = false;
+  let timeout: ReturnType<typeof setTimeout> | undefined;
+  const result = opening.then(async (resource) => {
+    if (expired) {
+      await closeSandboxedBrowser(resource);
+      throw new SecureBrowserStartupTimeout("安全执行浏览器初始化超时");
+    }
+    return resource;
+  });
+  try {
+    return await Promise.race([result, new Promise<never>((_, reject) => {
+      timeout = setTimeout(() => {
+        expired = true;
+        reject(new SecureBrowserStartupTimeout("安全执行浏览器初始化超时"));
+      }, 5_000);
+    })]);
+  } finally {
+    if (timeout !== undefined) clearTimeout(timeout);
+  }
+}
+
 interface SecureBrowserSlot {
   busy: boolean;
   closing: boolean;
@@ -225,8 +265,9 @@ class SecureBrowserPool {
   readonly #slots: SecureBrowserSlot[] = [];
   readonly #waiters: Array<() => void> = [];
 
-  async acquire(): Promise<SecureBrowserLease> {
+  async acquire(signal: AbortSignal): Promise<SecureBrowserLease> {
     for (;;) {
+      signal.throwIfAborted();
       let slot = this.#slots.find((candidate) => !candidate.busy && !candidate.closing);
       if (slot === undefined && this.#slots.length < 2) {
         slot = {
@@ -239,7 +280,20 @@ class SecureBrowserPool {
         this.#slots.push(slot);
       }
       if (slot === undefined) {
-        await new Promise<void>((resolve) => this.#waiters.push(resolve));
+        await new Promise<void>((resolve, reject) => {
+          const ready = () => {
+            signal.removeEventListener("abort", abort);
+            resolve();
+          };
+          const abort = () => {
+            const index = this.#waiters.indexOf(ready);
+            if (index >= 0) this.#waiters.splice(index, 1);
+            reject(signal.reason);
+          };
+          signal.addEventListener("abort", abort, { once: true });
+          this.#waiters.push(ready);
+          if (signal.aborted) abort();
+        });
         continue;
       }
       slot.busy = true;
@@ -249,6 +303,7 @@ class SecureBrowserPool {
       }
       try {
         const browser = await this.#browser(slot);
+        signal.throwIfAborted();
         let released = false;
         return Object.freeze({
           browser,
@@ -274,6 +329,14 @@ class SecureBrowserPool {
 
   async #browser(slot: SecureBrowserSlot): Promise<Browser> {
     if (slot.browser?.isConnected()) return slot.browser;
+    if (slot.browser !== undefined) {
+      await closeSandboxedBrowser(slot.browser);
+      slot.browser = undefined;
+    }
+    if (slot.temporaryHome !== undefined) {
+      await rm(slot.temporaryHome, { recursive: true, force: true });
+      slot.temporaryHome = undefined;
+    }
     const temporaryHome = await mkdtemp(join(tmpdir(), "fourier-secure-execution-"));
     await mkdir(join(temporaryHome, "tmp"), { recursive: true, mode: 0o700 });
     slot.temporaryHome = temporaryHome;
@@ -281,6 +344,8 @@ class SecureBrowserPool {
       slot.browser = await launchSandboxedBrowser(temporaryHome);
       return slot.browser;
     } catch (error) {
+      await closeSandboxedBrowser(slot.browser);
+      slot.browser = undefined;
       await rm(temporaryHome, { recursive: true, force: true });
       slot.temporaryHome = undefined;
       throw error;
@@ -296,12 +361,15 @@ class SecureBrowserPool {
     const temporaryHome = slot.temporaryHome;
     slot.browser = undefined;
     slot.temporaryHome = undefined;
-    await browser?.close().catch(() => undefined);
-    if (temporaryHome !== undefined) await rm(temporaryHome, { recursive: true, force: true });
-    const index = this.#slots.indexOf(slot);
-    if (index >= 0) this.#slots.splice(index, 1);
-    slot.closing = false;
-    this.#waiters.shift()?.();
+    try {
+      await closeSandboxedBrowser(browser);
+      if (temporaryHome !== undefined) await rm(temporaryHome, { recursive: true, force: true });
+    } finally {
+      const index = this.#slots.indexOf(slot);
+      if (index >= 0) this.#slots.splice(index, 1);
+      slot.closing = false;
+      this.#waiters.shift()?.();
+    }
   }
 }
 
@@ -404,7 +472,17 @@ export class SecureExecutionHost {
         .then((serialized) => executionResult(serialized, request.profile));
     }
     return secureRunner.run(
-      (signal) => this.#executeAdmitted(request.profile, request.workerJavascript, inputJson, signal),
+      async (signal) => {
+        // A stale browser transport can remain connected after an idle close.
+        // Retry only initialization, before any author code has been executed,
+        // inside the same admission slot and original execution deadline.
+        try {
+          return await this.#executeAdmitted(request.profile, request.workerJavascript, inputJson, signal);
+        } catch (error) {
+          if (!(error instanceof SecureBrowserStartupTimeout) || signal.aborted) throw error;
+          return this.#executeAdmitted(request.profile, request.workerJavascript, inputJson, signal);
+        }
+      },
       request.signal,
     );
   }
@@ -424,23 +502,25 @@ export class SecureExecutionHost {
     let monitorSampling = false;
     let limitFailure: CoreError | undefined;
     let cpuBaselineSeconds = 0;
+    let discardBrowser = false;
     const abort = () => void stopWorker(page);
     signal.addEventListener("abort", abort, { once: true });
     try {
       try {
-        lease = await secureBrowserPool.acquire();
+        lease = await secureBrowserPool.acquire(signal);
         browser = lease.browser;
       } catch (error) {
+        if (signal.aborted) throw signal.reason;
         throw new CoreError(
           "SECURE_EXECUTION_UNAVAILABLE",
           "无法启动启用原生 sandbox 的独立 Chromium evaluator",
           { platform: process.platform, cause: error instanceof Error ? error.message : String(error) },
         );
       }
-      context = await browser.newContext({
+      context = await openSecureResource(browser.newContext({
         acceptDownloads: false,
         serviceWorkers: "block",
-      });
+      }));
       const documentUrl = `${DOCUMENT_ORIGIN}/${profile}`;
       await context.route("**/*", async (route) => {
         const request = route.request();
@@ -457,7 +537,7 @@ export class SecureExecutionHost {
           await route.abort("blockedbyclient");
         }
       });
-      page = await context.newPage();
+      page = await openSecureResource(context.newPage());
       context.on("page", (candidate) => {
         if (candidate !== page) void candidate.close();
       });
@@ -535,12 +615,15 @@ export class SecureExecutionHost {
         }
         await new Promise((resolve) => setTimeout(resolve, 25));
       }
+    } catch (error) {
+      if (error instanceof SecureBrowserStartupTimeout) discardBrowser = true;
+      throw error;
     } finally {
       if (monitor !== undefined) clearInterval(monitor);
       signal.removeEventListener("abort", abort);
       await stopWorker(page);
-      await context?.close().catch(() => undefined);
-      lease?.release(browser?.isConnected() !== true);
+      await closeSandboxedBrowser(context);
+      lease?.release(discardBrowser || browser?.isConnected() !== true);
     }
   }
 }

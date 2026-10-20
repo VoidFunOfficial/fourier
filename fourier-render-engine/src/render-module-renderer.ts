@@ -1,29 +1,38 @@
+import { spawnRenderProcess } from "@fourier-video/core/timeline";
+import { withRenderConcurrency, withEncoder } from "./render-concurrency.ts";
+import { runRenderPool } from "@fourier-video/core/timeline";
 import { createHash } from "node:crypto";
 import { createReadStream, existsSync } from "node:fs";
-import { mkdir, readdir, rename, rm } from "node:fs/promises";
-import { join, relative } from "node:path";
+import { mkdir, rename, rm, stat } from "node:fs/promises";
+import { join } from "node:path";
 import { fail } from "./errors.ts";
-import { executeFfmpegPlan } from "./ffmpeg.ts";
+import { resolveFfmpegThreads } from "./ffmpeg-encoding.ts";
+import { executeCompositionRender, ffmpegIdentity } from "./composition-renderer.ts";
+import { ContentIndex, contentKey as hashContent } from "./content-index.ts";
+import { deduplicateCacheFile } from "./cache-storage.ts";
+import { buildRenderCacheIndex, deriveVideoSegments, indexVideoIntervals } from "./render-cache-index.ts";
+import { VisualContentDigester } from "./visual-cache.ts";
 import { emitDiagnostic, traceOperation } from "./render-diagnostics.ts";
 import { framesToSamples } from "./time.ts";
 import type {
   RenderOptions,
   RenderModuleNode,
   RenderModuleUnit,
+  RenderVideoSegment,
   ResolvedProject,
   SceneNode,
   SceneRenderUnit,
 } from "./types.ts";
 import {
-  collectComponentDependencies,
   prepareGeneratedVisuals,
 } from "./visual-renderer.ts";
 import type { VisualTimelineRuntime } from "./visual-timeline-runtime.ts";
-import { fastRenderProfile, resolveFastRenderSpeed } from "./render-profile.ts";
+import { fastRenderProfile, resolveFastRenderSpeed, resolveFastRenderParallel } from "./render-profile.ts";
 
 export interface PrepareRenderModuleOptions {
   fastRender?: boolean;
   fastRenderSpeed?: number;
+  fastRenderParallel?: number;
   temporaryDirectory: string;
   ffmpegPath?: string;
   ffmpegThreads?: number;
@@ -37,9 +46,10 @@ export interface PrepareRenderModuleOptions {
 
 export type PrepareSceneOptions = PrepareRenderModuleOptions;
 
-const CACHE_SCHEMA_VERSION = "v4";
+interface ModuleOptions extends PrepareRenderModuleOptions { integrityIndex?: ContentIndex }
+
+const CACHE_SCHEMA_VERSION = "v5";
 const RENDERER_VERSION = "2.0.0";
-const EXCLUDED_DIRECTORIES = new Set([".render-cache", "output", "node_modules"]);
 
 function decimal(value: number): string {
   if (!Number.isFinite(value)) {
@@ -56,68 +66,36 @@ function cacheKindDirectory(node: RenderModuleNode): "scenes" | "templates" {
   return node.kind === "scene" ? "scenes" : "templates";
 }
 
-async function collectDirectoryFiles(
-  directory: string,
-  excludedRoots: readonly string[] = [],
-): Promise<string[]> {
-  const files: string[] = [];
-  const visit = async (current: string): Promise<void> => {
-    const entries = await readdir(current, { withFileTypes: true });
-    for (const entry of entries) {
-      if (entry.isDirectory() && EXCLUDED_DIRECTORIES.has(entry.name)) continue;
-      const path = join(current, entry.name);
-      if (entry.isDirectory() && excludedRoots.some((root) => root === path)) {
-        continue;
-      }
-      if (entry.isDirectory()) await visit(path);
-      else if (entry.isFile()) files.push(path);
-    }
-  };
-  await visit(directory);
-  return files.sort();
-}
+interface ModuleContentKeys { contentKey: string; videoKey: string; audioKey: string; videoSegments: readonly RenderVideoSegment[] }
 
-async function collectProjectDependencies(
-  project: ResolvedProject,
-): Promise<string[]> {
-  const paths = new Set<string>();
-  if (project.sourcePath !== undefined) paths.add(project.sourcePath);
-  const components: Array<{
-    id: string;
-    component: string;
-    componentPath: string;
-    exportName: string;
-  }> = [];
-  for (const node of project.nodes) {
-    if (node.kind === "video" || node.kind === "audio" || node.kind === "image") {
-      paths.add(node.sourcePath);
-    }
-    if (node.kind === "text" || node.kind === "subtitle") {
-      paths.add(node.fontPath);
-      if (node.voice !== undefined) paths.add(node.voice.sourcePath);
-    }
-    if (node.kind === "react") components.push(node);
-    for (const modifier of node.kind === "audio" ? [] : node.modifiers) {
-      if ((modifier.kind === "motion" || modifier.kind === "shader") && modifier.enabled) {
-        components.push(modifier);
-      }
-    }
-  }
-  for (const component of components) {
-    const dependencies = await collectComponentDependencies(
-      component,
-      project.resourceRoots,
-    );
-    for (const path of dependencies) paths.add(path);
-  }
-  if (components.length > 0) {
-    for (const root of project.resourceRoots) {
-      const fontsDirectory = join(root, "fonts");
-      if (!existsSync(fontsDirectory)) continue;
-      for (const path of await collectDirectoryFiles(fontsDirectory)) paths.add(path);
-    }
-  }
-  return [...paths].sort();
+async function moduleContentKeys(
+  node: RenderModuleNode,
+  childUnits: ReadonlyMap<string, RenderModuleUnit>,
+  onDiagnostic?: RenderOptions["onDiagnostic"],
+  fastRender = false,
+  fastRenderSpeed?: number,
+  digester = new VisualContentDigester(node.project.rootProjectDir, node.project.sourcePath !== undefined),
+  toolIdentity = "ffmpeg",
+  ffmpegThreads?: number,
+  fastRenderParallel = 1,
+): Promise<ModuleContentKeys> {
+  const index = await buildRenderCacheIndex(node.project, digester, childUnits, new Map(), true);
+  const shared = { schema: cacheSchema(node), renderer: RENDERER_VERSION, toolIdentity,
+    filterThreads: resolveFfmpegThreads(ffmpegThreads, process.env.FOURIER_FFMPEG_THREADS, false) ?? "auto",
+    runtime: fastRender ? fastRenderProfile(fastRenderSpeed, fastRenderParallel).hash : "deterministic" };
+  const videoKey = hashContent({ ...shared, video: index.videoKey });
+  const audioKey = hashContent({ ...shared, audio: index.audioKey });
+  // The compiler has already resolved imports, bindings, groups and timings.
+  // Raw source bytes (including comments and unrelated declarations) are not pixels.
+  const contentKey = hashContent({ videoKey, audioKey,
+    ...(node.kind === "template" ? { bindings: node.bindings } : {}),
+  });
+  emitDiagnostic({ ...(onDiagnostic === undefined ? {} : { onDiagnostic }) }, {
+    phase: "preparing", scope: `module/${node.kind}/${node.id}/hash`, status: "info",
+    message: "已按编译后的节点语义和实际资源建立模块内容索引",
+    details: { dependencies: Object.keys(index.dependencies).length, childUnits: childUnits.size, ...digester.stats },
+  });
+  return { contentKey, videoKey, audioKey, videoSegments: indexVideoIntervals(node.project, index, shared) };
 }
 
 export async function renderModuleContentKey(
@@ -126,72 +104,9 @@ export async function renderModuleContentKey(
   onDiagnostic?: RenderOptions["onDiagnostic"],
   fastRender = false,
   fastRenderSpeed?: number,
+  fastRenderParallel = 1,
 ): Promise<string> {
-  const diagnosticTarget = {
-    ...(onDiagnostic === undefined ? {} : { onDiagnostic }),
-  };
-  const hash = createHash("sha256");
-  hash.update(cacheSchema(node));
-  hash.update(RENDERER_VERSION);
-  if (fastRender) hash.update(fastRenderProfile(fastRenderSpeed).hash);
-  hash.update(node.project.sourceFingerprint ?? "");
-  hash.update(JSON.stringify({
-    canvas: node.project.canvas,
-    audioSampleRate: node.project.metadata.audioSampleRate,
-    totalFrames: node.project.totalFrames,
-    ...(node.kind === "template"
-      ? {
-          parameterContract: node.parameterContract,
-          bindings: Object.fromEntries(
-            Object.entries(node.bindings).sort(([left], [right]) =>
-              left.localeCompare(right)
-            ),
-          ),
-        }
-      : {}),
-  }));
-  const dependencies = await collectProjectDependencies(
-    node.project,
-  );
-  emitDiagnostic(diagnosticTarget, {
-    phase: "preparing",
-    scope: `module/${node.kind}/${node.id}/hash`,
-    status: "info",
-    message: `发现 ${dependencies.length} 个内容哈希依赖`,
-    details: { dependencies: dependencies.length, childUnits: childUnits.size },
-  });
-  const reportEvery = Math.max(1, Math.ceil(dependencies.length / 20));
-  for (let index = 0; index < dependencies.length; index++) {
-    const path = dependencies[index];
-    if (path === undefined) continue;
-    hash.update(relative(node.project.rootProjectDir, path));
-    hash.update(new Uint8Array(await Bun.file(path).arrayBuffer()));
-    if (
-      index === 0 ||
-      index === dependencies.length - 1 ||
-      (index + 1) % reportEvery === 0
-    ) {
-      emitDiagnostic(diagnosticTarget, {
-        phase: "preparing",
-        scope: `module/${node.kind}/${node.id}/hash`,
-        status: "progress",
-        message: `内容哈希 ${index + 1}/${dependencies.length}`,
-        details: {
-          current: index + 1,
-          total: dependencies.length,
-          path: relative(node.project.rootProjectDir, path),
-        },
-      });
-    }
-  }
-  for (const [id, unit] of [...childUnits].sort(([left], [right]) =>
-    left.localeCompare(right)
-  )) {
-    hash.update(id);
-    hash.update(unit.moduleKind);
-    hash.update(unit.unitKey);
-  }
-  return hash.digest("hex");
+  return (await moduleContentKeys(node, childUnits, onDiagnostic, fastRender, fastRenderSpeed, undefined, undefined, undefined, fastRenderParallel)).contentKey;
 }
 
 export function sceneContentKey(scene: SceneNode): Promise<string> {
@@ -233,7 +148,7 @@ async function quarantineModuleCache(
   directory: string,
   reason: string,
   node: RenderModuleNode,
-  options: PrepareRenderModuleOptions,
+  options: ModuleOptions,
 ): Promise<void> {
   if (!existsSync(directory)) return;
   const quarantine = `${directory}.corrupt-${crypto.randomUUID()}`;
@@ -258,7 +173,7 @@ async function readModuleCache(input: {
   node: RenderModuleNode;
   contentKey: string;
   unitKey?: string;
-  options: PrepareRenderModuleOptions;
+  options: ModuleOptions;
 }): Promise<string | undefined> {
   if (!existsSync(input.directory)) return undefined;
   try {
@@ -279,7 +194,9 @@ async function readModuleCache(input: {
       (file.size as number) < 0
     ) throw new Error("manifest 媒体文件记录无效");
     const path = join(input.directory, input.filename);
-    const actual = await fileSha256(path);
+    const actual = input.options.integrityIndex === undefined ? await fileSha256(path) : {
+      size: (await stat(path)).size, sha256: await input.options.integrityIndex.file(path),
+    };
     if (actual.sha256 !== file.sha256 || actual.size !== file.size) {
       throw new Error("媒体文件哈希校验失败");
     }
@@ -301,8 +218,9 @@ async function writeModuleCacheManifest(input: {
   node: RenderModuleNode;
   contentKey: string;
   unitKey?: string;
-}): Promise<void> {
+}): Promise<{ size: number; sha256: string }> {
   const path = join(input.directory, input.filename);
+  const digest = await fileSha256(path);
   await Bun.write(join(input.directory, "manifest.json"), `${JSON.stringify({
     schema: cacheSchema(input.node),
     rendererVersion: RENDERER_VERSION,
@@ -314,16 +232,18 @@ async function writeModuleCacheManifest(input: {
       : input.node.durationFrames,
     moduleKind: input.node.kind,
     ...(input.node.kind === "template" ? { bindings: input.node.bindings } : {}),
-    file: { path: input.filename, ...(await fileSha256(path)) },
+    file: { path: input.filename, ...digest },
     createdAt: new Date().toISOString(),
-  }, null, 2)}\n`);
+  })}\n`);
+  return digest;
 }
 
 async function renderRawModule(
   node: RenderModuleNode,
   contentKey: string,
-  options: PrepareRenderModuleOptions,
+  options: ModuleOptions,
   childUnits: ReadonlyMap<string, RenderModuleUnit>,
+  digester: VisualContentDigester,
 ): Promise<string> {
   const cacheDirectory = join(
     node.project.rootProjectDir,
@@ -339,6 +259,7 @@ async function renderRawModule(
     options,
   });
   if (cachedOutput !== undefined) {
+    await digester.assertUnchanged();
     emitDiagnostic(options, {
       phase: "preparing",
       scope: `module/${node.kind}/${node.id}/raw`,
@@ -373,6 +294,7 @@ async function renderRawModule(
   try {
     const prepared = await prepareGeneratedVisuals(node.project, {
       fastRender: options.fastRender ?? false,
+      ...(options.fastRenderParallel === undefined ? {} : { fastRenderParallel: options.fastRenderParallel }),
       ...(options.fastRenderSpeed === undefined ? {} : { fastRenderSpeed: options.fastRenderSpeed }),
       temporaryDirectory: workingDirectory,
       ...(options.ffmpegPath === undefined ? {} : { ffmpegPath: options.ffmpegPath }),
@@ -388,7 +310,7 @@ async function renderRawModule(
         : { onDiagnostic: options.onDiagnostic }),
       ...(options.signal === undefined ? {} : { signal: options.signal }),
     });
-    await executeFfmpegPlan(
+    await executeCompositionRender(
       node.project,
       prepared,
       candidate,
@@ -397,6 +319,7 @@ async function renderRawModule(
         output: candidate,
         ...(options.ffmpegThreads === undefined ? {} : { ffmpegThreads: options.ffmpegThreads }),
         fastRender: options.fastRender ?? false,
+        ...(options.fastRenderParallel === undefined ? {} : { fastRenderParallel: options.fastRenderParallel }),
         ...(options.fastRenderSpeed === undefined ? {} : { fastRenderSpeed: options.fastRenderSpeed }),
         overwrite: true,
         ...(options.ffmpegPath === undefined ? {} : { ffmpegPath: options.ffmpegPath }),
@@ -408,7 +331,8 @@ async function renderRawModule(
       childUnits,
       "module",
     );
-    await writeModuleCacheManifest({
+    await digester.assertUnchanged();
+    const digest = await writeModuleCacheManifest({
       directory: staging,
       filename: "raw.mov",
       node,
@@ -428,6 +352,7 @@ async function renderRawModule(
       if (existsSync(cacheDirectory)) throw error;
       await rename(staging, cacheDirectory);
     }
+    await deduplicateCacheFile(join(node.project.rootProjectDir, ".render-cache"), output, digest);
     return output;
   } finally {
     await rm(staging, { recursive: true, force: true }).catch(() => {});
@@ -472,13 +397,12 @@ async function deriveRenderModuleUnit(
   rawPath: string,
   contentKey: string,
   unitKey: string,
-  options: PrepareRenderModuleOptions,
+  options: ModuleOptions,
 ): Promise<string> {
   if (
     node.inFrame === 0 &&
     node.outFrame === node.rawDurationFrames &&
-    node.durationFrames === node.rawDurationFrames &&
-    node.overflow === "error"
+    node.durationFrames === node.rawDurationFrames
   ) return rawPath;
   const cacheDirectory = join(
     node.project.rootProjectDir,
@@ -512,7 +436,8 @@ async function deriveRenderModuleUnit(
   const candidate = join(staging, "unit.mov");
   try {
   const filters = derivedFilters(node);
-  const process = Bun.spawn([
+  const [exitCode, stderr] = await withEncoder(options.signal, async () => {
+  const process = await spawnRenderProcess([
     options.ffmpegPath ?? "ffmpeg",
     "-hide_banner",
     "-loglevel",
@@ -549,7 +474,7 @@ async function deriveRenderModuleUnit(
     message: "已启动模块截取/overflow FFmpeg",
     details: { pid: process.pid, frames: node.durationFrames, candidate },
   });
-  const [exitCode, stderr] = await traceOperation(
+  return traceOperation(
     options,
     {
       phase: "preparing",
@@ -562,6 +487,7 @@ async function deriveRenderModuleUnit(
       new Response(process.stderr).text(),
     ]),
   );
+  });
   if (exitCode !== 0) {
     await rm(staging, { recursive: true, force: true }).catch(() => {});
     fail("RENDER_MODULE_UNIT_FAILED", `${node.kind} "${node.id}" 截取或 overflow 处理失败`, {
@@ -570,7 +496,7 @@ async function deriveRenderModuleUnit(
       stderr: stderr.trim().slice(-12_000),
     });
   }
-  await writeModuleCacheManifest({
+  const digest = await writeModuleCacheManifest({
     directory: staging,
     filename: "unit.mov",
     node,
@@ -595,7 +521,9 @@ async function deriveRenderModuleUnit(
     if (existsSync(unitDirectory)) throw error;
     await rename(staging, unitDirectory);
   }
-  return join(unitDirectory, "unit.mov");
+  const output = join(unitDirectory, "unit.mov");
+  await deduplicateCacheFile(join(node.project.rootProjectDir, ".render-cache"), output, digest);
+  return output;
   } finally {
     await rm(staging, { recursive: true, force: true }).catch(() => {});
   }
@@ -605,11 +533,13 @@ interface PrepareState {
   rawPromises: Map<string, Promise<string>>;
   unitPromises: Map<string, Promise<RenderModuleUnit>>;
   projectPromises: WeakMap<ResolvedProject, Promise<Map<string, RenderModuleUnit>>>;
+  digesters: Map<string, VisualContentDigester>;
+  toolIdentity: string;
 }
 
 async function prepareProjectRenderModuleUnits(
   project: ResolvedProject,
-  options: PrepareRenderModuleOptions,
+  options: ModuleOptions,
   state: PrepareState,
 ): Promise<Map<string, RenderModuleUnit>> {
   const cached = state.projectPromises.get(project);
@@ -619,8 +549,11 @@ async function prepareProjectRenderModuleUnits(
     const nodes: RenderModuleNode[] = [
       ...project.sceneNodes,
       ...project.templateNodes,
-    ].sort((left, right) => left.declarationOrder - right.declarationOrder);
-    for (const node of nodes) {
+    ].filter((node) => node.enabled).sort((left, right) => left.declarationOrder - right.declarationOrder);
+    const parentOptions = options;
+    await runRenderPool(nodes.length, options.fastRenderParallel ?? 1, async (index, _worker, signal) => {
+      const node = nodes[index]!;
+      const options = { ...parentOptions, signal };
       if (options.signal?.aborted) fail("RENDER_CANCELLED", "渲染已取消");
       const unit = await traceOperation(
         options,
@@ -642,15 +575,21 @@ async function prepareProjectRenderModuleUnits(
             options,
             state,
           );
-          const contentKey = await traceOperation(
+          let digester = state.digesters.get(node.project.rootProjectDir);
+          if (digester === undefined) {
+            digester = new VisualContentDigester(node.project.rootProjectDir, node.project.sourcePath !== undefined);
+            state.digesters.set(node.project.rootProjectDir, digester);
+          }
+          const keys = await traceOperation(
             options,
             {
               phase: "preparing",
               scope: `module/${node.kind}/${node.id}/hash`,
               message: "计算模块内容哈希",
             },
-            () => renderModuleContentKey(node, childUnits, options.onDiagnostic, options.fastRender, options.fastRenderSpeed),
+            () => moduleContentKeys(node, childUnits, options.onDiagnostic, options.fastRender, options.fastRenderSpeed, digester, state.toolIdentity, options.ffmpegThreads, options.fastRenderParallel),
           );
+          const { contentKey } = keys;
           const unitKey = unitKeyFor(node, contentKey);
           const unitIdentity = `${node.kind}\0${unitKey}`;
           let unitPromise = state.unitPromises.get(unitIdentity);
@@ -659,7 +598,7 @@ async function prepareProjectRenderModuleUnits(
               const rawIdentity = `${node.kind}\0${contentKey}`;
               let rawPromise = state.rawPromises.get(rawIdentity);
               if (rawPromise === undefined) {
-                rawPromise = renderRawModule(node, contentKey, options, childUnits);
+                rawPromise = renderRawModule(node, contentKey, options, childUnits, digester);
                 state.rawPromises.set(rawIdentity, rawPromise);
               } else {
                 emitDiagnostic(options, {
@@ -684,6 +623,9 @@ async function prepareProjectRenderModuleUnits(
                 path,
                 contentKey,
                 unitKey,
+                videoKey: unitKeyFor(node, keys.videoKey),
+                audioKey: unitKeyFor(node, keys.audioKey),
+                videoSegments: deriveVideoSegments(node, keys.videoSegments),
               };
             })();
             state.unitPromises.set(unitIdentity, unitPromise);
@@ -706,7 +648,7 @@ async function prepareProjectRenderModuleUnits(
         totalFrames: project.totalFrames,
         message: `已准备 ${node.kind === "scene" ? "Scene" : "Template"} ${node.id}`,
       });
-    }
+    }, options.signal);
     return result;
   })();
   state.projectPromises.set(project, promise);
@@ -722,12 +664,18 @@ export async function prepareRenderModuleUnits(
     options.fastRenderSpeed ?? options.timelineRuntime?.fastRenderSpeed,
     fastRender ? process.env.FAST_RENDER_SPEED : "",
   );
-  options = { ...options, fastRender, fastRenderSpeed };
-  return prepareProjectRenderModuleUnits(project, options, {
+  const fastRenderParallel = resolveFastRenderParallel(options.fastRenderParallel ?? options.timelineRuntime?.fastRenderParallel);
+  options = { ...options, fastRender, fastRenderSpeed, fastRenderParallel };
+  return withRenderConcurrency(fastRenderParallel, async () => prepareProjectRenderModuleUnits(project, {
+    ...options, integrityIndex: new ContentIndex(project.rootProjectDir, project.sourcePath !== undefined),
+  }, {
     rawPromises: new Map(),
     unitPromises: new Map(),
     projectPromises: new WeakMap(),
-  });
+    digesters: new Map(),
+    toolIdentity: project.sceneNodes.length + project.templateNodes.length === 0 ? "ffmpeg"
+      : await ffmpegIdentity(options.ffmpegPath ?? "ffmpeg", options.signal),
+  }), options);
 }
 
 export async function prepareSceneUnits(

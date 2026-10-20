@@ -1,3 +1,4 @@
+import { spawnRenderProcess } from "@fourier-video/core/timeline";
 import { afterEach, describe, expect, test } from "bun:test";
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -19,7 +20,7 @@ suite("Project TSX preview", () => {
     temporaryDirectories.push(directory);
     await mkdir(join(directory, "assets"), { recursive: true });
     const source = join(directory, "assets", "red.png");
-    const fixture = Bun.spawn([
+    const fixture = await spawnRenderProcess([
       "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
       "-f", "lavfi", "-i", "color=c=red:s=32x24", "-frames:v", "1", source,
     ], { stdout: "ignore", stderr: "pipe" });

@@ -95,6 +95,16 @@ export default defineProject(
     expect(await response.json()).toMatchObject({ error: { code: "INVALID_REQUEST" } });
   });
 
+  test("并发渲染请求在入队前拒绝非正整数", async () => {
+    for (const fastRenderParallel of [0, -1, 1.5, Number.MAX_SAFE_INTEGER + 1, "4"]) {
+      const response = await handleRequest(new Request("http://local/v1/render", {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ project: join(directory, "main.tsx"), fastRenderParallel }),
+      }));
+      expect(response.status).toBe(400);
+    }
+  });
+
   test("远程监听缺少 TLS/token/roots 时在 bind 前 fail closed", () => {
     expect(() => startServer({ hostname: "0.0.0.0", port: 0 })).toThrow(
       "非 loopback Server 必须配置",

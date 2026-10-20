@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { artifactHost, componentFixture } from "./test-host.ts";
 import { SampleClock } from "../src/time.ts";
 import { Resvg } from "@resvg/resvg-js";
+import { captureParallelFrames } from "../src/fast-render.ts";
 
 const describeDom = Bun.env.RUN_DOM_TESTS === "1" && Bun.env.RUN_FFMPEG_TESTS === "1" ? describe : describe.skip;
 const clock = new SampleClock(60);
@@ -18,6 +19,31 @@ const compile = () => artifactHost.compileVisualArtifact({
 });
 
 describeDom("FAST_RENDER continuous capture", () => {
+  test("并行捕获覆盖全部帧，分片首尾保持绝对时间和透明度", async () => {
+    const artifact = await compile();
+    const runtime = artifactHost.createTimelineRuntime({ fastRender: true, fastRenderParallel: 3 });
+    const instances = [];
+    try {
+      for (let i = 0; i < Math.min(3, runtime.maximumDomPages); i++) instances.push(await runtime.open(artifact));
+      const frames = new Map<number, Uint8Array>();
+      const stats = await captureParallelFrames(instances, 3, { frameCount: 120,
+        onFrame: async (frame, png) => {
+          expect(frames.has(frame)).toBe(false);
+          frames.set(frame, png);
+        } });
+      expect(frames.size).toBe(120);
+      expect(stats.capturedFrames + stats.repeatedFrames).toBe(120);
+      for (const frame of [0, 39, 40, 79, 80, 119]) {
+        const exact = await instances[0]!.sample({ time: clock.frameStart(frame) });
+        const actual = await pixels(frames.get(frame)!);
+        expect(actual).toEqual(await pixels(exact.png));
+        expect(actual[3]).toBe(0);
+      }
+    } finally {
+      await Promise.allSettled(instances.map((instance) => instance.close()));
+      await runtime.close();
+    }
+  }, 30_000);
   test("keeps ordered CFR frames, changing pixels, transparent corners and exact endpoints", async () => {
     const artifact = await compile();
     const runtime = artifactHost.createTimelineRuntime({ fastRender: true, maximumDomPages: 1 });

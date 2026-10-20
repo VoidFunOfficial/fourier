@@ -465,3 +465,7 @@ bun run prepack
 ### 字幕配音
 
 `Subtitle` 支持 `record={true}`：在改造后的 Fourier Cut / OpenCut 的 Captions 面板录音或导入配音，音频绑定到字幕并自动更新时长与后续时间线。默认关闭；缺少配音时警告并继续静音合成。字段、占位时长和保存行为见 [API 文档](docs/API.md#字幕录音与导入配音)。
+
+### Subtitle recording packages
+
+Set `recordingPackage="audio/voice.subtitle-record.zip"` on the root `Project` to apply a complete narration package. The renderer exports recording tasks with `fourier record-export` and accepts packages with `fourier render --recording-package` or as the direct render input. See [subtitle-record ZIP v2 and the Android recorder](../docs/subtitle-record-v1.md).

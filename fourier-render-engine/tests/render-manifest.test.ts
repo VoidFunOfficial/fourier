@@ -50,7 +50,7 @@ describe("render manifest", () => {
       sdk: { version: "1.2.0", abiVersion: SDK_ABI_VERSION },
       playwright: { version: "1.62.0" },
       chromium: { version: "151.0.7922.34", revision: "1234" },
-      profiles: [{ runtimeRevision: "6" }],
+      profiles: [{ runtimeRevision: "7" }],
       project: {
         id: "manifest-test",
         totalFrames: 3,
@@ -63,7 +63,7 @@ describe("render manifest", () => {
     expect(await Bun.file(result.manifestPath).exists()).toBe(true);
     const fast = await writeRenderManifest({ output, projectId: "manifest-test", totalFrames: 3, fps: 30,
       executionRevision: PROJECT_EXECUTION_REVISION, sourceFingerprint: "project-fingerprint-1",
-      artifacts: [], fastRender: true, fastRenderSpeed: 8 });
-    expect(fast.manifest).toMatchObject({ renderMode: "fast", fastRenderSpeed: 8 });
+      artifacts: [], fastRender: true, fastRenderSpeed: 8, fastRenderParallel: 3 });
+    expect(fast.manifest).toMatchObject({ renderMode: "fast", fastRenderSpeed: 8, fastRenderParallel: 3 });
   });
 });

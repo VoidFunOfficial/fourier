@@ -1,7 +1,9 @@
-import { createHash, randomUUID } from "node:crypto";
-import { createReadStream, existsSync } from "node:fs";
-import { mkdir, readdir, rename, rm } from "node:fs/promises";
+import { randomUUID } from "node:crypto";
+import { existsSync } from "node:fs";
+import { mkdir, readdir, rename, rm, stat } from "node:fs/promises";
 import { dirname, join, relative, resolve, sep } from "node:path";
+import { ContentIndex, hashFile as sha256 } from "./content-index.ts";
+import { deduplicateCacheFile } from "./cache-storage.ts";
 import { isSupportedSdkAbiVersion } from "./artifact-protocol.ts";
 import { emitDiagnostic, type DiagnosticTarget } from "./render-diagnostics.ts";
 import type {
@@ -10,7 +12,7 @@ import type {
 } from "./visual-renderer.ts";
 import type { TimelineVideoSurface } from "./visual-timeline-runtime.ts";
 
-export const VISUAL_CACHE_SCHEMA = "fourier-visual-cache-v1" as const;
+export const VISUAL_CACHE_SCHEMA = "fourier-visual-cache-v2" as const;
 
 interface CachedFile {
   readonly path: string;
@@ -33,30 +35,6 @@ interface VisualCacheManifest {
     readonly maskPath: string;
   };
   readonly files: readonly CachedFile[];
-}
-
-function stableValue(value: unknown): string {
-  if (value === undefined) return "undefined";
-  if (value === null || typeof value !== "object") {
-    if (typeof value === "bigint") return `${value}n`;
-    return JSON.stringify(value);
-  }
-  if (Array.isArray(value)) return `[${value.map(stableValue).join(",")}]`;
-  return `{${Object.entries(value as Record<string, unknown>)
-    .sort(([left], [right]) => left.localeCompare(right))
-    .map(([key, entry]) => `${JSON.stringify(key)}:${stableValue(entry)}`)
-    .join(",")}}`;
-}
-
-async function sha256(path: string): Promise<{ size: number; sha256: string }> {
-  const hash = createHash("sha256");
-  let size = 0;
-  for await (const chunk of createReadStream(path)) {
-    const bytes = chunk as Buffer;
-    size += bytes.byteLength;
-    hash.update(bytes);
-  }
-  return { size, sha256: hash.digest("hex") };
 }
 
 function safeRelative(root: string, path: string): string {
@@ -151,34 +129,20 @@ function isManifest(value: unknown, key: string): value is VisualCacheManifest {
     ));
 }
 
-export class VisualContentDigester {
-  readonly #projectRoot: string;
-  readonly #files = new Map<string, Promise<string>>();
+export class VisualContentDigester extends ContentIndex {
+  readonly #dependencies = new Map<string, Promise<string[]>>();
 
-  constructor(projectRoot: string) {
-    this.#projectRoot = resolve(projectRoot);
-  }
-
-  async file(path: string): Promise<string> {
-    const absolute = resolve(path);
-    let pending = this.#files.get(absolute);
+  dependencies(key: string, collect: () => Promise<string[]>): Promise<string[]> {
+    let pending = this.#dependencies.get(key);
     if (pending === undefined) {
-      pending = sha256(absolute).then((result) => result.sha256);
-      this.#files.set(absolute, pending);
+      pending = collect().catch((error) => { this.#dependencies.delete(key); throw error; });
+      this.#dependencies.set(key, pending);
     }
     return pending;
   }
 
-  async digest(input: unknown, files: readonly string[] = []): Promise<string> {
-    const hash = createHash("sha256");
-    hash.update(VISUAL_CACHE_SCHEMA);
-    hash.update(stableValue(input));
-    for (const path of [...new Set(files.map((file) => resolve(file)))].sort()) {
-      const logicalPath = relative(this.#projectRoot, path);
-      hash.update(logicalPath);
-      hash.update(await this.file(path));
-    }
-    return hash.digest("hex");
+  override digest(input: unknown, files: readonly string[] = []): Promise<string> {
+    return super.digest({ schema: VISUAL_CACHE_SCHEMA, input }, files);
   }
 }
 
@@ -186,6 +150,8 @@ export class VisualCache {
   readonly #root: string;
   readonly #diagnostics: DiagnosticTarget;
   readonly #persistent: boolean;
+  readonly #integrity: ContentIndex;
+  readonly #cacheRoot: string;
 
   constructor(
     projectRoot: string,
@@ -193,9 +159,11 @@ export class VisualCache {
     persistent = true,
     namespace = "",
   ) {
-    this.#root = join(resolve(projectRoot), ".render-cache", "visuals", "v1", namespace);
+    this.#root = join(resolve(projectRoot), ".render-cache", "visuals", "v2", namespace);
+    this.#cacheRoot = join(resolve(projectRoot), ".render-cache");
     this.#diagnostics = diagnostics;
     this.#persistent = persistent;
+    this.#integrity = new ContentIndex(projectRoot, persistent);
   }
 
   entryPath(key: string): string {
@@ -226,7 +194,7 @@ export class VisualCache {
     });
   }
 
-  async load(key: string, reportHit = true): Promise<PreparedVisual | undefined> {
+  async load(key: string, reportHit = true, nodeId?: string): Promise<PreparedVisual | undefined> {
     if (!this.#persistent) return undefined;
     const entry = this.entryPath(key);
     const manifestPath = join(entry, "manifest.json");
@@ -250,7 +218,7 @@ export class VisualCache {
         ) throw new Error("manifest 文件记录无效");
         const path = join(entry, file.path);
         if (safeRelative(entry, path) !== file.path) throw new Error("manifest 文件路径越界");
-        const actual = await sha256(path);
+        const actual = { size: (await stat(path)).size, sha256: await this.#integrity.file(path) };
         if (actual.size !== file.size || actual.sha256 !== file.sha256) {
           throw new Error(`缓存文件校验失败: ${file.path}`);
         }
@@ -277,7 +245,7 @@ export class VisualCache {
         }
       }
       const visual: PreparedVisual = {
-        nodeId: manifest.nodeId,
+        nodeId: nodeId ?? manifest.nodeId,
         type: manifest.type,
         path,
         width: manifest.width,
@@ -298,9 +266,9 @@ export class VisualCache {
       if (reportHit) {
         emitDiagnostic(this.#diagnostics, {
           phase: "preparing",
-          scope: `visual-cache/${manifest.nodeId}`,
+          scope: `visual-cache/${nodeId ?? manifest.nodeId}`,
           status: "cache-hit",
-          message: `复用视觉缓存 ${manifest.nodeId}`,
+          message: `复用视觉缓存 ${nodeId ?? manifest.nodeId}`,
           details: { key, entry, frames: manifest.frameCount },
         });
       }
@@ -356,20 +324,21 @@ export class VisualCache {
           }),
       files,
     };
-    await Bun.write(join(staging, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
+    await Bun.write(join(staging, "manifest.json"), `${JSON.stringify(manifest)}\n`);
     const destination = this.entryPath(input.key);
     await mkdir(dirname(destination), { recursive: true });
     try {
       await rename(staging, destination);
     } catch (error) {
-      const winner = await this.load(input.key);
+      const winner = await this.load(input.key, true, input.visual.nodeId);
       if (winner !== undefined) {
         await rm(staging, { recursive: true, force: true }).catch(() => {});
         return winner;
       }
       throw error;
     }
-    const committed = await this.load(input.key, false);
+    for (const file of files) await deduplicateCacheFile(this.#cacheRoot, join(destination, file.path), file);
+    const committed = await this.load(input.key, false, input.visual.nodeId);
     if (committed === undefined) throw new Error(`视觉缓存提交后校验失败: ${input.key}`);
     emitDiagnostic(this.#diagnostics, {
       phase: "preparing",

@@ -20,6 +20,16 @@ function cdpMock(
 }
 
 describe("Chromium compositor capture", () => {
+  test("显式并行导出移除 Linux 单进程限制，快速模式解除固定刷新率限制", () => {
+    for (const fast of [false, true]) {
+      const options = chromiumLaunchOptions("linux", "single-process", fast, true);
+      expect(options.args).not.toContain("--single-process");
+      expect(options.args).not.toContain("--renderer-process-limit=1");
+      expect(options.args).not.toContain("--disable-threaded-animation");
+      expect(options.args).toContain("--disable-dev-shm-usage");
+    }
+    expect(chromiumLaunchOptions("darwin", "single-process", true, true).args).toContain("--disable-frame-rate-limit");
+  });
   test("macOS 使用无窗口 Chromium，并保留 page capture 参数", () => {
     const options = chromiumLaunchOptions("darwin");
     expect(options.headless).toBe(true);

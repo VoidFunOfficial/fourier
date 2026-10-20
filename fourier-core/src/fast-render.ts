@@ -1,7 +1,17 @@
 import type { CDPSession, Page } from "playwright";
 import { CoreError, fail } from "./errors.ts";
+import { runRenderPool } from "./render-pool.ts";
 
 export const FAST_RENDER_PLAYBACK_RATE = 4;
+
+/** Parallel export is independent of the accelerated capture switch. */
+export function resolveFastRenderParallel(requested?: number, environment = process.env["FAST_RENDER-PARA"]): number {
+  const value = requested ?? (environment?.trim() ? Number(environment) : 1);
+  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 1) {
+    fail("INVALID_RENDER_OPTION", "FAST_RENDER-PARA / fastRenderParallel 必须是正整数");
+  }
+  return value;
+}
 
 export function resolveFastRenderSpeed(requested?: number, environment = process.env.FAST_RENDER_SPEED): number {
   const value = requested ?? (environment === undefined || environment.trim() === ""
@@ -25,6 +35,8 @@ export function resolveFastRender(requested?: boolean, environment = process.env
 }
 
 export interface FastCaptureRequest {
+  /** Absolute first frame; callbacks also receive absolute frame indices. */
+  readonly startFrame?: number;
   readonly frameCount: number;
   readonly signal?: AbortSignal;
   /** Ordered CFR frames; missed compositor frames hold the preceding image. */
@@ -34,6 +46,38 @@ export interface FastCaptureRequest {
 export interface FastCaptureResult {
   readonly capturedFrames: number;
   readonly repeatedFrames: number;
+}
+
+/** Fixed absolute shards; callbacks from different pages may arrive out of order. */
+export async function captureParallelFrames(
+  instances: readonly { readonly captureFrames?: (request: FastCaptureRequest) => Promise<FastCaptureResult> }[],
+  parallelism: number,
+  request: FastCaptureRequest,
+): Promise<FastCaptureResult> {
+  const start = request.startFrame ?? 0;
+  if (!Number.isSafeInteger(request.frameCount) || request.frameCount < 1 ||
+      !Number.isSafeInteger(start) || start < 0 || !Number.isSafeInteger(start + request.frameCount)) {
+    fail("INVALID_RENDER_OPTION", "连续捕获必须提供有效的整数帧范围");
+  }
+  const count = Math.min(request.frameCount, resolveFastRenderParallel(parallelism, ""));
+  if (instances.length === 0) fail("INVALID_RENDER_OPTION", "连续捕获至少需要一个 DOM page");
+  const size = Math.floor(request.frameCount / count);
+  const remainder = request.frameCount % count;
+  let capturedFrames = 0;
+  let repeatedFrames = 0;
+  await runRenderPool(count, instances.length, async (index, worker, signal) => {
+    const capture = instances[worker]?.captureFrames;
+    if (capture === undefined) fail("INVALID_RENDER_OPTION", "当前 artifact 不支持连续捕获");
+    const result = await capture({
+      startFrame: start + index * size + Math.min(index, remainder),
+      frameCount: size + (index < remainder ? 1 : 0),
+      signal,
+      onFrame: request.onFrame,
+    });
+    capturedFrames += result.capturedFrames;
+    repeatedFrames += result.repeatedFrames;
+  }, request.signal);
+  return { capturedFrames, repeatedFrames };
 }
 
 export async function captureFastViewport(cdp: CDPSession): Promise<{ data: string }> {
@@ -53,9 +97,10 @@ export async function captureFastSequence(
   playbackRate: number,
   request: FastCaptureRequest,
 ): Promise<FastCaptureResult> {
-  const { frameCount, signal, onFrame } = request;
-  if (!Number.isSafeInteger(frameCount) || frameCount < 1) {
-    fail("INVALID_RENDER_OPTION", "FAST_RENDER frameCount 必须是正整数");
+  const { frameCount, startFrame = 0, signal, onFrame } = request;
+  if (!Number.isSafeInteger(frameCount) || frameCount < 1 ||
+      !Number.isSafeInteger(startFrame) || startFrame < 0 || !Number.isSafeInteger(startFrame + frameCount)) {
+    fail("INVALID_RENDER_OPTION", "FAST_RENDER frameCount 必须是正整数，startFrame 必须是非负整数且范围不能溢出");
   }
   const cancelled = () => {
     if (signal?.aborted) fail("RENDER_CANCELLED", "FAST_RENDER 已取消");
@@ -72,9 +117,10 @@ export async function captureFastSequence(
     { method, argument },
   );
   await bounded("activate page", page.bringToFront());
-  await bounded("initialize frame", call("setTimeFast", 0));
+  const startMilliseconds = startFrame / fps * 1000;
+  await bounded("initialize frame", call("setTimeFast", startMilliseconds));
   let previous: Uint8Array = Buffer.from((await bounded("first screenshot", captureFastViewport(cdp))).data, "base64");
-  await onFrame(0, previous);
+  await onFrame(startFrame, previous);
   cancelled();
   if (frameCount === 1) return { capturedFrames: 1, repeatedFrames: 0 };
 
@@ -95,15 +141,15 @@ export async function captureFastSequence(
         if (next.frame < cursor) continue;
         while (cursor < next.frame) {
           cancelled();
-          await onFrame(cursor++, previous);
+          await onFrame(startFrame + cursor++, previous);
           repeatedFrames++;
         }
         cancelled();
-        await onFrame(cursor++, next.png);
+        await onFrame(startFrame + cursor++, next.png);
         previous = next.png;
         capturedFrames++;
       }
-    })().catch((error) => { streamError = error; }).finally(() => { draining = undefined; });
+    })().catch((error) => { streamError = error; rejectAbort(error); }).finally(() => { draining = undefined; });
   };
   const listener = (event: {
     data: string;
@@ -111,7 +157,7 @@ export async function captureFastSequence(
     metadata: { timestamp?: number };
   }) => {
     const acknowledge = () => cdp.send("Page.screencastFrameAck", { sessionId: event.sessionId })
-      .catch((error) => { if (accepting) streamError = error; });
+      .catch((error) => { if (accepting) { streamError = error; rejectAbort(error); } });
     if (!accepting || startedAt === undefined || streamError !== undefined) {
       void acknowledge();
       return;
@@ -119,6 +165,7 @@ export async function captureFastSequence(
     const timestamp = event.metadata.timestamp;
     if (timestamp === undefined || !Number.isFinite(timestamp)) {
       streamError = new CoreError("FAST_RENDER_TIMESTAMP_MISSING", "连续捕获缺少帧时间戳");
+      rejectAbort(streamError);
       void acknowledge();
       return;
     }
@@ -145,6 +192,7 @@ export async function captureFastSequence(
     await bounded("start screencast", cdp.send("Page.startScreencast", { format: "png", everyNthFrame: 1 }));
     const durationMilliseconds = (frameCount - 1) / fps * 1000;
     const started = await bounded("start clock", call("startFast", {
+      startMilliseconds,
       durationMilliseconds,
       playbackRate,
     })) as { startedAt: number };
@@ -161,15 +209,15 @@ export async function captureFastSequence(
     if (streamError !== undefined) throw streamError;
     cancelled();
     // Endpoints are exact even when intermediate compositor frames were dropped.
-    await bounded("last frame", call("setTimeFast", durationMilliseconds));
+    await bounded("last frame", call("setTimeFast", (startFrame + frameCount - 1) / fps * 1000));
     const last = Buffer.from((await bounded("last screenshot", captureFastViewport(cdp))).data, "base64");
     while (cursor < frameCount - 1) {
       cancelled();
-      await onFrame(cursor++, previous);
+      await onFrame(startFrame + cursor++, previous);
       repeatedFrames++;
     }
     cancelled();
-    await onFrame(frameCount - 1, last);
+    await onFrame(startFrame + frameCount - 1, last);
     return { capturedFrames: capturedFrames + 1, repeatedFrames };
   } finally {
     accepting = false;

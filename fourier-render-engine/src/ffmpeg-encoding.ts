@@ -1,3 +1,4 @@
+import { spawnRenderProcess } from "@fourier-video/core/timeline";
 import { fail } from "./errors.ts";
 import type { RenderOptions, VideoEncoder } from "./types.ts";
 
@@ -71,7 +72,7 @@ export async function probeVideoToolbox(ffmpegPath: string): Promise<{ available
   if (existing !== undefined) return existing;
   const pending = (async () => {
     try {
-      const child = Bun.spawn([
+      const child = await spawnRenderProcess([
         ffmpegPath, "-v", "error", "-f", "lavfi", "-i", "color=black:s=64x64:r=1",
         "-frames:v", "1", "-c:v", "h264_videotoolbox", "-q:v", "75",
         "-allow_sw", "0", "-prio_speed", "1", "-f", "null", "-",

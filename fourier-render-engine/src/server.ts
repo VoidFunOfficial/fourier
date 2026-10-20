@@ -66,6 +66,7 @@ interface RenderRequest {
   frameConcurrency?: number;
   fastRender?: boolean;
   fastRenderSpeed?: number;
+  fastRenderParallel?: number;
   validateMedia?: boolean;
 }
 
@@ -334,6 +335,7 @@ async function runSupervisedJob(
       FOURIER_SECURE_EXECUTION: process.env.FOURIER_SECURE_EXECUTION ?? "1",
       FAST_RENDER: process.env.FAST_RENDER ?? "0",
       FAST_RENDER_SPEED: process.env.FAST_RENDER_SPEED ?? "4",
+      "FAST_RENDER-PARA": process.env["FAST_RENDER-PARA"] ?? "1",
       FOURIER_VIDEO_ENCODER: process.env.FOURIER_VIDEO_ENCODER ?? "libx264",
       ...(process.env.FOURIER_FFMPEG_THREADS === undefined ? {} : { FOURIER_FFMPEG_THREADS: process.env.FOURIER_FFMPEG_THREADS }),
     },
@@ -494,7 +496,7 @@ export function createRequestHandler(options: ServerOptions = {}): (request: Req
 
       if (request.method === "POST" && url.pathname === "/v1/render") {
         const body = await readJsonObject(request, limits.bodyBytes);
-        onlyFields(body, ["project", "output", "overwrite", "crf", "preset", "videoEncoder", "videoQuality", "ffmpegThreads", "frameConcurrency", "fastRender", "fastRenderSpeed", "validateMedia"]);
+        onlyFields(body, ["project", "output", "overwrite", "crf", "preset", "videoEncoder", "videoQuality", "ffmpegThreads", "frameConcurrency", "fastRender", "fastRenderSpeed", "fastRenderParallel", "validateMedia"]);
         const id = crypto.randomUUID();
         const project = await allowedProjectPath(requiredString(body, "project"), projectRoots);
         const requestedOverwrite = optionalBoolean(body, "overwrite") ?? false;
@@ -521,11 +523,16 @@ export function createRequestHandler(options: ServerOptions = {}): (request: Req
         const frameConcurrency = optionalNumber(body, "frameConcurrency");
         const fastRender = optionalBoolean(body, "fastRender");
         const fastRenderSpeed = optionalNumber(body, "fastRenderSpeed");
+        const fastRenderParallel = optionalNumber(body, "fastRenderParallel");
+        if (fastRenderParallel !== undefined && (!Number.isSafeInteger(fastRenderParallel) || fastRenderParallel < 1)) {
+          throw new HttpError("INVALID_REQUEST", "fastRenderParallel 必须是正整数", 400);
+        }
         const validateMedia = optionalBoolean(body, "validateMedia");
         const renderRequest: RenderRequest = { project, output, overwrite,
           ...(videoEncoder === undefined ? {} : { videoEncoder: videoEncoder as VideoEncoder }),
           ...(videoQuality === undefined ? {} : { videoQuality }),
           ...(ffmpegThreads === undefined ? {} : { ffmpegThreads }),
+          ...(fastRenderParallel === undefined ? {} : { fastRenderParallel }),
           ...(fastRenderSpeed === undefined ? {} : { fastRenderSpeed }), ...(fastRender === undefined ? {} : { fastRender }), ...(crf === undefined ? {} : { crf }), ...(preset === undefined ? {} : { preset }), ...(frameConcurrency === undefined ? {} : { frameConcurrency }), ...(validateMedia === undefined ? {} : { validateMedia }) };
         const promise = renderScheduler.submit(async () => {
           job.status = "running";
@@ -543,6 +550,7 @@ export function createRequestHandler(options: ServerOptions = {}): (request: Req
               ...(renderRequest.crf === undefined ? {} : { crf: renderRequest.crf }),
               ...(renderRequest.fastRender === undefined ? {} : { fastRender: renderRequest.fastRender }),
               ...(renderRequest.fastRenderSpeed === undefined ? {} : { fastRenderSpeed: renderRequest.fastRenderSpeed }),
+              ...(renderRequest.fastRenderParallel === undefined ? {} : { fastRenderParallel: renderRequest.fastRenderParallel }),
               ...(renderRequest.preset === undefined ? {} : { preset: renderRequest.preset }),
               ...(renderRequest.frameConcurrency === undefined ? {} : { frameConcurrency: renderRequest.frameConcurrency }),
               ...(renderRequest.validateMedia === undefined ? {} : { validateMedia: renderRequest.validateMedia }),

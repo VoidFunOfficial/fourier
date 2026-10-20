@@ -23,6 +23,11 @@ export {
   VisualTimelineRuntime,
 } from "./visual-timeline-runtime.ts";
 export type { FastCaptureRequest, FastCaptureResult } from "./fast-render.ts";
+export { captureParallelFrames } from "./fast-render.ts";
+export { RenderCapacity, runRenderPool, runFrameShards } from "./render-pool.ts";
+export { withFrameStream } from "./frame-stream.ts";
+export type { FrameWriter, FrameStreamOptions } from "./frame-stream.ts";
+export { spawnRenderProcess } from "./render-process.ts";
 export {
   BROWSER_COMMIT_MODE,
   browserOperationTimeout,

@@ -1,3 +1,4 @@
+import { spawnRenderProcess } from "@fourier-video/core/timeline";
 import { fail } from "./errors.ts";
 import { framesToSeconds } from "./time.ts";
 import type {
@@ -14,9 +15,9 @@ async function runCaptured(
   executable: string,
   args: string[],
 ): Promise<{ exitCode: number; stdout: string; stderr: string }> {
-  let process: ReturnType<typeof Bun.spawn>;
+  let process: Awaited<ReturnType<typeof spawnRenderProcess>>;
   try {
-    process = Bun.spawn([executable, ...args], {
+    process = await spawnRenderProcess([executable, ...args], {
       stdout: "pipe",
       stderr: "pipe",
     });
