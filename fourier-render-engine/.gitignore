@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+*.mp4
+*.mov
+*.webm
+.render-engine/
+.render-cache/
+tests/fixtures/
+tests/fonts/
+benchmark/results/

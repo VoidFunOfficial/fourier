@@ -1,0 +1,91 @@
+# Dependencies and build products
+node_modules/
+.pnpm-store/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+models/
+
+# Preserve the workspace's existing lockfile policy.
+bun.lock
+package-lock.json
+pnpm-lock.yaml
+
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Render outputs and local editor state (source assets stay tracked)
+output/
+.render-cache/
+.render-engine/
+.recording-cache/
+.fourier-cut/
+*.mp4.manifest.json
+*.mov.manifest.json
+*.webm.manifest.json
+*.subtitle-record.zip
+*.subtitle-record.json
+*.log
+*.pid
+*.pid.lock
+
+# Rendered videos; retain the published demos and scene inputs
+*.mp4
+!/ad.mp4
+!/ad-zh.mp4
+!/example-clone/clone.mp4
+!/fourier-ad/scenes/scene1/intro.mp4
+!/fourier-ad-zh/scenes/scene1/intro.mp4
+
+# Local credentials and machine-specific configuration
+.env
+.env.*
+!.env.example
+!.env.*.example
+!.env.sample
+!.env.template
+.npmrc
+.pypirc
+.netrc
+.aws/
+.ssh/
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+.codex/
+.claude/
+.agents/
+.vscode/
+.idea/
+.DS_Store
+._*
+__MACOSX/
+*.swp
+*.swo
+
+# Android build and device configuration
+.gradle/
+local.properties
+*.apk
+*.aab
+
+# Standalone local checkouts, maintained outside this repository
+/pi/
+/flowgram.ai/
+/index-tts/
+/fourier-world/
+/open-design/
+/fourier-harness/
+/fourier-styles/
+/fourier-tools/tools/matting/BiRefNet/
+/fourier-sdk/example/publish/

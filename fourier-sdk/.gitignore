@@ -1,0 +1,9 @@
+publish
+
+# Temporary preview fixtures
+/tests/.preview-server-*/
+
+# Local provenance records contain workstation paths; retain them locally.
+/example/voidavatar/art/props/asset-metadata.json
+/example/voidavatar/cubism/provenance.json
+/example/voidavatar/cubism-native/provenance.json

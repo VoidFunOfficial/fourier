@@ -1,0 +1,9 @@
+.render-cache/
+.recording-cache/
+__pycache__/
+output/
+
+# Local narration takes and imported recording archives.
+/audio/*
+!/audio/recordings.json
+!/audio/recording-timing.json
