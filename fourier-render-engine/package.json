@@ -59,20 +59,20 @@
   "dependencies": {
     "@fourier-video/core": "^5.0.0",
     "@resvg/resvg-js": "^2.6.2",
-    "fflate": "0.8.2",
-    "playwright": "1.62.0",
-    "react": "19.2.8",
-    "react-dom": "19.2.8",
-    "satori": "^0.18.3"
+    "fflate": "0.8.4",
+    "playwright": "1.66.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "satori": "^0.65.0"
   },
   "peerDependencies": {
     "@fourier-video/sdk": "^6.0.0"
   },
   "devDependencies": {
     "@fourier-video/sdk": "workspace:*",
-    "@types/bun": "^1.3.14",
-    "@types/react": "^19.2.18",
-    "@types/react-dom": "^19.2.3",
+    "@types/bun": "^1.4.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "typescript": "^5.9.3"
   },
   "engines": {
