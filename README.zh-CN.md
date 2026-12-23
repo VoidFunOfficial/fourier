@@ -171,6 +171,8 @@ bun run test:dom
 
 DOM 测试需要 Chromium。包含视频编码的测试使用 `bun run test:integration`，还需要 FFmpeg。组件约束和测试方式见 [SDK 开发规范](./fourier-sdk/docs/DEVELOPMENT.md)。Tools 的 Python 依赖和测试单独维护。
 
+`bun install` 会同时安装 Git pre-commit 钩子：用 Biome 和 ruff 检查暂存文件、运行类型检查，并拒绝新增超过 5 MiB 的文件。`bun run lint` 检查全部 TypeScript 代码。格式只检查你改动的文件，可用 `bunx biome check --write <文件>` 格式化。所有构建、测试和运行命令见 [AGENTS.md](./AGENTS.md)，CI 运行同样的检查。
+
 独立的 Fourier Agent 尚未发布。多模态视频理解和自动剪辑属于后续计划；当前公开流程是通过 SDK 编写工程，再交给渲染器执行。
 
 ## 许可

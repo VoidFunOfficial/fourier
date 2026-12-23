@@ -1,13 +1,13 @@
 import { createHash } from "node:crypto";
-import { chromium, type Browser } from "playwright";
+import { type Browser, chromium } from "playwright";
 import {
   BROWSER_COMMIT_MODE,
   browserOperationTimeout,
   captureCommittedViewport,
   chromiumLaunchOptions,
   configureTransparentViewport,
-  initializeHeadlessFrameControl,
   type HeadlessFrameControl,
+  initializeHeadlessFrameControl,
 } from "./browser-platform.ts";
 import { RenderEngineError } from "./errors.ts";
 import {
@@ -32,7 +32,13 @@ function withTimeout<T>(
 ): Promise<T> {
   return new Promise<T>((resolve, reject) => {
     const timeout = setTimeout(
-      () => reject(new RenderEngineError("DOM_RUNTIME_TIMEOUT", `${operation} 超过 ${milliseconds}ms`)),
+      () =>
+        reject(
+          new RenderEngineError(
+            "DOM_RUNTIME_TIMEOUT",
+            `${operation} 超过 ${milliseconds}ms`,
+          ),
+        ),
       milliseconds,
     );
     promise.then(
@@ -70,9 +76,10 @@ export async function checkBrowserRuntime(): Promise<BrowserCheckResult> {
       {
         executablePath: chromium.executablePath(),
         chromiumRevision: CHROMIUM_REVISION,
-        installCommand: process.platform === "linux"
-          ? "bunx playwright install --with-deps chromium"
-          : "bunx playwright install chromium",
+        installCommand:
+          process.platform === "linux"
+            ? "bunx playwright install --with-deps chromium"
+            : "bunx playwright install chromium",
       },
     );
   }
@@ -83,37 +90,48 @@ export async function checkBrowserRuntime(): Promise<BrowserCheckResult> {
       throw new RenderEngineError(
         "CHROMIUM_VERSION_MISMATCH",
         `Chromium 版本不匹配：期望 ${CHROMIUM_VERSION}，实际 ${actualVersion}`,
-        { expected: CHROMIUM_VERSION, actual: actualVersion, chromiumRevision: CHROMIUM_REVISION },
+        {
+          expected: CHROMIUM_VERSION,
+          actual: actualVersion,
+          chromiumRevision: CHROMIUM_REVISION,
+        },
       );
     }
-    const context = await withTimeout("browser.newContext", browser.newContext({
-      viewport: { width: 64, height: 64 },
-      deviceScaleFactor: 1,
-      locale: "en-US",
-      timezoneId: "UTC",
-      colorScheme: "light",
-      reducedMotion: "no-preference",
-      serviceWorkers: "block",
-    }));
+    const context = await withTimeout(
+      "browser.newContext",
+      browser.newContext({
+        viewport: { width: 64, height: 64 },
+        deviceScaleFactor: 1,
+        locale: "en-US",
+        timezoneId: "UTC",
+        colorScheme: "light",
+        reducedMotion: "no-preference",
+        serviceWorkers: "block",
+      }),
+    );
     try {
       await context.route("**/*", (route) => route.abort("blockedbyclient"));
       const page = await withTimeout("context.newPage", context.newPage());
-      await withTimeout("page.setContent", page.setContent(
-        "<!doctype html><style>html,body{margin:0;background:transparent}#root{width:64px;height:64px;background:#22c55e}</style><div id=root></div>",
-      ));
-      const cdp = await withTimeout("context.newCDPSession", context.newCDPSession(page));
-      await withTimeout("transparent background", configureTransparentViewport(cdp));
+      await withTimeout(
+        "page.setContent",
+        page.setContent(
+          "<!doctype html><style>html,body{margin:0;background:transparent}#root{width:64px;height:64px;background:#22c55e}</style><div id=root></div>",
+        ),
+      );
+      const cdp = await withTimeout(
+        "context.newCDPSession",
+        context.newCDPSession(page),
+      );
+      await withTimeout(
+        "transparent background",
+        configureTransparentViewport(cdp),
+      );
       let headlessFrameControl: HeadlessFrameControl | undefined;
       if (BROWSER_COMMIT_MODE === "headless-begin-frame") {
         headlessFrameControl = await withTimeout(
           "Linux BeginFrame control initialization",
           initializeHeadlessFrameControl(cdp),
         );
-      } else {
-        await withTimeout("Emulation.setVirtualTimePolicy", cdp.send("Emulation.setVirtualTimePolicy", {
-          policy: "pause",
-          initialVirtualTime: 0,
-        }));
       }
       let frame: { data: string };
       try {
@@ -138,7 +156,9 @@ export async function checkBrowserRuntime(): Promise<BrowserCheckResult> {
         committedPngSha256: createHash("sha256").update(png).digest("hex"),
       });
     } finally {
-      await withTimeout("context.close", context.close()).catch(() => undefined);
+      await withTimeout("context.close", context.close()).catch(
+        () => undefined,
+      );
     }
   } finally {
     await withTimeout("browser.close", browser.close()).catch(() => undefined);

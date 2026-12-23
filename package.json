@@ -11,7 +11,7 @@
     "cut": "bun fourier-cut/src/server/cli.ts",
     "test:cut": "bun run --cwd fourier-cut test",
     "publish:npm": "node scripts/publish-npm.mjs",
-    "typecheck": "bun run --cwd fourier-core typecheck && bun run --cwd fourier-render-engine typecheck && bun run --cwd fourier-sdk typecheck && bun run --cwd fourier-sdk tsc --noEmit -p ../fourier-avatar/tsconfig.json",
+    "typecheck": "bun run --cwd fourier-core typecheck && bun run --cwd fourier-render-engine typecheck && bun run --cwd fourier-sdk typecheck && bun run --cwd fourier-sdk tsc --noEmit -p ../fourier-avatar/tsconfig.json && bun run --cwd fourier-cut typecheck",
     "test:core": "bun run --cwd fourier-core test",
     "test:sdk": "bun run --cwd fourier-sdk test",
     "build:sdk": "bun run --cwd fourier-sdk build",
@@ -22,18 +22,25 @@
     "avatar:setup-core": "bun fourier-avatar/scripts/setup-core.ts",
     "avatar:inspect": "bun fourier-avatar/scripts/inspect-cubism.ts",
     "test:avatar": "bun test fourier-sdk/tests/avatar.test.ts fourier-sdk/tests/avatar-cubism.test.ts",
-    "verify:avatar": "bun fourier-avatar/scripts/verify.ts"
+    "verify:avatar": "bun fourier-avatar/scripts/verify.ts",
+    "test:render": "bun run --cwd fourier-render-engine test",
+    "lint": "biome lint",
+    "lint:py": "uvx ruff check",
+    "check:large-files": "node scripts/check-large-files.mjs",
+    "postinstall": "lefthook install"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.6",
     "@fourier-video/core": "workspace:*",
     "@fourier-video/sdk": "workspace:*",
     "commitizen": "4.3.2",
-    "cz-conventional-changelog": "3.3.0"
+    "cz-conventional-changelog": "3.3.0",
+    "lefthook": "2.2.2"
   },
   "config": {
     "commitizen": {
       "path": "cz-conventional-changelog"
     }
   },
-  "packageManager": "pnpm@11.22.0+sha512.1ff870c4c6133dfd88fb2afc46dd13d47f09c9794b438c6fdb47ca98caf3bc16381ee0be93a091b8e3824cf01f889f46d7d9e20910fb0be1ab0fb5baa80dd621"
+  "packageManager": "bun@1.3.14"
 }

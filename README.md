@@ -171,6 +171,8 @@ bun run test:dom
 
 DOM tests require Chromium. Tests that also encode video can be run with `bun run test:integration` and require FFmpeg. See the [SDK development guide](./fourier-sdk/docs/DEVELOPMENT.md) for component constraints and testing details. Tools has its own Python dependencies and tests.
 
+`bun install` also installs Git pre-commit hooks that check staged files with Biome and ruff, run the typecheck, and reject new files over 5 MiB. Run `bun run lint` for the whole TypeScript codebase. Formatting is checked only on files you change; format a file with `bunx biome check --write <file>`. [AGENTS.md](./AGENTS.md) lists every build, test and run command, and CI runs the same checks.
+
 The standalone Fourier Agent has not been released. Multimodal video understanding and automatic editing are planned work; the current public workflow is to author projects with the SDK and run them through the renderer.
 
 ## License

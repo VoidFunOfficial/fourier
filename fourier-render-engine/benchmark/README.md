@@ -4,13 +4,14 @@
 
 ```bash
 bun run benchmark:fast --iterations 2
+bun run benchmark:fast --render-method preview --iterations 2
 FAST_RENDER_SPEED=8 bun run benchmark:fast --iterations 2 --output /absolute/path/to/new-results
 ```
 
 默认比较同一 1080p、30 fps、180 帧的透明动画工程。两种模式均使用 `ultrafast` / CRF 24，
-每轮使用独立工程目录和独立 CLI/浏览器进程确保冷启动，第二轮反转执行顺序。报告包含总耗时、速度比、实际捕获/重复帧数，
+每轮使用独立工程目录和独立 CLI/浏览器进程确保冷启动，第二轮反转执行顺序。默认对照 deterministic 与 fast，指定 `--render-method preview` 可对照 deterministic 与 preview。报告包含总耗时、速度比，
 以及 ffprobe 验证的分辨率、帧数和时长。默认写入新的临时目录；`--output` 请指定一个新的目录。
-还支持 `--width`、`--height`、`--fps`、`--frames`。快速时钟默认 4 倍，环境变量
+还支持 `--width`、`--height`、`--fps`、`--frames`。preview 对照可用 `--preview-fps 5` 调低采样上限。快速时钟默认 4 倍，环境变量
 `FAST_RENDER_SPEED` 可以调整；时钟倍率不等同于整次导出提速，报告的 `meetsTarget` 检查是否达到 2 倍。
 
 ## FFmpeg 合成基准
@@ -107,4 +108,4 @@ bun run benchmark:parallel --workers 1,4 --mode deterministic --frames 60
 
 默认生成四个连续的动态 React 节点，每个 120 帧、1280×720、30 fps。每个并发数与每轮测量使用独立源码目录，随后用相同目录测量一次热缓存。偶数轮反转并发数顺序。可用 `--nodes`、`--frames`、`--width`、`--height`、`--output` 调整样例。
 
-`report.json` 记录总耗时、CFR 帧数、尺寸、时长、实际捕获/重复帧数和缓存复用。每次导出的 JSONL 诊断实时写入测量目录，可检查采样与流式编码是否重叠，以及 `render/parallel` 中的峰值编码器数。快速模式仍按既定时钟策略补齐遗漏帧；不要只比较耗时而忽略捕获统计。安全执行模式由当前环境决定，对照测试应保持相同配置。
+`report.json` 记录总耗时、CFR 帧数、尺寸、时长，以及 `composition/summary` 的重绘／复用帧数和帧缓冲峰值。当前工程导出的 workers 参数控制驻留页面容量，按需串行采样，不再创建分片编码器；热导出必须直接复用已校验成片，重绘帧数为零。每次导出的 JSONL 诊断实时写入测量目录。安全执行模式由当前环境决定，对照测试应保持相同配置。

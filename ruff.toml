@@ -1,0 +1,16 @@
+# Python lint and format settings for fourier-tools and meme-search-service.
+line-length = 88
+target-version = "py310"
+include = ["fourier-tools/**/*.py", "meme-search-service/**/*.py"]
+extend-exclude = ["fourier-tools/tools/matting/BiRefNet"]
+
+[lint]
+select = ["E4", "E7", "E9", "F"]
+
+[lint.per-file-ignores]
+# meme-search-service uses a deliberately compact one-line layout.
+"meme-search-service/**" = ["E401", "E402", "E701", "E702", "E731"]
+# Existing unused imports, left in place so these files keep their layout.
+"meme-search-service/examples/smoke.py" = ["F401"]
+"meme-search-service/meme_search/library.py" = ["F401"]
+"meme-search-service/tests/test_core.py" = ["F401"]

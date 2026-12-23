@@ -1,0 +1,55 @@
+name: Bug report
+description: Something does not work as documented
+labels: ["type: bug"]
+body:
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package
+      options:
+        - fourier-sdk
+        - fourier-render-engine
+        - fourier-core
+        - fourier-cut
+        - fourier-tools
+        - meme-search-service
+        - Documentation or examples
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: Include the full error message and code, or the `--ai` JSONL error event.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: The command you ran and a minimal `main.tsx` or component if possible.
+      placeholder: |
+        1. bun run fourier-render-engine/src/cli.ts render hello/main.tsx --output out.mp4
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Output of `bun --version`, `ffmpeg -version | head -1`, and the package version.
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: macOS 15, Ubuntu 24.04, Windows 11
+    validations:
+      required: true

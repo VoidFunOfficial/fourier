@@ -9,12 +9,14 @@
 在 `fourier-tools` 下运行，Python 需要 3.10 或更高版本：
 
 ```sh
+python -m venv .venv && . .venv/bin/activate
+pip install -r requirements-http.txt
 python main.py
 # 或
 uvicorn main:app --host 127.0.0.1 --port 8000
 ```
 
-交互文档：`http://127.0.0.1:8000/docs`；OpenAPI：`/openapi.json`。
+用 `curl http://127.0.0.1:8000/health` 确认服务已启动。交互文档：`http://127.0.0.1:8000/docs`；OpenAPI：`/openapi.json`。运行测试需安装 `requirements-dev.txt`（额外包含 pytest、soundfile 和 torch），然后执行 `python -m pytest -q tests`。
 `requirements-http.txt` 只声明 HTTP 与颜色抠图依赖。模型运行环境、设备部署、权重下载管理暂不纳入本服务。默认监听本机，未实现用户鉴权或租户隔离。
 
 ## 能力

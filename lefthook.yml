@@ -1,0 +1,18 @@
+# Installed automatically by `bun install` (root postinstall runs `lefthook install`).
+# Formatting is enforced only on the files being committed, so existing code
+# converges gradually. Fix a file with `bunx biome check --write <file>` or
+# `uvx ruff format <file>`.
+pre-commit:
+  parallel: true
+  commands:
+    large-files:
+      run: node scripts/check-large-files.mjs
+    biome:
+      glob: "*.{js,mjs,cjs,jsx,ts,tsx,json,jsonc,css}"
+      run: bunx biome check --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}
+    ruff:
+      glob: "*.py"
+      run: $(command -v ruff || echo uvx ruff) check {staged_files} && $(command -v ruff || echo uvx ruff) format --check {staged_files}
+    typecheck:
+      glob: "*.{ts,tsx}"
+      run: bun run typecheck

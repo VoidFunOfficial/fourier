@@ -1,27 +1,32 @@
 #!/usr/bin/env bun
-import { exportRecordingPackage } from "./recording-package.ts";
-import { compactRenderCache } from "./cache-maintenance.ts";
 
 import { readFileSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
+import type {
+  BenchmarkOptions,
+  BenchmarkProgress,
+} from "../benchmark/benchmark.ts";
 import {
   createBenchmarkOptions,
   formatBenchmarkReport,
   parseBenchmarkResolutions,
   runBenchmark,
 } from "../benchmark/benchmark.ts";
-import type {
-  BenchmarkOptions,
-  BenchmarkProgress,
-} from "../benchmark/benchmark.ts";
-import { RenderEngineError } from "./errors.ts";
 import { checkArtifact } from "./artifact-check.ts";
-import { loadProject } from "./project-compiler.ts";
+import { compactRenderCache } from "./cache-maintenance.ts";
+import { RenderEngineError } from "./errors.ts";
 import { renderProjectPreview } from "./preview.ts";
+import { loadProject } from "./project-compiler.ts";
 import { summarizeProject } from "./project-summary.ts";
+import { exportRecordingPackage } from "./recording-package.ts";
+import {
+  type RenderMethod,
+  resolvePreviewFps,
+  resolveRenderMethod,
+} from "./render-profile.ts";
 import { renderProject, validateProject } from "./renderer.ts";
 import type {
   PreviewOptions,
@@ -116,8 +121,14 @@ interface TtsInvocation {
   baseUrl?: string;
 }
 
-interface RecordExportInvocation extends ProjectInvocationBase { kind: "record-export"; output: string; }
-interface CacheInvocation extends ProjectInvocationBase { kind: "cache"; dryRun: boolean; }
+interface RecordExportInvocation extends ProjectInvocationBase {
+  kind: "record-export";
+  output: string;
+}
+interface CacheInvocation extends ProjectInvocationBase {
+  kind: "cache";
+  dryRun: boolean;
+}
 
 export type CliInvocation =
   | CacheInvocation
@@ -200,8 +211,8 @@ const COMMAND_HELP: Record<CommandName, string> = {
   cache: `用法:
   fourier cache compact <工程目录|main.tsx> [--dry-run] [--ai]
 
-合并文件/依赖索引、压缩 manifest、按实际 SHA-256 去重相同媒体。
---dry-run 只检查并报告，不修改缓存。媒体保持无损，不删除素材和成片。`,
+校验旧清单后逐文件清理可重建媒体，整理有容量上限的元数据索引。
+--dry-run 只检查并报告；录音、TTS、成片、未知或损坏条目保留。`,
   check: `用法:
   fourier check <artifact.tsx> [选项]
 
@@ -220,15 +231,20 @@ const COMMAND_HELP: Record<CommandName, string> = {
   --video-encoder <name>   libx264（默认）、auto 或 h264_videotoolbox
   --video-quality <n>      VideoToolbox 质量 1—100，默认 75
   --ffmpeg-threads <n>     合成线程数，0 使用 FFmpeg 自动配置
-  --frame-concurrency <n>  React 帧并发数
-  --dom-pages <n>          DOM Timeline page 数（Linux headless 固定为 1）
-  --fast-render            实验性连续捕获（也可 FAST_RENDER=1）
+  --frame-concurrency <n>  旧接口兼容参数（流式采样按需串行）
+  --frame-buffer-mib <n>   帧缓冲上限，0 为不限（默认 256）
+  --dom-pages <n>          DOM 驻留页面上限
+  --gpu                    为确定性渲染启用本机 GPU/Metal 光栅化（fast 模式默认启用）
+  --allow-input-change     允许渲染期间文件修改并提交成片（跳过复用索引）
+  --render-method <name>   deterministic、fast 或 preview（从 SDK 画布抽帧）
+  --preview-fps <n>        preview 每秒采样上限，默认 10
+  --fast-render            实验性按需快速截图（也可 FAST_RENDER=1）
   --fast-render-speed <n>  渲染时钟倍率（FAST_RENDER_SPEED，默认 4）
-  --fast-render-para <n>   并行渲染任务数（FAST_RENDER-PARA，默认 1）
+  --fast-render-para <n>   共享 runtime 页面容量（FAST_RENDER-PARA，默认 1）
   --no-fast-render         强制确定性逐帧渲染，覆盖环境开关
   --verbose                输出 Scene、节点、缓存和 FFmpeg 的详细追踪
   --no-media-validation    跳过 ffprobe 时长校验
-  --keep-temp              保留临时帧
+  --keep-temp              保留诊断脚本与编译代码，不保留中间媒体
   --ffmpeg <path>          FFmpeg 可执行文件
   --ffprobe <path>         ffprobe 可执行文件
   --tts-url <url>          TTS HTTP 地址
@@ -326,9 +342,10 @@ function usageError(
 ): CliUsageError {
   return new CliUsageError("CLI_INVALID_ARGUMENT", message, {
     ...(details === undefined ? {} : { details }),
-    hint: command === undefined
-      ? "运行 fourier --help 查看可用命令"
-      : `运行 fourier ${command} --help 查看参数`,
+    hint:
+      command === undefined
+        ? "运行 fourier --help 查看可用命令"
+        : `运行 fourier ${command} --help 查看参数`,
   });
 }
 
@@ -358,10 +375,7 @@ function parseCommandArgs(
   }
 }
 
-function oneProject(
-  command: CommandName,
-  positionals: string[],
-): string {
+function oneProject(command: CommandName, positionals: string[]): string {
   if (positionals.length === 0) {
     throw usageError(`${command} 缺少 main.tsx 路径`, command);
   }
@@ -415,9 +429,10 @@ function ttsOptions(
   if (baseUrlSource !== undefined && port !== undefined) {
     throw usageError("--tts-url 与 --tts-port 不能同时使用", command);
   }
-  const baseUrl = port === undefined
-    ? baseUrlSource ?? process.env.TTS_HTTP_URL ?? readBoundTtsUrl()
-    : `http://127.0.0.1:${port}`;
+  const baseUrl =
+    port === undefined
+      ? (baseUrlSource ?? process.env.TTS_HTTP_URL ?? readBoundTtsUrl())
+      : `http://127.0.0.1:${port}`;
   const modelSource = values["tts-model"] as string | undefined;
   const cacheSource = values["tts-cache"] as string | undefined;
   const requestTimeoutMs = numberValue(
@@ -450,8 +465,10 @@ interface FourierUserConfig {
 }
 
 function userConfigPath(): string {
-  return process.env.FOURIER_CONFIG_PATH ??
-    join(homedir(), ".config", "fourier", "config.json");
+  return (
+    process.env.FOURIER_CONFIG_PATH ??
+    join(homedir(), ".config", "fourier", "config.json")
+  );
 }
 
 function normalizeTtsUrl(source: string, command: CommandName = "tts"): string {
@@ -481,8 +498,14 @@ function normalizeTtsUrl(source: string, command: CommandName = "tts"): string {
 
 function readUserConfig(): FourierUserConfig {
   try {
-    const parsed = JSON.parse(readFileSync(userConfigPath(), "utf8")) as unknown;
-    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+    const parsed = JSON.parse(
+      readFileSync(userConfigPath(), "utf8"),
+    ) as unknown;
+    if (
+      typeof parsed !== "object" ||
+      parsed === null ||
+      Array.isArray(parsed)
+    ) {
       return { version: 1 };
     }
     const config = parsed as Partial<FourierUserConfig>;
@@ -513,22 +536,46 @@ function helpRequested(values: Record<string, unknown>): boolean {
 }
 
 function parseCache(args: string[], ai: boolean): CliInvocation {
-  const parsed = parseCommandArgs("cache", args, { ...HELP_OPTION, "dry-run": { type: "boolean" } });
-  if (helpRequested(parsed.values)) return { kind: "help", ai, target: "cache" };
+  const parsed = parseCommandArgs("cache", args, {
+    ...HELP_OPTION,
+    "dry-run": { type: "boolean" },
+  });
+  if (helpRequested(parsed.values))
+    return { kind: "help", ai, target: "cache" };
   const [action, project, ...extra] = parsed.positionals;
   if (action !== "compact" || project === undefined || extra.length > 0) {
-    throw usageError("用法: fourier cache compact <工程目录|main.tsx> [--dry-run]", "cache");
+    throw usageError(
+      "用法: fourier cache compact <工程目录|main.tsx> [--dry-run]",
+      "cache",
+    );
   }
-  return { kind: "cache", ai, project: resolve(project), dryRun: parsed.values["dry-run"] === true };
+  return {
+    kind: "cache",
+    ai,
+    project: resolve(project),
+    dryRun: parsed.values["dry-run"] === true,
+  };
 }
 
 function parseRecordExport(args: string[], ai: boolean): CliInvocation {
-  const parsed = parseCommandArgs("record-export", args, { ...HELP_OPTION, output: { type: "string", short: "o" } });
-  if (helpRequested(parsed.values)) return { kind: "help", ai, target: "record-export" };
+  const parsed = parseCommandArgs("record-export", args, {
+    ...HELP_OPTION,
+    output: { type: "string", short: "o" },
+  });
+  if (helpRequested(parsed.values))
+    return { kind: "help", ai, target: "record-export" };
   const project = oneProject("record-export", parsed.positionals);
-  if (typeof parsed.values.output !== "string" || !parsed.values.output.endsWith(".subtitle-record.zip"))
+  if (
+    typeof parsed.values.output !== "string" ||
+    !parsed.values.output.endsWith(".subtitle-record.zip")
+  )
     throw usageError("输出必须使用 .subtitle-record.zip 后缀", "record-export");
-  return { kind: "record-export", ai, project, output: resolve(parsed.values.output) };
+  return {
+    kind: "record-export",
+    ai,
+    project,
+    output: resolve(parsed.values.output),
+  };
 }
 
 function parseRender(args: string[], ai: boolean): CliInvocation {
@@ -543,7 +590,12 @@ function parseRender(args: string[], ai: boolean): CliInvocation {
     "video-quality": { type: "string" },
     "ffmpeg-threads": { type: "string" },
     "frame-concurrency": { type: "string" },
+    "frame-buffer-mib": { type: "string" },
     "dom-pages": { type: "string" },
+    gpu: { type: "boolean" },
+    "allow-input-change": { type: "boolean" },
+    "render-method": { type: "string" },
+    "preview-fps": { type: "string" },
     "fast-render": { type: "boolean" },
     "fast-render-speed": { type: "string" },
     "fast-render-para": { type: "string" },
@@ -553,24 +605,63 @@ function parseRender(args: string[], ai: boolean): CliInvocation {
     ...MEDIA_OPTIONS,
     ...TTS_OPTIONS,
   });
-  if (helpRequested(parsed.values)) return { kind: "help", ai, target: "render" };
+  if (helpRequested(parsed.values))
+    return { kind: "help", ai, target: "render" };
   const project = oneProject("render", parsed.positionals);
   if (parsed.values["fast-render"] && parsed.values["no-fast-render"]) {
-    throw usageError("--fast-render 与 --no-fast-render 不能同时使用", "render");
+    throw usageError(
+      "--fast-render 与 --no-fast-render 不能同时使用",
+      "render",
+    );
+  }
+  const fastRender = parsed.values["no-fast-render"]
+    ? false
+    : parsed.values["fast-render"]
+      ? true
+      : undefined;
+  let renderMethod: RenderMethod | undefined;
+  let previewFps: number | undefined;
+  try {
+    if (parsed.values["render-method"] !== undefined)
+      renderMethod = resolveRenderMethod(
+        parsed.values["render-method"],
+        fastRender,
+      );
+    const cap = parsed.values["preview-fps"];
+    previewFps = resolvePreviewFps(
+      renderMethod,
+      cap === undefined ? undefined : Number(cap),
+    );
+  } catch (error) {
+    throw usageError(
+      error instanceof Error ? error.message : String(error),
+      "render",
+    );
   }
   const outputSource = parsed.values.output;
   if (typeof outputSource !== "string") {
     throw usageError("render 必须通过 -o/--output 指定输出文件", "render");
   }
-  const crf = numberValue(parsed.values.crf as string | undefined, "--crf", "render", {
-    minimum: 0,
-    maximum: 51,
-  });
+  const crf = numberValue(
+    parsed.values.crf as string | undefined,
+    "--crf",
+    "render",
+    {
+      minimum: 0,
+      maximum: 51,
+    },
+  );
   const frameConcurrency = numberValue(
     parsed.values["frame-concurrency"] as string | undefined,
     "--frame-concurrency",
     "render",
     { integer: true, minimum: 1 },
+  );
+  const frameBufferMiB = numberValue(
+    parsed.values["frame-buffer-mib"] as string | undefined,
+    "--frame-buffer-mib",
+    "render",
+    { integer: true, minimum: 0 },
   );
   const domPages = numberValue(
     parsed.values["dom-pages"] as string | undefined,
@@ -580,16 +671,42 @@ function parseRender(args: string[], ai: boolean): CliInvocation {
   );
   const tts = ttsOptions(parsed.values, "render");
   const videoEncoder = parsed.values["video-encoder"];
-  if (videoEncoder !== undefined && videoEncoder !== "auto" && videoEncoder !== "libx264" && videoEncoder !== "h264_videotoolbox") {
-    throw usageError("--video-encoder 必须是 auto、libx264 或 h264_videotoolbox", "render");
+  if (
+    videoEncoder !== undefined &&
+    videoEncoder !== "auto" &&
+    videoEncoder !== "libx264" &&
+    videoEncoder !== "h264_videotoolbox"
+  ) {
+    throw usageError(
+      "--video-encoder 必须是 auto、libx264 或 h264_videotoolbox",
+      "render",
+    );
   }
-  const videoQuality = numberValue(parsed.values["video-quality"] as string | undefined, "--video-quality", "render", { minimum: 1, maximum: 100 });
-  const ffmpegThreads = numberValue(parsed.values["ffmpeg-threads"] as string | undefined, "--ffmpeg-threads", "render", { integer: true, minimum: 0, maximum: 256 });
+  const videoQuality = numberValue(
+    parsed.values["video-quality"] as string | undefined,
+    "--video-quality",
+    "render",
+    { minimum: 1, maximum: 100 },
+  );
+  const ffmpegThreads = numberValue(
+    parsed.values["ffmpeg-threads"] as string | undefined,
+    "--ffmpeg-threads",
+    "render",
+    { integer: true, minimum: 0 },
+  );
   const speedSource = parsed.values["fast-render-speed"] as string | undefined;
-  const fastRenderParallel = numberValue(parsed.values["fast-render-para"] as string | undefined,
-    "--fast-render-para", "render", { integer: true, minimum: 1, maximum: Number.MAX_SAFE_INTEGER });
-  const fastRenderSpeed = speedSource === undefined ? undefined : Number(speedSource);
-  if (fastRenderSpeed !== undefined && (!Number.isFinite(fastRenderSpeed) || fastRenderSpeed <= 0)) {
+  const fastRenderParallel = numberValue(
+    parsed.values["fast-render-para"] as string | undefined,
+    "--fast-render-para",
+    "render",
+    { integer: true, minimum: 1, maximum: Number.MAX_SAFE_INTEGER },
+  );
+  const fastRenderSpeed =
+    speedSource === undefined ? undefined : Number(speedSource);
+  if (
+    fastRenderSpeed !== undefined &&
+    (!Number.isFinite(fastRenderSpeed) || fastRenderSpeed <= 0)
+  ) {
     throw usageError("--fast-render-speed 必须是有限正数", "render");
   }
   return {
@@ -599,12 +716,15 @@ function parseRender(args: string[], ai: boolean): CliInvocation {
     project,
     options: {
       output: resolve(outputSource),
-      ...(typeof parsed.values["recording-package"] === "string" ? { recordingPackage: resolve(parsed.values["recording-package"]) } : {}),
+      ...(typeof parsed.values["recording-package"] === "string"
+        ? { recordingPackage: resolve(parsed.values["recording-package"]) }
+        : {}),
       ...(videoEncoder === undefined ? {} : { videoEncoder }),
       ...(videoQuality === undefined ? {} : { videoQuality }),
       ...(ffmpegThreads === undefined ? {} : { ffmpegThreads }),
-      ...(parsed.values["no-fast-render"] ? { fastRender: false }
-        : parsed.values["fast-render"] ? { fastRender: true } : {}),
+      ...(fastRender === undefined ? {} : { fastRender }),
+      ...(renderMethod === undefined ? {} : { renderMethod }),
+      ...(previewFps === undefined ? {} : { previewFps }),
       ...(fastRenderSpeed === undefined ? {} : { fastRenderSpeed }),
       ...(fastRenderParallel === undefined ? {} : { fastRenderParallel }),
       overwrite: parsed.values.overwrite === true,
@@ -621,7 +741,14 @@ function parseRender(args: string[], ai: boolean): CliInvocation {
         ? {}
         : { preset: parsed.values.preset as string }),
       ...(frameConcurrency === undefined ? {} : { frameConcurrency }),
+      ...(frameBufferMiB === undefined
+        ? {}
+        : { frameBufferBytes: frameBufferMiB * 1024 * 1024 }),
       ...(domPages === undefined ? {} : { domPages }),
+      ...(parsed.values.gpu === true ? { gpu: true } : {}),
+      ...(parsed.values["allow-input-change"] === true
+        ? { allowInputChange: true }
+        : {}),
       ...(tts === undefined ? {} : { tts }),
     },
   };
@@ -641,7 +768,8 @@ function parsePreview(args: string[], ai: boolean): CliInvocation {
     ...MEDIA_OPTIONS,
     ...TTS_OPTIONS,
   });
-  if (helpRequested(parsed.values)) return { kind: "help", ai, target: "preview" };
+  if (helpRequested(parsed.values))
+    return { kind: "help", ai, target: "preview" };
   const project = oneProject("preview", parsed.positionals);
   const outputSource = parsed.values.output;
   if (typeof outputSource !== "string") {
@@ -693,6 +821,10 @@ function parsePreview(args: string[], ai: boolean): CliInvocation {
         : { ffprobePath: parsed.values.ffprobe as string }),
       ...(frameConcurrency === undefined ? {} : { frameConcurrency }),
       ...(domPages === undefined ? {} : { domPages }),
+      ...(parsed.values.gpu === true ? { gpu: true } : {}),
+      ...(parsed.values["allow-input-change"] === true
+        ? { allowInputChange: true }
+        : {}),
       ...(tts === undefined ? {} : { tts }),
     },
   };
@@ -704,7 +836,8 @@ function parseValidate(args: string[], ai: boolean): CliInvocation {
     ...MEDIA_OPTIONS,
     ...TTS_OPTIONS,
   });
-  if (helpRequested(parsed.values)) return { kind: "help", ai, target: "validate" };
+  if (helpRequested(parsed.values))
+    return { kind: "help", ai, target: "validate" };
   const project = oneProject("validate", parsed.positionals);
   const tts = ttsOptions(parsed.values, "validate");
   return {
@@ -729,7 +862,8 @@ function parseInspect(args: string[], ai: boolean): CliInvocation {
     ...HELP_OPTION,
     ...TTS_OPTIONS,
   });
-  if (helpRequested(parsed.values)) return { kind: "help", ai, target: "inspect" };
+  if (helpRequested(parsed.values))
+    return { kind: "help", ai, target: "inspect" };
   const project = oneProject("inspect", parsed.positionals);
   const tts = ttsOptions(parsed.values, "inspect");
   return {
@@ -776,9 +910,10 @@ function parseBenchmark(args: string[], ai: boolean): CliInvocation {
     });
   let resolutions: ReturnType<typeof parseBenchmarkResolutions> | undefined;
   try {
-    resolutions = parsed.values.resolutions === undefined
-      ? undefined
-      : parseBenchmarkResolutions(parsed.values.resolutions as string);
+    resolutions =
+      parsed.values.resolutions === undefined
+        ? undefined
+        : parseBenchmarkResolutions(parsed.values.resolutions as string);
   } catch (error) {
     throw usageError(
       error instanceof Error ? error.message : String(error),
@@ -821,7 +956,8 @@ function parseBenchmark(args: string[], ai: boolean): CliInvocation {
 
 function parseCheck(args: string[], ai: boolean): CliInvocation {
   const parsed = parseCommandArgs("check", args, HELP_OPTION);
-  if (helpRequested(parsed.values)) return { kind: "help", ai, target: "check" };
+  if (helpRequested(parsed.values))
+    return { kind: "help", ai, target: "check" };
   if (parsed.positionals.length !== 1 || parsed.positionals[0] === undefined) {
     throw usageError("check 必须接受一个 SDK artifact entry 路径", "check", {
       positionals: parsed.positionals,
@@ -857,9 +993,7 @@ function parseTts(args: string[], ai: boolean): CliInvocation {
       kind: "tts",
       ai,
       action,
-      baseUrl: normalizeTtsUrl(
-        source ?? `http://127.0.0.1:${port}`,
-      ),
+      baseUrl: normalizeTtsUrl(source ?? `http://127.0.0.1:${port}`),
     };
   }
   if (source !== undefined || extra.length > 0 || port !== undefined) {
@@ -1016,9 +1150,7 @@ function createReporter(
   return {
     start(input: Record<string, unknown>): void {
       if (!ai) return;
-      io.stdout(
-        jsonLine({ schemaVersion: 1, type: "start", command, input }),
-      );
+      io.stdout(jsonLine({ schemaVersion: 1, type: "start", command, input }));
     },
     progress(progress: {
       phase: string;
@@ -1071,13 +1203,17 @@ function createReporter(
         );
         return;
       }
-      const globalElapsed = ((performance.now() - startedAt) / 1_000).toFixed(3);
-      const operationElapsed = diagnostic.elapsedMs === undefined
-        ? ""
-        : ` elapsed=${(diagnostic.elapsedMs / 1_000).toFixed(3)}s`;
-      const details = diagnostic.details === undefined
-        ? ""
-        : ` ${JSON.stringify(diagnostic.details)}`;
+      const globalElapsed = ((performance.now() - startedAt) / 1_000).toFixed(
+        3,
+      );
+      const operationElapsed =
+        diagnostic.elapsedMs === undefined
+          ? ""
+          : ` elapsed=${(diagnostic.elapsedMs / 1_000).toFixed(3)}s`;
+      const details =
+        diagnostic.details === undefined
+          ? ""
+          : ` ${JSON.stringify(diagnostic.details)}`;
       io.stderr(
         `[${command}:verbose +${globalElapsed}s] [${diagnostic.status}] ` +
           `${diagnostic.scope} ${diagnostic.message}${operationElapsed}${details}\n`,
@@ -1096,9 +1232,9 @@ function createReporter(
 }
 
 async function packageVersion(): Promise<string> {
-  const manifest = await Bun.file(
+  const manifest = (await Bun.file(
     new URL("../package.json", import.meta.url),
-  ).json() as { version?: unknown };
+  ).json()) as { version?: unknown };
   return typeof manifest.version === "string" ? manifest.version : "unknown";
 }
 
@@ -1136,23 +1272,36 @@ async function executeInvocation(
   const reporter = createReporter(invocation.kind, invocation.ai, verbose, io);
   if (invocation.kind === "cache") {
     reporter.start({ project: invocation.project, dryRun: invocation.dryRun });
-    const result = await compactRenderCache(invocation.project, { dryRun: invocation.dryRun });
+    const result = await compactRenderCache(invocation.project, {
+      dryRun: invocation.dryRun,
+    });
     const mib = (bytes: number) => (bytes / 1024 / 1024).toFixed(1);
-    reporter.result(result, invocation.dryRun
-      ? `可移除 ${result.removedCompositionEntries} 个已停用的合成缓存（${mib(result.removedCompositionBytes)} MiB），可去重 ${result.deduplicatedFiles} 个媒体文件（约 ${mib(result.duplicateBytes)} MiB），可合并/清理 ${result.migratedIndexes} 个索引；跳过 ${result.skippedFiles} 个无效或变化中的文件`
-      : `缓存整理完成：${result.before.files} → ${result.after.files} 个文件，实际占用 ${mib(result.before.allocatedBytes)} → ${mib(result.after.allocatedBytes)} MiB；跳过 ${result.skippedFiles} 个无效或变化中的文件`);
+    reporter.result(
+      result,
+      invocation.dryRun
+        ? `可移除 ${result.removedMediaEntries} 个可重建媒体条目（${mib(result.removedMediaBytes)} MiB），可合并/清理 ${result.migratedIndexes} 个索引；保留 ${result.preservedFiles} 个录音等非缓存文件，跳过 ${result.skippedFiles} 个未确认或变化中的条目`
+        : `缓存整理完成：${result.before.files} → ${result.after.files} 个文件，实际占用 ${mib(result.before.allocatedBytes)} → ${mib(result.after.allocatedBytes)} MiB；跳过 ${result.skippedFiles} 个无效或变化中的文件`,
+    );
     return;
   }
   if (invocation.kind === "record-export") {
     reporter.start({ project: invocation.project, output: invocation.output });
-    const pack = await exportRecordingPackage(invocation.project, invocation.output);
-    reporter.result({ output: invocation.output, segments: pack.segments.length });
+    const pack = await exportRecordingPackage(
+      invocation.project,
+      invocation.output,
+    );
+    reporter.result({
+      output: invocation.output,
+      segments: pack.segments.length,
+    });
     return;
   }
   if (invocation.kind === "tts") {
     reporter.start({
       action: invocation.action,
-      ...(invocation.baseUrl === undefined ? {} : { baseUrl: invocation.baseUrl }),
+      ...(invocation.baseUrl === undefined
+        ? {}
+        : { baseUrl: invocation.baseUrl }),
     });
     const config = readUserConfig();
     if (invocation.action === "bind") {
@@ -1182,12 +1331,17 @@ async function executeInvocation(
   }
   if (invocation.kind === "check") {
     reporter.start({ entryPath: invocation.entryPath });
-    const result = await (runtime.checkArtifact ?? checkArtifact)(invocation.entryPath);
+    const result = await (runtime.checkArtifact ?? checkArtifact)(
+      invocation.entryPath,
+    );
     reporter.result(result);
     return;
   }
   if (invocation.kind === "render") {
-    reporter.start({ ...projectInput(invocation), verbose: invocation.verbose });
+    reporter.start({
+      ...projectInput(invocation),
+      verbose: invocation.verbose,
+    });
     const result = await renderProject(invocation.project, {
       ...invocation.options,
       onProgress(progress: RenderProgress) {
@@ -1236,7 +1390,10 @@ async function executeInvocation(
         message: "正在校验工程",
       });
     }
-    const project = await validateProject(invocation.project, invocation.options);
+    const project = await validateProject(
+      invocation.project,
+      invocation.options,
+    );
     if (invocation.ai) {
       reporter.progress({
         phase: "validating",
@@ -1308,7 +1465,8 @@ export async function runCli(
   io: CliIo = PROCESS_IO,
   runtime: CliRuntime = DEFAULT_RUNTIME,
 ): Promise<number> {
-  const ai = argv.includes("--ai") || argv.some((arg) => arg.startsWith("--ai="));
+  const ai =
+    argv.includes("--ai") || argv.some((arg) => arg.startsWith("--ai="));
   let command = commandForArgv(argv);
   try {
     const invocation = parseCli(argv);
@@ -1325,7 +1483,9 @@ export async function runCli(
           }),
         );
       } else {
-        io.stdout(`${invocation.target === undefined ? ROOT_HELP : COMMAND_HELP[invocation.target]}\n`);
+        io.stdout(
+          `${invocation.target === undefined ? ROOT_HELP : COMMAND_HELP[invocation.target]}\n`,
+        );
       }
       return 0;
     }

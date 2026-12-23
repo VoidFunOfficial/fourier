@@ -1,6 +1,3 @@
-import { missingRecordingWarnings } from "../../../fourier-render-engine/src/subtitle-recording.ts";
-import { installBuiltin, ffmpeg } from "./media.ts";
-import { copyClips } from "../model/commands.ts";
 import { mkdir, mkdtemp, readdir, realpath, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import {
@@ -15,9 +12,12 @@ import {
 } from "node:path";
 import { renderProject } from "@fourier-video/render-engine";
 import { renderProjectPreview } from "../../../fourier-render-engine/src/preview.ts";
+import { missingRecordingWarnings } from "../../../fourier-render-engine/src/subtitle-recording.ts";
+import { copyClips } from "../model/commands.ts";
 import type { EditCommand } from "../model/types.ts";
-import { CutSession } from "./session.ts";
+import { ffmpeg, installBuiltin } from "./media.ts";
 import { MemeBridge, type MemeOptions } from "./memes.ts";
+import { CutSession } from "./session.ts";
 
 export interface CutServerOptions {
   root: string;
@@ -137,6 +137,15 @@ export async function startCutServer(options: CutServerOptions) {
       controller: AbortController;
     }
   >();
+  const pruneJobs = () => {
+    const finished = [...jobs.values()].filter(
+      (job) => job.status !== "running",
+    );
+    for (const stale of finished.slice(0, Math.max(0, finished.length - 16))) {
+      jobs.delete(stale.id);
+      void rm(stale.output, { force: true }).catch(() => {});
+    }
+  };
   const tasks = new Set<Promise<unknown>>();
   const current = (): CutSession => {
     if (!session) throw new Error("请先打开 Fourier 工程");
@@ -170,6 +179,7 @@ export async function startCutServer(options: CutServerOptions) {
     );
     for (const job of jobs.values())
       if (job.status === "running") job.controller.abort();
+    pruneJobs();
     session = opened;
     epoch++;
     frames.clear();
@@ -539,6 +549,10 @@ export async function startCutServer(options: CutServerOptions) {
             if ([...jobs.values()].some((job) => job.status === "running"))
               throw new Error("已有渲染任务，请等待或取消");
             const id = crypto.randomUUID();
+            const nativeMp4 =
+              format === "webm" || !audio
+                ? join(temporary, `${id}-native.mp4`)
+                : undefined;
             const job = {
               id,
               epoch,
@@ -555,10 +569,7 @@ export async function startCutServer(options: CutServerOptions) {
             const task = renderProject(
               state.path,
               {
-                output:
-                  format === "webm" || !audio
-                    ? join(temporary, `${id}-native.mp4`)
-                    : job.output,
+                output: nativeMp4 ?? job.output,
                 overwrite: true,
                 preset: settings ? "medium" : "ultrafast",
                 crf,
@@ -572,13 +583,13 @@ export async function startCutServer(options: CutServerOptions) {
               state.state.project,
             )
               .then(async () => {
-                if (format === "webm" || !audio) {
+                if (nativeMp4 !== undefined) {
                   job.message = "正在编码导出文件";
                   await ffmpeg(
                     [
                       "-y",
                       "-i",
-                      join(temporary, `${id}-native.mp4`),
+                      nativeMp4,
                       ...(format === "webm"
                         ? [
                             "-c:v",
@@ -607,6 +618,12 @@ export async function startCutServer(options: CutServerOptions) {
                   : "error";
                 job.message =
                   error instanceof Error ? error.message : String(error);
+              })
+              .finally(() => {
+                if (nativeMp4 !== undefined) {
+                  void rm(nativeMp4, { force: true }).catch(() => {});
+                }
+                pruneJobs();
               });
             tasks.add(task);
             void task.finally(() => tasks.delete(task));

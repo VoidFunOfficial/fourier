@@ -1,37 +1,35 @@
 import type { CDPSession, LaunchOptions, Page } from "playwright";
 import { CoreError } from "./errors.ts";
+import type { RenderMethod } from "./render-method.ts";
 
 export type BrowserCommitMode =
   | "headless-page-capture"
   | "headless-begin-frame";
 
-export type LinuxHeadlessProcessMode =
-  | "single-process"
-  | "single-renderer";
+export type LinuxHeadlessProcessMode = "single-process" | "single-renderer";
 
-export const BROWSER_COMMIT_MODE: BrowserCommitMode = process.platform === "darwin"
-  ? "headless-page-capture"
-  : "headless-begin-frame";
+export const BROWSER_COMMIT_MODE: BrowserCommitMode =
+  process.platform === "linux" &&
+  process.env.FOURIER_LINUX_SINGLE_PROCESS === "1"
+    ? "headless-begin-frame"
+    : "headless-page-capture";
 
 const commonArgs = [
-  "--run-all-compositor-stages-before-draw",
-  "--disable-gpu",
   "--force-color-profile=srgb",
   "--hide-scrollbars",
   "--mute-audio",
+  "--disable-backgrounding-occluded-windows",
+  "--disable-renderer-backgrounding",
+  "--enable-blink-features=CanvasDrawElement",
+  "--disable-features=LocalNetworkAccessChecks",
 ] as const;
 
-// Linux render workers are commonly deployed in containers with a small
-// /dev/shm and a low process/thread limit. Default exports limit the renderer and its
-// compositor work; SharedBrowserHost initially adds the stricter process flags
-// and can retry without them when chrome-headless-shell closes its first target.
+// Opt-in container compatibility flags when FOURIER_LINUX_SINGLE_PROCESS=1 is set.
 const linuxHeadlessArgs = [
   "--renderer-process-limit=1",
   "--disable-dev-shm-usage",
   "--disable-threaded-animation",
   "--disable-threaded-scrolling",
-  "--disable-backgrounding-occluded-windows",
-  "--disable-renderer-backgrounding",
 ] as const;
 
 const BEGIN_FRAME_INTERVAL_MS = 1000 / 60;
@@ -59,55 +57,104 @@ export function browserOperationTimeout(
   platform: NodeJS.Platform = process.platform,
 ): number {
   const configured = Number(Bun.env.FOURIER_DOM_TIMEOUT_MS ?? "");
-  if (Number.isSafeInteger(configured) && configured >= 1_000) return configured;
+  if (Number.isSafeInteger(configured) && configured >= 1_000)
+    return configured;
   return platform === "linux" ? 30_000 : 15_000;
+}
+
+/** Heavy 3D/model bundles need a larger initialization budget than per-frame captures. */
+export function browserInitTimeout(
+  platform: NodeJS.Platform = process.platform,
+): number {
+  const configured = Number(Bun.env.FOURIER_DOM_TIMEOUT_MS ?? "");
+  if (Number.isSafeInteger(configured) && configured >= 1_000)
+    return configured;
+  return platform === "linux" ? 90_000 : 60_000;
+}
+
+export function gpuLaunchArgs(platform: NodeJS.Platform): string[] {
+  if (platform === "darwin") {
+    return [
+      "--use-gl=angle",
+      "--use-angle=metal",
+      "--ignore-gpu-blocklist",
+      "--enable-webgl",
+    ];
+  }
+  if (platform === "win32") {
+    return ["--use-gl=angle", "--ignore-gpu-blocklist", "--enable-webgl"];
+  }
+  return [];
 }
 
 export function chromiumLaunchOptions(
   platform: NodeJS.Platform = process.platform,
   linuxProcessMode: LinuxHeadlessProcessMode = "single-process",
-  fastRender = false,
+  method: RenderMethod | boolean = false,
   parallelRender = false,
+  gpu?: boolean,
 ): LaunchOptions {
-  if (fastRender) {
+  const gpuBlocked = process.env.FOURIER_DISABLE_GPU === "1";
+  const localDesktop = platform === "darwin" || platform === "win32";
+  const useGpu = localDesktop && !gpuBlocked && gpu !== false;
+  const linuxSingleProcess =
+    platform === "linux" &&
+    !parallelRender &&
+    process.env.FOURIER_LINUX_SINGLE_PROCESS === "1";
+
+  if (method === true || method === "fast" || method === "preview") {
     return {
       headless: true,
       ...(platform === "linux" ? { chromiumSandbox: false } : {}),
       args: [
-        "--disable-gpu", "--force-color-profile=srgb", "--hide-scrollbars", "--mute-audio",
-        "--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding",
-        ...(parallelRender ? ["--disable-frame-rate-limit"] : []),
-        ...(platform === "linux" ? ["--disable-dev-shm-usage", ...(parallelRender ? [] : ["--renderer-process-limit=1"])] : []),
+        ...(useGpu ? gpuLaunchArgs(platform) : ["--disable-gpu"]),
+        ...commonArgs,
+        ...((parallelRender || localDesktop) && method !== "preview"
+          ? ["--disable-frame-rate-limit"]
+          : []),
+        ...(platform === "linux"
+          ? [
+              "--disable-dev-shm-usage",
+              ...(linuxSingleProcess ? ["--renderer-process-limit=1"] : []),
+            ]
+          : []),
       ],
     };
   }
-  if (platform === "darwin") {
+  if (platform === "darwin" || platform === "win32") {
     return {
       headless: true,
-      args: [...commonArgs],
+      args: [
+        ...(useGpu ? gpuLaunchArgs(platform) : ["--disable-gpu"]),
+        ...commonArgs,
+        "--disable-frame-rate-limit",
+      ],
     };
   }
   return {
     headless: true,
     chromiumSandbox: false,
     args: [
-      "--deterministic-mode",
-      "--enable-begin-frame-control",
-      ...(platform === "linux" && !parallelRender
+      ...(linuxSingleProcess
         ? [
+            "--deterministic-mode",
+            "--enable-begin-frame-control",
             ...(linuxProcessMode === "single-process"
               ? ["--single-process", "--no-zygote"]
               : []),
             ...linuxHeadlessArgs,
           ]
-        : platform === "linux" ? ["--disable-dev-shm-usage", "--disable-renderer-backgrounding"] : []),
+        : ["--disable-dev-shm-usage", "--disable-frame-rate-limit"]),
+      ...(useGpu ? gpuLaunchArgs(platform) : ["--disable-gpu"]),
       ...commonArgs,
     ],
   };
 }
 
 /** Preserve DOM transparency in CDP screenshots instead of compositing onto Chromium white. */
-export async function configureTransparentViewport(cdp: CDPSession): Promise<void> {
+export async function configureTransparentViewport(
+  cdp: CDPSession,
+): Promise<void> {
   await cdp.send("Emulation.setDefaultBackgroundColorOverride", {
     color: { r: 0, g: 0, b: 0, a: 0 },
   });
@@ -115,16 +162,15 @@ export async function configureTransparentViewport(cdp: CDPSession): Promise<voi
 
 export async function captureCommittedViewport(
   cdp: CDPSession,
-  page: Page,
+  _page: Page,
   headlessFrameControl?: HeadlessFrameControl,
 ): Promise<{ data: string; hasDamage?: boolean }> {
   if (BROWSER_COMMIT_MODE === "headless-page-capture") {
-    // The timeline already commits layout and waits for fonts/images. Avoid
-    // Playwright's repeated DOM preparation and use lossless fast PNG encoding.
-    // Keep alpha explicit: another screenshot consumer may reset the override.
-    await configureTransparentViewport(cdp);
     return cdp.send("Page.captureScreenshot", {
-      format: "png", fromSurface: true, captureBeyondViewport: false, optimizeForSpeed: true,
+      format: "png",
+      fromSurface: true,
+      captureBeyondViewport: false,
+      optimizeForSpeed: true,
     });
   }
   if (headlessFrameControl === undefined) {
@@ -146,10 +192,10 @@ export async function initializeHeadlessFrameControl(
   cdp: CDPSession,
 ): Promise<HeadlessFrameControl> {
   await cdp.send("Page.enable");
-  const virtualTime = await cdp.send("Emulation.setVirtualTimePolicy", {
+  const virtualTime = (await cdp.send("Emulation.setVirtualTimePolicy", {
     policy: "pause",
     initialVirtualTime: 0,
-  }) as { virtualTimeTicksBase?: number };
+  })) as { virtualTimeTicksBase?: number };
   if (!Number.isFinite(virtualTime.virtualTimeTicksBase)) {
     throw new CoreError(
       "HEADLESS_FRAME_CONTROL_INIT_FAILED",
@@ -170,12 +216,13 @@ export async function captureHeadlessCommittedViewport(
   cdp: CDPSession,
   control: HeadlessFrameControl,
 ): Promise<{ data: string; hasDamage?: boolean }> {
-  const capture = () => cdp.send("HeadlessExperimental.beginFrame", {
-    frameTimeTicks: takeFrameTimeTicks(control),
-    interval: BEGIN_FRAME_INTERVAL_MS,
-    noDisplayUpdates: false,
-    screenshot: { format: "png" },
-  }) as Promise<{ screenshotData?: string; hasDamage?: boolean }>;
+  const capture = () =>
+    cdp.send("HeadlessExperimental.beginFrame", {
+      frameTimeTicks: takeFrameTimeTicks(control),
+      interval: BEGIN_FRAME_INTERVAL_MS,
+      noDisplayUpdates: false,
+      screenshot: { format: "png" },
+    }) as Promise<{ screenshotData?: string; hasDamage?: boolean }>;
   // A newly created headless surface can report no screenshot data for its
   // first frame(s), especially with software rasterization in a container.
   // Drive a fresh compositor frame between bounded capture attempts.

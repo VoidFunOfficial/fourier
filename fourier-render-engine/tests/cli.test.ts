@@ -3,12 +3,7 @@ import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { isAbsolute, join } from "node:path";
 import type { BenchmarkRunResult } from "../benchmark/benchmark.ts";
-import {
-  parseCli,
-  runCli,
-  type CliIo,
-  type CliRuntime,
-} from "../src/cli.ts";
+import { type CliIo, type CliRuntime, parseCli, runCli } from "../src/cli.ts";
 
 function memoryIo(): {
   io: CliIo;
@@ -70,34 +65,132 @@ afterAll(async () => {
 });
 
 describe("Fourier CLI 参数接口", () => {
+  test("可选择 preview 导出，拒绝未知或相互冲突的渲染方式", () => {
+    const render = ["render", "main.tsx", "-o", "out.mp4", "--render-method"];
+    for (const renderMethod of ["deterministic", "fast", "preview"]) {
+      expect(parseCli([...render, renderMethod])).toMatchObject({
+        options: { renderMethod },
+      });
+    }
+    expect(() => parseCli([...render, "unknown"])).toThrow();
+    expect(() => parseCli([...render, "preview", "--fast-render"])).toThrow();
+    expect(
+      parseCli([...render, "preview", "--preview-fps", "5"]),
+    ).toMatchObject({ options: { previewFps: 5 } });
+    expect(() =>
+      parseCli([...render, "preview", "--preview-fps", "0"]),
+    ).toThrow();
+    expect(() => parseCli([...render, "fast", "--preview-fps", "5"])).toThrow();
+  });
   test("并发渲染参数独立于 fast-render 开关，并校验正整数", () => {
-    expect(parseCli(["render", "main.tsx", "-o", "out.mp4", "--fast-render-para", "4", "--no-fast-render"]))
-      .toMatchObject({ options: { fastRenderParallel: 4, fastRender: false } });
-    for (const count of ["0", "-1", "2.5", "Infinity", "bad", "9007199254740992"]) {
-      expect(() => parseCli(["render", "main.tsx", "-o", "out.mp4", "--fast-render-para", count])).toThrow();
+    expect(
+      parseCli([
+        "render",
+        "main.tsx",
+        "-o",
+        "out.mp4",
+        "--fast-render-para",
+        "4",
+        "--no-fast-render",
+      ]),
+    ).toMatchObject({ options: { fastRenderParallel: 4, fastRender: false } });
+    for (const count of [
+      "0",
+      "-1",
+      "2.5",
+      "Infinity",
+      "bad",
+      "9007199254740992",
+    ]) {
+      expect(() =>
+        parseCli([
+          "render",
+          "main.tsx",
+          "-o",
+          "out.mp4",
+          "--fast-render-para",
+          count,
+        ]),
+      ).toThrow();
     }
   });
-  test("FFmpeg encoder, hardware quality and filter threads reach render options", () => {
-    expect(parseCli(["render", "main.tsx", "-o", "out.mp4", "--video-encoder", "h264_videotoolbox", "--video-quality", "80", "--ffmpeg-threads", "0"]))
-      .toMatchObject({ options: { videoEncoder: "h264_videotoolbox", videoQuality: 80, ffmpegThreads: 0 } });
-    for (const args of [["--video-encoder", "bad"], ["--video-quality", "101"], ["--ffmpeg-threads", "-1"]]) {
-      expect(() => parseCli(["render", "main.tsx", "-o", "out.mp4", ...args])).toThrow();
+  test("FFmpeg encoder, hardware quality, GPU and allowInputChange reach render options", () => {
+    expect(
+      parseCli([
+        "render",
+        "main.tsx",
+        "-o",
+        "out.mp4",
+        "--video-encoder",
+        "h264_videotoolbox",
+        "--video-quality",
+        "80",
+        "--ffmpeg-threads",
+        "0",
+        "--gpu",
+        "--allow-input-change",
+      ]),
+    ).toMatchObject({
+      options: {
+        videoEncoder: "h264_videotoolbox",
+        videoQuality: 80,
+        ffmpegThreads: 0,
+        gpu: true,
+        allowInputChange: true,
+      },
+    });
+    for (const args of [
+      ["--video-encoder", "bad"],
+      ["--video-quality", "101"],
+      ["--ffmpeg-threads", "-1"],
+    ]) {
+      expect(() =>
+        parseCli(["render", "main.tsx", "-o", "out.mp4", ...args]),
+      ).toThrow();
     }
   });
   test("FAST_RENDER accepts opt-in and an explicit opt-out without affecting preview", () => {
-    expect(parseCli(["render", "main.tsx", "-o", "out.mp4", "--fast-render"]))
-      .toMatchObject({ kind: "render", options: { fastRender: true } });
-    expect(parseCli(["render", "main.tsx", "-o", "out.mp4", "--no-fast-render"]))
-      .toMatchObject({ kind: "render", options: { fastRender: false } });
-    expect(() => parseCli(["render", "main.tsx", "-o", "out.mp4", "--fast-render", "--no-fast-render"]))
-      .toThrow();
+    expect(
+      parseCli(["render", "main.tsx", "-o", "out.mp4", "--fast-render"]),
+    ).toMatchObject({ kind: "render", options: { fastRender: true } });
+    expect(
+      parseCli(["render", "main.tsx", "-o", "out.mp4", "--no-fast-render"]),
+    ).toMatchObject({ kind: "render", options: { fastRender: false } });
+    expect(() =>
+      parseCli([
+        "render",
+        "main.tsx",
+        "-o",
+        "out.mp4",
+        "--fast-render",
+        "--no-fast-render",
+      ]),
+    ).toThrow();
     const defaultRender = parseCli(["render", "main.tsx", "-o", "out.mp4"]);
     if (defaultRender.kind !== "render") throw new Error("expected render");
     expect(defaultRender.options.fastRender).toBeUndefined();
-    expect(parseCli(["render", "main.tsx", "-o", "out.mp4", "--fast-render", "--fast-render-speed", "8"]))
-      .toMatchObject({ options: { fastRender: true, fastRenderSpeed: 8 } });
+    expect(
+      parseCli([
+        "render",
+        "main.tsx",
+        "-o",
+        "out.mp4",
+        "--fast-render",
+        "--fast-render-speed",
+        "8",
+      ]),
+    ).toMatchObject({ options: { fastRender: true, fastRenderSpeed: 8 } });
     for (const speed of ["0", "-2", "Infinity", "bad"]) {
-      expect(() => parseCli(["render", "main.tsx", "-o", "out.mp4", "--fast-render-speed", speed])).toThrow();
+      expect(() =>
+        parseCli([
+          "render",
+          "main.tsx",
+          "-o",
+          "out.mp4",
+          "--fast-render-speed",
+          speed,
+        ]),
+      ).toThrow();
     }
   });
   test("路由七个子命令并把输出路径规范化为绝对路径", () => {
@@ -128,7 +221,15 @@ describe("Fourier CLI 参数接口", () => {
       validate.kind,
       inspect.kind,
       tts.kind,
-    ]).toEqual(["check", "render", "preview", "benchmark", "validate", "inspect", "tts"]);
+    ]).toEqual([
+      "check",
+      "render",
+      "preview",
+      "benchmark",
+      "validate",
+      "inspect",
+      "tts",
+    ]);
     if (render.kind !== "render" || preview.kind !== "preview") {
       throw new Error("expected render and preview invocations");
     }
@@ -150,20 +251,45 @@ describe("Fourier CLI 参数接口", () => {
       action: "bind",
       baseUrl: "http://127.0.0.1:9876",
     });
-    expect(parseCli(["tts", "show"])).toMatchObject({ kind: "tts", action: "show" });
-    expect(parseCli(["tts", "unbind"])).toMatchObject({ kind: "tts", action: "unbind" });
-    expect(() => parseCli(["tts", "bind", "ftp://tts.local"])).toThrow("只支持 http");
+    expect(parseCli(["tts", "show"])).toMatchObject({
+      kind: "tts",
+      action: "show",
+    });
+    expect(parseCli(["tts", "unbind"])).toMatchObject({
+      kind: "tts",
+      action: "unbind",
+    });
+    expect(() => parseCli(["tts", "bind", "ftp://tts.local"])).toThrow(
+      "只支持 http",
+    );
   });
 
   test("render/preview 接受显式 DOM page 数", () => {
     const render = parseCli([
-      "render", "main.tsx", "-o", "out.mp4", "--dom-pages", "3", "--verbose",
+      "render",
+      "main.tsx",
+      "-o",
+      "out.mp4",
+      "--dom-pages",
+      "3",
+      "--verbose",
     ]);
     const preview = parseCli([
-      "preview", "main.tsx", "-o", "out.png", "--anchor", "0f",
-      "--range-start", "0f", "--range-end", "1f", "--dom-pages", "2",
+      "preview",
+      "main.tsx",
+      "-o",
+      "out.png",
+      "--anchor",
+      "0f",
+      "--range-start",
+      "0f",
+      "--range-end",
+      "1f",
+      "--dom-pages",
+      "2",
     ]);
-    if (render.kind !== "render" || preview.kind !== "preview") throw new Error("unexpected invocation");
+    if (render.kind !== "render" || preview.kind !== "preview")
+      throw new Error("unexpected invocation");
     expect(render.options.domPages).toBe(3);
     expect(render.verbose).toBe(true);
     expect(preview.options.domPages).toBe(2);
@@ -174,18 +300,27 @@ describe("Fourier CLI 参数接口", () => {
 
   test("TTS 端口参数映射到本机服务地址", () => {
     const render = parseCli([
-      "render", "main.tsx", "-o", "out.mp4", "--tts-port", "9876",
+      "render",
+      "main.tsx",
+      "-o",
+      "out.mp4",
+      "--tts-port",
+      "9876",
     ]);
     if (render.kind !== "render") throw new Error("unexpected invocation");
     expect(render.options.tts?.baseUrl).toBe("http://127.0.0.1:9876");
     expect(() =>
       parseCli([
-        "inspect", "main.tsx", "--tts-port", "9876",
-        "--tts-url", "http://localhost:8765",
-      ])
+        "inspect",
+        "main.tsx",
+        "--tts-port",
+        "9876",
+        "--tts-url",
+        "http://localhost:8765",
+      ]),
     ).toThrow("不能同时使用");
     expect(() =>
-      parseCli(["inspect", "main.tsx", "--tts-port", "70000"])
+      parseCli(["inspect", "main.tsx", "--tts-port", "70000"]),
     ).toThrow("参数非法");
   });
 
@@ -199,12 +334,10 @@ describe("Fourier CLI 参数接口", () => {
       "Unknown option",
     );
     expect(() => parseCli(["render", "main.tsx"])).toThrow("--output");
-    expect(() =>
-      parseCli(["inspect", "main.tsx", "other.tsx"])
-    ).toThrow("只接受一个");
-    expect(() => parseCli(["benchmark", "main.tsx"])).toThrow(
-      "不接受位置参数",
+    expect(() => parseCli(["inspect", "main.tsx", "other.tsx"])).toThrow(
+      "只接受一个",
     );
+    expect(() => parseCli(["benchmark", "main.tsx"])).toThrow("不接受位置参数");
   });
 });
 
@@ -212,7 +345,9 @@ describe("Fourier CLI AI JSONL", () => {
   test("check 输出 ABI v1 DOM artifact 且无迁移警告", async () => {
     const output = memoryIo();
     const runtime: CliRuntime = {
-      runBenchmark: async () => { throw new Error("unexpected benchmark"); },
+      runBenchmark: async () => {
+        throw new Error("unexpected benchmark");
+      },
       checkArtifact: async (entryPath) => ({
         valid: true,
         entryPath,
@@ -222,7 +357,9 @@ describe("Fourier CLI AI JSONL", () => {
         warnings: [],
       }),
     };
-    expect(await runCli(["--ai", "check", "Artifact.tsx"], output.io, runtime)).toBe(0);
+    expect(
+      await runCli(["--ai", "check", "Artifact.tsx"], output.io, runtime),
+    ).toBe(0);
     expect(jsonLines(output.stdout).at(-1)).toMatchObject({
       type: "result",
       command: "check",
@@ -235,7 +372,10 @@ describe("Fourier CLI AI JSONL", () => {
   });
 
   test("help 和 version 在 AI 模式返回单个 result", async () => {
-    for (const args of [["--ai", "--help"], ["--version", "--ai"]]) {
+    for (const args of [
+      ["--ai", "--help"],
+      ["--version", "--ai"],
+    ]) {
       const output = memoryIo();
       expect(await runCli(args, output.io)).toBe(0);
       expect(output.stderr.join("")).toBe("");

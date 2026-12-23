@@ -1,3 +1,4 @@
+import type { RenderMethod } from "@fourier-video/core/artifact";
 import type { TemplatePropValue } from "@fourier-video/sdk/project";
 
 export type NodeKind =
@@ -269,7 +270,12 @@ export interface RenderVideoSegment {
 export interface RenderModuleUnit {
   nodeId: string;
   moduleKind: "scene" | "template";
-  path: string;
+  /** Optional legacy caller-supplied media. Engine-created units are logical. */
+  path?: string;
+  /** Composition and clip/loop/hold operations, with no materialized media. */
+  project?: ResolvedProject;
+  children?: ReadonlyMap<string, RenderModuleUnit>;
+  dependencies?: Readonly<Record<string, readonly string[]>>;
   contentKey: string;
   unitKey: string;
   /** Independent stream identities for incremental parent composition. */
@@ -349,6 +355,10 @@ export interface RenderOptions {
   output: string;
   /** Experimental continuous capture. Defaults to the FAST_RENDER environment switch. */
   fastRender?: boolean;
+  /** DOM capture backend. preview samples the mounted SDK root into a native canvas. */
+  renderMethod?: RenderMethod;
+  /** Maximum animation samples per second for preview exports (default 10). */
+  previewFps?: number;
   /** Logical clock multiplier. Defaults to FAST_RENDER_SPEED, then 4. */
   fastRenderSpeed?: number;
   /** Export workers. Defaults to FAST_RENDER-PARA, then 1; independent of fastRender. */
@@ -365,7 +375,13 @@ export interface RenderOptions {
   crf?: number;
   preset?: string;
   frameConcurrency?: number;
+  /** Application frame buffers only; defaults to 256 MiB. */
+  frameBufferBytes?: number;
   domPages?: number;
+  /** Enable hardware GPU/Metal rasterization for Chromium WebGL & CSS effects. */
+  gpu?: boolean;
+  /** Commit rendered output instead of failing when inputs change mid-render (skips reuse indexing). */
+  allowInputChange?: boolean;
   validateMedia?: boolean;
   keepTemporaryFiles?: boolean;
   tts?: TtsOptions;
@@ -395,6 +411,9 @@ export interface RenderResult {
   totalFrames: number;
   durationSeconds: number;
   elapsedMs: number;
+  reuse?: "rendered" | "output" | "video" | "partial";
+  renderedFrames?: number;
+  reusedFrames?: number;
 }
 
 export interface RenderContext {

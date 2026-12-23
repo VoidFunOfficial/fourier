@@ -1,0 +1,76 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true,
+    "defaultBranch": "main"
+  },
+  "files": {
+    "includes": [
+      "fourier-core/src/**",
+      "fourier-core/tests/**",
+      "fourier-core/scripts/**",
+      "fourier-sdk/src/**",
+      "fourier-sdk/tests/**",
+      "fourier-sdk/scripts/**",
+      "fourier-render-engine/src/**",
+      "fourier-render-engine/tests/**",
+      "fourier-render-engine/scripts/**",
+      "fourier-render-engine/benchmark/**",
+      "fourier-cut/src/**",
+      "fourier-cut/tests/**",
+      "fourier-cut/scripts/**",
+      "scripts/**",
+      "!**/node_modules",
+      "!**/dist",
+      "!fourier-cut/src/upstream",
+      "!**/tests/.preview-server-*"
+    ]
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 80
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "double",
+      "trailingCommas": "all",
+      "semicolons": "always"
+    }
+  },
+  "linter": {
+    "rules": {
+      "preset": "recommended",
+      "a11y": {
+        "noLabelWithoutControl": "warn",
+        "noStaticElementInteractions": "warn",
+        "noSvgWithoutTitle": "warn",
+        "useAnchorContent": "warn",
+        "useAriaPropsSupportedByRole": "warn",
+        "useButtonType": "warn",
+        "useKeyWithClickEvents": "warn",
+        "useMediaCaption": "warn",
+        "useSemanticElements": "warn",
+        "useValidAriaRole": "warn"
+      },
+      "correctness": {
+        "noChildrenProp": "warn",
+        "noComponentHookFactories": "warn",
+        "noNestedComponentDefinitions": "warn",
+        "noUnreachable": "warn",
+        "useExhaustiveDependencies": "warn",
+        "useHookAtTopLevel": "warn",
+        "useJsxKeyInIterable": "warn"
+      },
+      "suspicious": {
+        "noArrayIndexKey": "warn",
+        "noAssignInExpressions": "warn",
+        "noControlCharactersInRegex": "warn",
+        "noImplicitAnyLet": "warn",
+        "useIterableCallbackReturn": "warn"
+      }
+    }
+  }
+}

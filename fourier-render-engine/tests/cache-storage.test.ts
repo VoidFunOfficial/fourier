@@ -1,18 +1,36 @@
+import { Database } from "bun:sqlite";
 import { afterEach, describe, expect, test } from "bun:test";
-import { mkdtemp, readdir, realpath, rm, stat, symlink } from "node:fs/promises";
+import { randomBytes } from "node:crypto";
+import {
+  mkdtemp,
+  readdir,
+  realpath,
+  rm,
+  stat,
+  symlink,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { CacheIndexStore } from "../src/cache-index-store.ts";
+import { CacheIndexStore, INDEX_MAX_AGE_MS } from "../src/cache-index-store.ts";
 import { compactRenderCache } from "../src/cache-maintenance.ts";
-import { deduplicateCacheFile } from "../src/cache-storage.ts";
-import { ContentIndex, contentKey, fileStamp, hashFile, writeIndex } from "../src/content-index.ts";
-import { VisualCache } from "../src/visual-cache.ts";
 import { parseCli, runCli } from "../src/cli.ts";
+import {
+  ContentIndex,
+  contentKey,
+  fileStamp,
+  hashFile,
+  writeIndex,
+} from "../src/content-index.ts";
 
 const directories: string[] = [];
-afterEach(async () => { for (const path of directories.splice(0)) await rm(path, { recursive: true, force: true }); });
+afterEach(async () => {
+  for (const path of directories.splice(0))
+    await rm(path, { recursive: true, force: true });
+});
 async function directory() {
-  const path = await realpath(await mkdtemp(join(tmpdir(), "fourier-cache-storage-")));
+  const path = await realpath(
+    await mkdtemp(join(tmpdir(), "fourier-cache-storage-")),
+  );
   directories.push(path);
   return path;
 }
@@ -33,7 +51,11 @@ describe("紧凑缓存索引", () => {
     const warm = new ContentIndex(root, true);
     await warm.file(join(root, "assets", "1.bin"));
     expect(warm.stats).toEqual({ hashedFiles: 0, reusedDigests: 1 });
-    for (const part of [".staging/render", "scenes/.abc.staging", "visuals/.corrupt/old"]) {
+    for (const part of [
+      ".staging/render",
+      "scenes/.abc.staging",
+      "visuals/.corrupt/old",
+    ]) {
       const temporary = join(root, ".render-cache", part, "frame.png");
       await Bun.write(temporary, "pixels");
       await index.file(temporary);
@@ -43,11 +65,22 @@ describe("紧凑缓存索引", () => {
 
   test("旧 JSON 命中后才迁移，损坏数据库会从素材重建摘要", async () => {
     const root = await directory();
-    const path = join(root, "asset.bin"); await Bun.write(path, "pixels");
+    const path = join(root, "asset.bin");
+    await Bun.write(path, "pixels");
     const digest = await hashFile(path);
     const key = contentKey(path);
-    const legacy = join(root, ".render-cache/index/v1/files", key.slice(0, 2), `${key}.json`);
-    await writeIndex(legacy, { schema: "fourier-content-index-v1", path, stamp: await fileStamp(path), sha256: digest.sha256 });
+    const legacy = join(
+      root,
+      ".render-cache/index/v1/files",
+      key.slice(0, 2),
+      `${key}.json`,
+    );
+    await writeIndex(legacy, {
+      schema: "fourier-content-index-v1",
+      path,
+      stamp: await fileStamp(path),
+      sha256: digest.sha256,
+    });
     const index = new ContentIndex(root, true);
     expect(await index.file(path)).toBe(digest.sha256);
     expect(index.stats.reusedDigests).toBe(1);
@@ -60,16 +93,32 @@ describe("紧凑缓存索引", () => {
   });
 
   test("大型依赖索引透明压缩，并发进程写入不同记录不会丢失", async () => {
-    const root = await directory(); const store = new CacheIndexStore(root);
-    const value = { nodes: Object.fromEntries(Array.from({ length: 5000 }, (_, i) => [`node-${i}`, { video: "a".repeat(64), audio: "b".repeat(64) }])) };
+    const root = await directory();
+    const store = new CacheIndexStore(root);
+    const value = {
+      nodes: Object.fromEntries(
+        Array.from({ length: 5000 }, (_, i) => [
+          `node-${i}`,
+          { video: "a".repeat(64), audio: "b".repeat(64) },
+        ]),
+      ),
+    };
     expect(store.write("projects", "large", value)).toBe(true);
     expect(store.read("projects", "large")).toEqual(value);
-    expect((await stat(store.path)).size).toBeLessThan(JSON.stringify(value).length / 5);
-    const module = new URL("../src/cache-index-store.ts", import.meta.url).pathname;
+    expect((await stat(store.path)).size).toBeLessThan(
+      JSON.stringify(value).length / 5,
+    );
+    const module = new URL("../src/cache-index-store.ts", import.meta.url)
+      .pathname;
     const script = `import { CacheIndexStore } from ${JSON.stringify(module)};
       const store = new CacheIndexStore(process.argv[1]);
       for (let i = 0; i < 40; i++) if (!store.write('concurrent', process.argv[2] + i, i)) process.exit(2);`;
-    const children = ["a", "b", "c"].map((id) => Bun.spawn([process.execPath, "-e", script, root, id], { stdout: "ignore", stderr: "pipe" }));
+    const children = ["a", "b", "c"].map((id) =>
+      Bun.spawn([process.execPath, "-e", script, root, id], {
+        stdout: "ignore",
+        stderr: "pipe",
+      }),
+    );
     for (const child of children) {
       const error = await new Response(child.stderr).text();
       expect(error).toBe("");
@@ -80,132 +129,159 @@ describe("紧凑缓存索引", () => {
   });
 });
 
-describe("无损缓存去重", () => {
-  test("不同内容键共享相同媒体的 inode，损坏代表文件不会污染新条目", async () => {
-    const root = await directory();
-    const bytes = new Uint8Array(64 * 1024).fill(71);
-    const paths = ["first", "second", "third"].map((name) => join(root, `${name}.mov`));
-    for (const path of paths.slice(0, 2)) {
-      await Bun.write(path, bytes);
-      await deduplicateCacheFile(root, path, await hashFile(path));
-    }
-    expect((await stat(paths[0]!)).ino).toBe((await stat(paths[1]!)).ino);
-    await Bun.write(paths[0]!, new Uint8Array(bytes.length).fill(72));
-    await Bun.write(paths[2]!, bytes);
-    await deduplicateCacheFile(root, paths[2]!, await hashFile(paths[2]!));
-    expect(new Uint8Array(await Bun.file(paths[2]!).arrayBuffer())).toEqual(bytes);
-    expect((await stat(paths[2]!)).ino).not.toBe((await stat(paths[0]!)).ino);
-  });
-
-  test("视觉缓存保留独立身份并共享完全相同的 PNG", async () => {
-    const root = await directory(); const cache = new VisualCache(root);
-    const paths: string[] = [];
-    for (const key of ["one", "two"]) {
-      const staging = await cache.createStaging(key); const path = join(staging, "static.png");
-      await Bun.write(path, "same pixels");
-      paths.push((await cache.commit({ key, staging, frameCount: 1,
-        visual: { nodeId: key, path, type: "static", width: 1, height: 1 } })).path);
-    }
-    expect((await stat(paths[0]!)).ino).toBe((await stat(paths[1]!)).ino);
-    expect((await cache.load("two"))?.nodeId).toBe("two");
-  });
-
-  test("目录外代表文件和符号链接不会用于去重", async () => {
-    const root = await directory(); const outside = await directory();
-    const path = join(root, "media.mov"); const source = join(outside, "source.mov");
-    await Bun.write(path, "same"); await Bun.write(source, "same");
-    const digest = await hashFile(path); const store = new CacheIndexStore(root);
-    store.write("media", `${digest.sha256}:${digest.size}`, `../${outside.split("/").at(-1)}/source.mov`);
-    expect(await deduplicateCacheFile(root, path, digest)).toBe(0);
-    expect((await stat(path)).ino).not.toBe((await stat(source)).ino);
-    const symbolic = join(root, "link.mov"); await symlink(source, symbolic);
-    store.write("media", `${digest.sha256}:${digest.size}`, "link.mov");
-    expect(await deduplicateCacheFile(root, path, digest)).toBe(0);
-    expect(await Bun.file(source).text()).toBe("same");
-  });
-});
-
-test("整理旧缓存可预览、去重和迁移，保留素材、暂存和损坏媒体", async () => {
-  const root = await directory(); const cacheRoot = join(root, ".render-cache");
-  const bytes = new Uint8Array(64 * 1024).fill(42);
-  const paths: string[] = [];
-  for (const key of ["one", "two", "bad"]) {
-    const path = join(cacheRoot, "scenes", key, "raw.mov");
-    await Bun.write(path, bytes); paths.push(path);
-    const digest = await hashFile(path);
-    await Bun.write(join(dirname(path), "manifest.json"), JSON.stringify({ schema: "fourier-scene-unit-v3", file: { path: "raw.mov", ...digest } }, null, 2));
-  }
-  await Bun.write(paths[2]!, "damaged");
-  const asset = join(root, "asset.bin"); await Bun.write(asset, bytes);
-  const assetKey = contentKey(asset);
-  const legacy = join(cacheRoot, "index/v1/files", assetKey.slice(0, 2), `${assetKey}.json`);
-  await writeIndex(legacy, { schema: "fourier-content-index-v1", path: asset, stamp: await fileStamp(asset), ...(await hashFile(asset)) });
-  const staging = join(cacheRoot, "visuals/v2/.staging/pending/visual.mov"); await Bun.write(staging, "working");
-  const preview = await compactRenderCache(root, { dryRun: true });
-  expect(preview).toMatchObject({ deduplicatedFiles: 1, migratedIndexes: 1, skippedFiles: 1 });
-  expect(preview.after).toEqual(preview.before);
-  expect((await stat(paths[0]!)).ino).not.toBe((await stat(paths[1]!)).ino);
-  expect(await Bun.file(new CacheIndexStore(cacheRoot).path).exists()).toBe(false);
-  const result = await compactRenderCache(root);
-  expect(result).toMatchObject({ deduplicatedFiles: 1, migratedIndexes: 1, skippedFiles: 1 });
-  expect(result.after.allocatedBytes).toBeLessThan(result.before.allocatedBytes);
-  expect((await stat(paths[0]!)).ino).toBe((await stat(paths[1]!)).ino);
-  expect((await stat(asset)).ino).not.toBe((await stat(paths[0]!)).ino);
-  expect(await Bun.file(staging).text()).toBe("working");
-  expect(await Bun.file(paths[2]!).text()).toBe("damaged");
-  expect(await Bun.file(legacy).exists()).toBe(false);
-  expect(await compactRenderCache(root)).toMatchObject({ deduplicatedFiles: 0, migratedIndexes: 0 });
-});
-
-test("cache compact CLI 提供 dry-run 和 JSONL，拒绝无关路径", async () => {
+test("索引有硬容量上限、最近使用淘汰和过期清理，不再记录媒体去重", async () => {
   const root = await directory();
-  expect(parseCli(["cache", "compact", root, "--dry-run", "--ai"]))
-    .toEqual({ kind: "cache", project: root, dryRun: true, ai: true });
+  let now = Date.now();
+  const store = new CacheIndexStore(root, {
+    maximumBytes: 64 * 1024,
+    now: () => now,
+  });
+  for (let i = 0; i < 40; i++) {
+    now++;
+    expect(
+      store.write("files", String(i), randomBytes(4096).toString("hex")),
+    ).toBe(true);
+    expect((await stat(store.path)).size).toBeLessThanOrEqual(64 * 1024);
+  }
+  expect(store.read("files", "0")).toBeUndefined();
+  expect(store.read("files", "39")).toBeDefined();
+  expect(store.write("media", "old", "visual.mov")).toBe(false);
+  expect(store.entries("media")).toEqual([]);
+  now += INDEX_MAX_AGE_MS + 1;
+  expect(store.read("files", "39")).toBeUndefined();
+  expect(store.write("files", "new", "metadata")).toBe(true);
+  expect(store.entries("files")).toEqual([{ key: "new", value: "metadata" }]);
+  expect(
+    store.write("files", "too-large", randomBytes(70 * 1024).toString("hex")),
+  ).toBe(false);
+  expect((await stat(store.path)).size).toBeLessThanOrEqual(64 * 1024);
+});
+
+async function legacy(
+  root: string,
+  kind: "scene" | "visual" | "composition",
+  name: string,
+) {
+  const key = contentKey(name);
+  const directory = join(
+    root,
+    ".render-cache",
+    kind === "scene"
+      ? `scenes/${key}`
+      : kind === "visual"
+        ? `visuals/v2/${key}`
+        : `composition/v1/${key}`,
+  );
+  const path = join(
+    directory,
+    kind === "scene"
+      ? "raw.mov"
+      : kind === "visual"
+        ? "static.png"
+        : "media.mov",
+  );
+  await Bun.write(path, new Uint8Array(64 * 1024).fill(42));
+  const file = { path: path.split("/").at(-1)!, ...(await hashFile(path)) };
+  const manifest =
+    kind === "scene"
+      ? { schema: "fourier-scene-unit-v5", contentKey: key, file }
+      : kind === "visual"
+        ? { schema: "fourier-visual-cache-v2", key, files: [file] }
+        : { schema: "fourier-media-cache-v1", key, ...file };
+  await Bun.write(join(directory, "manifest.json"), JSON.stringify(manifest));
+  return path;
+}
+
+test("历史清理仅删除已验证的可重建媒体，录音、TTS、成片和未知内容保持原样", async () => {
+  const root = await directory();
+  const cacheRoot = join(root, ".render-cache");
+  const paths = await Promise.all([
+    legacy(root, "scene", "scene"),
+    legacy(root, "visual", "visual"),
+    legacy(root, "composition", "composition"),
+  ]);
+  const unknown = await legacy(root, "scene", "unknown");
+  await Bun.write(
+    join(dirname(unknown), "voice.m4a"),
+    "a recording placed next to a cache",
+  );
+  const corrupt = await legacy(root, "visual", "corrupt");
+  await Bun.write(corrupt, "damaged");
+  const symbolic = await legacy(root, "scene", "symbolic");
+  const recording = join(cacheRoot, "recordings/voice.m4a");
+  await Bun.write(recording, "original voice");
+  const tts = join(cacheRoot, "tts/voice.wav");
+  await Bun.write(tts, "source speech");
+  await rm(symbolic);
+  await symlink(recording, symbolic);
+  const staging = join(cacheRoot, "visuals/v2/.staging/active/frame.png");
+  await Bun.write(staging, "in progress");
+  const output = await legacy(root, "scene", "delivered-output");
+  const store = new CacheIndexStore(cacheRoot);
+  store.write("outputs", "last", { output });
+  // A database from the previous engine may still contain media records.
+  const database = new Database(store.path);
+  database
+    .query("INSERT INTO records VALUES (?, ?, ?, ?)")
+    .run(
+      "media",
+      "old",
+      Buffer.from([0, ...Buffer.from('"legacy"')]),
+      Date.now(),
+    );
+  database.close();
+  const beforeRecording = await Bun.file(recording).arrayBuffer();
+  const preview = await compactRenderCache(root, { dryRun: true });
+  expect(preview.removedMediaEntries).toBe(3);
+  expect(preview.after).toEqual(preview.before);
+  for (const path of paths) expect(await Bun.file(path).exists()).toBe(true);
+  const cleaned = await compactRenderCache(root);
+  expect(cleaned.removedMediaEntries).toBe(3);
+  expect(cleaned.removedCompositionEntries).toBe(1);
+  expect(cleaned.removedMediaBytes).toBe(3 * 64 * 1024);
+  expect(cleaned.after.allocatedBytes).toBeLessThan(
+    cleaned.before.allocatedBytes,
+  );
+  for (const path of paths) expect(await Bun.file(path).exists()).toBe(false);
+  expect(await Bun.file(recording).arrayBuffer()).toEqual(beforeRecording);
+  for (const path of [unknown, corrupt, symbolic, tts, staging, output])
+    expect(await Bun.file(path).exists()).toBe(true);
+  const updated = new Database(store.path);
+  expect(
+    updated
+      .query("SELECT count(*) AS count FROM records WHERE namespace = 'media'")
+      .get(),
+  ).toEqual({ count: 0 });
+  updated.close();
+  expect((await compactRenderCache(root)).removedMediaEntries).toBe(0);
+});
+
+test("cache compact CLI 提供 dry-run 和 JSONL，并拒绝符号链接缓存目录", async () => {
+  const root = await directory();
+  expect(parseCli(["cache", "compact", root, "--dry-run", "--ai"])).toEqual({
+    kind: "cache",
+    project: root,
+    dryRun: true,
+    ai: true,
+  });
   expect(() => parseCli(["cache", "compact", root, "extra"])).toThrow();
   const output: string[] = [];
-  expect(await runCli(["cache", "compact", root, "--dry-run", "--ai"], {
-    stdout(value) { output.push(value); }, stderr() {},
-  })).toBe(0);
-  expect(output.flatMap((line) => line.trim().split("\n")).map((line) => JSON.parse(line).type)).toEqual(["start", "result"]);
-  const outside = await directory(); await symlink(outside, join(root, ".render-cache"));
-  await expect(compactRenderCache(root)).rejects.toMatchObject({ code: "CACHE_PATH_INVALID" });
-});
-
-test("移除已停用的合成分片和音轨，只清理完整旧条目，保留录音和未知文件", async () => {
-  const root = await directory(); const cacheRoot = join(root, ".render-cache");
-  const paths: string[] = [];
-  for (const name of ["video", "audio", "unknown", "symbolic"]) {
-    const key = contentKey(name);
-    const path = join(cacheRoot, "composition/v1", key, "media.mov");
-    await Bun.write(path, `cached-${name}`);
-    await Bun.write(join(dirname(path), "manifest.json"), JSON.stringify({
-      schema: "fourier-media-cache-v1", key, path: "media.mov", ...(await hashFile(path)),
-    }));
-    paths.push(path);
-  }
-  await Bun.write(join(dirname(paths[2]!), "user.txt"), "keep");
-  const recording = join(cacheRoot, "recordings/voice.m4a"); await Bun.write(recording, "source voice");
-  await rm(paths[3]!); await symlink(recording, paths[3]!);
-  const staging = join(cacheRoot, "composition/v1/.staging/active/media.mov"); await Bun.write(staging, "in flight");
-  const store = new CacheIndexStore(cacheRoot);
-  store.write("projects", "old", { schema: "fourier-composition-v1", chunks: [] });
-  store.write("projects", "other", { schema: "future", chunks: [] });
-  store.write("media", "old", `composition/v1/${contentKey("video")}/media.mov`);
-  const preview = await compactRenderCache(root, { dryRun: true });
-  expect(preview).toMatchObject({ removedCompositionEntries: 2, removedCompositionBytes: 24 });
-  expect(preview.after).toEqual(preview.before);
-  expect(await Bun.file(paths[0]!).exists()).toBe(true);
-  const result = await compactRenderCache(root);
-  expect(result.removedCompositionEntries).toBe(2);
-  expect(result.after.allocatedBytes).toBeLessThan(result.before.allocatedBytes);
-  expect(await Bun.file(paths[0]!).exists()).toBe(false);
-  expect(await Bun.file(paths[1]!).exists()).toBe(false);
-  expect(await Bun.file(paths[2]!).text()).toBe("cached-unknown");
-  expect(await Bun.file(paths[3]!).text()).toBe("source voice");
-  expect(await Bun.file(recording).text()).toBe("source voice");
-  expect(await Bun.file(staging).text()).toBe("in flight");
-  expect(store.read("projects", "old")).toBeUndefined();
-  expect(store.read("projects", "other")).toEqual({ schema: "future", chunks: [] });
-  expect(store.read("media", "old")).toBeUndefined();
-  expect((await compactRenderCache(root)).removedCompositionEntries).toBe(0);
+  expect(
+    await runCli(["cache", "compact", root, "--dry-run", "--ai"], {
+      stdout(value) {
+        output.push(value);
+      },
+      stderr() {},
+    }),
+  ).toBe(0);
+  expect(
+    output
+      .flatMap((line) => line.trim().split("\n"))
+      .map((line) => JSON.parse(line).type),
+  ).toEqual(["start", "result"]);
+  const outside = await directory();
+  await symlink(outside, join(root, ".render-cache"));
+  await expect(compactRenderCache(root)).rejects.toMatchObject({
+    code: "CACHE_PATH_INVALID",
+  });
 });

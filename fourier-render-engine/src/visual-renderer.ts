@@ -1,10 +1,6 @@
-import { spawnRenderProcess } from "@fourier-video/core/timeline";
-import { withRenderConcurrency, withEncoder } from "./render-concurrency.ts";
-import { withVisualFrameStream, type VisualFrameWriter } from "./visual-frame-stream.ts";
+import { createHash } from "node:crypto";
 import { existsSync, statSync } from "node:fs";
 import { mkdir, readdir, realpath, rm } from "node:fs/promises";
-import { createHash } from "node:crypto";
-import { availableParallelism } from "node:os";
 import {
   basename,
   dirname,
@@ -15,15 +11,18 @@ import {
   sep,
 } from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  runFrameShards,
+  spawnRenderProcess,
+} from "@fourier-video/core/timeline";
 import { Resvg } from "@resvg/resvg-js";
 import React from "react";
-import { captureParallelFrames, runRenderPool, runFrameShards } from "@fourier-video/core/timeline";
 import satori from "satori";
-import {
-  isCompilerInjectedReactImport,
-  isReactRuntimeImport,
-  isSdkAuthorImport,
-} from "./author-runtime.ts";
+import type {
+  CompiledVisualArtifact,
+  DynamicSubjectProvider,
+} from "./artifact-compiler.ts";
+import { compileVisualArtifact } from "./artifact-compiler.ts";
 import {
   bindSdkArtifactProps,
   isSupportedSdkAbiVersion,
@@ -31,51 +30,50 @@ import {
   SDK_ARTIFACT,
   type SupportedSdkAbiVersion,
 } from "./artifact-protocol.ts";
-import { compileVisualArtifact } from "./artifact-compiler.ts";
-import { fail } from "./errors.ts";
-import { hashSeed } from "./deterministic.ts";
 import {
-  imageAssetExtensions,
-} from "./image-assets.ts";
+  isCompilerInjectedReactImport,
+  isReactRuntimeImport,
+  isSdkAuthorImport,
+} from "./author-runtime.ts";
+import { hashSeed } from "./deterministic.ts";
+import { fail } from "./errors.ts";
+import { imageAssetExtensions } from "./image-assets.ts";
 import { sampleModifier } from "./modifiers.ts";
 import { normalizeOpenTypeFont } from "./open-type-font.ts";
 import { emitDiagnostic, traceOperation } from "./render-diagnostics.ts";
 import {
-  VisualCache,
-  VisualContentDigester,
-} from "./visual-cache.ts";
-import { SampleClock } from "./time.ts";
-import {
-  effectiveDomPageCount,
-  type TimelineInstance,
-  type TimelineVideoSurface,
-  VisualTimelineRuntime,
-} from "./visual-timeline-runtime.ts";
-import type { CompiledVisualArtifact, DynamicSubjectProvider } from "./artifact-compiler.ts";
-import {
   DOM_RENDER_PROFILE,
-  fastRenderProfile,
-  resolveFastRenderSpeed,
-  resolveFastRenderParallel,
   LEGACY_RENDER_PROFILE,
+  projectDomProfile,
+  type RenderMethod,
   type RenderProfile,
+  sampledSnapshotId,
 } from "./render-profile.ts";
+import { StreamingVisuals } from "./streaming-visuals.ts";
+import { SampleClock } from "./time.ts";
 import type {
   AudioNode,
   ImageNode,
   MotionContext,
   MotionNode,
-  ShaderNode,
   ReactNode,
   RenderContext,
   RenderNode,
   RenderOptions,
   RenderProgress,
   ResolvedProject,
+  ShaderNode,
   TextNode,
   VideoNode,
   VisualNode,
 } from "./types.ts";
+import type { VisualContentDigester } from "./visual-cache.ts";
+import {
+  effectiveDomPageCount,
+  type TimelineInstance,
+  type TimelineVideoSurface,
+  VisualTimelineRuntime,
+} from "./visual-timeline-runtime.ts";
 
 export interface SatoriFont {
   name: string;
@@ -86,10 +84,24 @@ export interface SatoriFont {
 
 export interface PreparedVisual {
   nodeId: string;
-  type: "static" | "sequence" | "media";
+  type: "static" | "sequence" | "media" | "stream";
   path: string;
   width: number;
   height: number;
+  /** True when a stream visual produces identical pixels for every frame. */
+  static?: boolean;
+  /** Internal stream flag when FFmpeg should treat the stream as a single-frame input. */
+  singleFrame?: boolean;
+  /** Wire pixel format when streaming frames to FFmpeg. */
+  pixelFormat?: "png" | "rgba";
+  /** Lazy frame source; formal rendering never materializes these PNGs. */
+  sample?: (frame: number, signal: AbortSignal) => Promise<Uint8Array>;
+  /** Lazy raw RGBA frame source; skips PNG encode/decode roundtrips. */
+  sampleRaw?: (frame: number, signal: AbortSignal) => Promise<Uint8Array>;
+  close?: () => Promise<void>;
+  frameOffset?: number;
+  /** Sparse image-sequence rate. frameOffset stays in host frames. */
+  inputFps?: string;
   /** Internal content identity used to compose Motion cache keys. */
   cacheKey?: string;
   timelineArtifacts?: readonly PreparedTimelineArtifact[];
@@ -102,6 +114,8 @@ export interface PreparedVisual {
 
 export interface PreparedTimelineArtifact {
   readonly nodeId: string;
+  /** Identifies the owning instance across incremental exports, including nested modules. */
+  readonly reuseScope?: string;
   readonly kind: "react" | "motion" | "shader";
   readonly name: string;
   readonly sdkAbiVersion: SupportedSdkAbiVersion;
@@ -111,7 +125,7 @@ export interface PreparedTimelineArtifact {
   readonly profile: RenderProfile;
 }
 
-function timelineArtifactRecord(
+export function timelineArtifactRecord(
   nodeId: string,
   artifact: CompiledVisualArtifact,
   runtime?: VisualTimelineRuntime,
@@ -120,7 +134,10 @@ function timelineArtifactRecord(
     !isSupportedSdkAbiVersion(artifact.sdkAbiVersion) ||
     !["dom-timeline", "dom-timeline-ffmpeg-video"].includes(artifact.renderer)
   ) {
-    fail("ARTIFACT_RUNTIME_MISMATCH", "timeline manifest 只记录受支持 SDK ABI DOM artifact");
+    fail(
+      "ARTIFACT_RUNTIME_MISMATCH",
+      "timeline manifest 只记录受支持 SDK ABI DOM artifact",
+    );
   }
   const renderer = artifact.renderer as PreparedTimelineArtifact["renderer"];
   return Object.freeze({
@@ -129,9 +146,12 @@ function timelineArtifactRecord(
     name: artifact.name,
     sdkAbiVersion: artifact.sdkAbiVersion,
     renderer,
-    snapshotId: artifact.snapshotId,
+    snapshotId: sampledSnapshotId(artifact.snapshotId, runtime?.renderMethod),
     dependencyDigest: artifact.dependencyDigest,
-    profile: runtime?.fastRender ? fastRenderProfile(runtime.fastRenderSpeed, runtime.fastRenderParallel) : artifact.renderProfile,
+    profile:
+      runtime && runtime.renderMethod !== "deterministic"
+        ? projectDomProfile(runtime)
+        : artifact.renderProfile,
   });
 }
 
@@ -158,6 +178,7 @@ type PreparedMotionSubject =
   | PreparedTextMotionSubject;
 
 interface PrepareOptions {
+  renderMethod?: RenderMethod;
   fastRender?: boolean;
   fastRenderSpeed?: number;
   fastRenderParallel?: number;
@@ -167,7 +188,7 @@ interface PrepareOptions {
   domPages?: number;
   timelineRuntime?: VisualTimelineRuntime;
   onProgress?: (progress: RenderProgress) => void;
-  onDiagnostic?: RenderOptions["onDiagnostic"];
+  onDiagnostic?: NonNullable<RenderOptions["onDiagnostic"]>;
   signal?: AbortSignal;
 }
 
@@ -184,10 +205,7 @@ const DETERMINISM_VIOLATIONS: Array<[RegExp, string]> = [
   [/\bDate\s*(?:\.|\()/, "系统时间 Date"],
   [/\bperformance\.now\s*\(/, "系统时间 performance.now"],
   [/\bMath\.random\s*\(/, "Math.random"],
-  [
-    /\b(?:setTimeout|setInterval|requestAnimationFrame)\s*\(/,
-    "浏览器计时器",
-  ],
+  [/\b(?:setTimeout|setInterval|requestAnimationFrame)\s*\(/, "浏览器计时器"],
   [/\b(?:Bun|Deno|process)\b/, "运行时全局对象"],
 ];
 
@@ -232,7 +250,7 @@ export async function rasterizeReact(
   }
 }
 
-async function prepareTextLayout(
+export async function prepareTextLayout(
   node: TextNode,
   maximumWidth: number,
 ): Promise<PreparedTextLayout> {
@@ -289,20 +307,14 @@ async function prepareTextLayout(
       ? {}
       : { justifyContent: verticalJustify(node.verticalAlign) }),
     overflow: "hidden",
-    ...(node.background === undefined
-      ? {}
-      : { background: node.background }),
+    ...(node.background === undefined ? {} : { background: node.background }),
   });
   const measure = async (
     width?: number,
   ): Promise<{ width: number; height: number }> => {
     let root: { width: number; height: number } | undefined;
     await satori(
-      React.createElement(
-        "div",
-        { style: containerStyle(width) },
-        content,
-      ),
+      React.createElement("div", { style: containerStyle(width) }, content),
       {
         ...(width === undefined
           ? { height: Math.max(1, node.height) }
@@ -386,7 +398,9 @@ export async function resolveProjectTextLayouts(
   await resolveProject(project);
 }
 
-async function findProjectFonts(projectRoots: readonly string[]): Promise<string[]> {
+async function findProjectFonts(
+  projectRoots: readonly string[],
+): Promise<string[]> {
   const byName = new Map<string, string>();
   for (const projectRoot of projectRoots) {
     const fontsDirectory = join(projectRoot, "fonts");
@@ -399,9 +413,11 @@ async function findProjectFonts(projectRoots: readonly string[]): Promise<string
         if (
           !entry.isFile() ||
           ![".ttf", ".otf"].includes(extname(entry.name).toLowerCase())
-        ) continue;
+        )
+          continue;
         const name = basename(entry.name, extname(entry.name));
-        if (!byName.has(name)) byName.set(name, join(entry.parentPath, entry.name));
+        if (!byName.has(name))
+          byName.set(name, join(entry.parentPath, entry.name));
       }
     } catch {
       // A scope without a fonts directory contributes no fonts.
@@ -413,9 +429,10 @@ async function findProjectFonts(projectRoots: readonly string[]): Promise<string
 export async function loadProjectFonts(
   projectDirOrRoots: string | readonly string[],
 ): Promise<SatoriFont[]> {
-  const roots = typeof projectDirOrRoots === "string"
-    ? [projectDirOrRoots]
-    : projectDirOrRoots;
+  const roots =
+    typeof projectDirOrRoots === "string"
+      ? [projectDirOrRoots]
+      : projectDirOrRoots;
   const paths = await findProjectFonts(roots);
   const fonts = await Promise.all(
     paths.map(async (path) => ({
@@ -439,9 +456,10 @@ export async function loadProjectFonts(
 export async function loadProjectFontSources(
   projectDirOrRoots: string | readonly string[],
 ): Promise<Array<{ family: string; source: string }>> {
-  const roots = typeof projectDirOrRoots === "string"
-    ? [projectDirOrRoots]
-    : projectDirOrRoots;
+  const roots =
+    typeof projectDirOrRoots === "string"
+      ? [projectDirOrRoots]
+      : projectDirOrRoots;
   return (await findProjectFonts(roots)).map((source) => ({
     family: basename(source, extname(source)),
     source,
@@ -467,15 +485,16 @@ function resolveLocalImport(importer: string, specifier: string): string {
   const base = resolve(dirname(importer), specifier);
   const extension = extname(base).toLowerCase();
   const sourceBase = extension === "" ? base : base.slice(0, -extension.length);
-  const sourceSubstitutions = extension === ".js"
-    ? [`${sourceBase}.ts`, `${sourceBase}.tsx`]
-    : extension === ".jsx"
-      ? [`${sourceBase}.tsx`]
-      : extension === ".mjs"
-        ? [`${sourceBase}.mts`]
-        : extension === ".cjs"
-          ? [`${sourceBase}.cts`]
-          : [];
+  const sourceSubstitutions =
+    extension === ".js"
+      ? [`${sourceBase}.ts`, `${sourceBase}.tsx`]
+      : extension === ".jsx"
+        ? [`${sourceBase}.tsx`]
+        : extension === ".mjs"
+          ? [`${sourceBase}.mts`]
+          : extension === ".cjs"
+            ? [`${sourceBase}.cts`]
+            : [];
   const candidates = [
     base,
     ...sourceSubstitutions,
@@ -496,11 +515,10 @@ function resolveLocalImport(importer: string, specifier: string): string {
     (path) => existsSync(path) && statSync(path).isFile(),
   );
   if (found === undefined) {
-    fail(
-      "COMPONENT_IMPORT_NOT_FOUND",
-      `React 组件依赖不存在: "${specifier}"`,
-      { importer, specifier },
-    );
+    fail("COMPONENT_IMPORT_NOT_FOUND", `React 组件依赖不存在: "${specifier}"`, {
+      importer,
+      specifier,
+    });
   }
   return found;
 }
@@ -528,13 +546,17 @@ async function resolveArtifactSourceRoot(
     Promise.all(projectRoots.map(async (root) => await realpath(root))),
   ]);
   if (canonicalComponentPath === undefined) {
-    fail("COMPONENT_IMPORT_NOT_FOUND", `React 组件不存在: "${node.componentPath}"`, {
-      node: node.id,
-      path: node.componentPath,
-    });
+    fail(
+      "COMPONENT_IMPORT_NOT_FOUND",
+      `React 组件不存在: "${node.componentPath}"`,
+      {
+        node: node.id,
+        path: node.componentPath,
+      },
+    );
   }
   const containingRoots = canonicalRoots.filter((root) =>
-    isWithinRoot(canonicalComponentPath, root)
+    isWithinRoot(canonicalComponentPath, root),
   );
   if (containingRoots.length === 0) {
     fail(
@@ -544,7 +566,7 @@ async function resolveArtifactSourceRoot(
     );
   }
   return containingRoots.reduce((broadest, candidate) =>
-    isWithinRoot(broadest, candidate) ? candidate : broadest
+    isWithinRoot(broadest, candidate) ? candidate : broadest,
   );
 }
 
@@ -552,9 +574,13 @@ export async function collectComponentDependencies(
   node: ComponentDescriptor,
   projectRoots: readonly string[],
 ): Promise<string[]> {
-  const canonicalRoots = await Promise.all(projectRoots.map(async (root) => await realpath(root)));
+  const canonicalRoots = await Promise.all(
+    projectRoots.map(async (root) => await realpath(root)),
+  );
   const visited = new Set<string>();
-  const canonicalComponentPath = await realpath(node.componentPath).catch(() => undefined);
+  const canonicalComponentPath = await realpath(node.componentPath).catch(
+    () => undefined,
+  );
   if (
     canonicalComponentPath === undefined ||
     !canonicalRoots.some((root) => isWithinRoot(canonicalComponentPath, root))
@@ -568,7 +594,10 @@ export async function collectComponentDependencies(
   const visit = async (path: string): Promise<void> => {
     const canonical = await realpath(path).catch(() => undefined);
     if (canonical === undefined) {
-      fail("COMPONENT_IMPORT_NOT_FOUND", `React 组件依赖不存在: "${path}"`, { node: node.id, path });
+      fail("COMPONENT_IMPORT_NOT_FOUND", `React 组件依赖不存在: "${path}"`, {
+        node: node.id,
+        path,
+      });
     }
     if (visited.has(canonical)) return;
     if (!canonicalRoots.some((root) => isWithinRoot(canonical, root))) {
@@ -581,57 +610,83 @@ export async function collectComponentDependencies(
     visited.add(canonical);
     const extension = extname(canonical).toLowerCase();
     if (extension === ".moc3" || canonical.endsWith(".model3.json")) {
-      const settings = extension === ".moc3" ? canonical.replace(/\.moc3$/, ".model3.json") : canonical;
+      const settings =
+        extension === ".moc3"
+          ? canonical.replace(/\.moc3$/, ".model3.json")
+          : canonical;
       const model: unknown = await Bun.file(settings).json();
-      if (!model || typeof model !== "object" || !("FileReferences" in model) ||
-          !model.FileReferences || typeof model.FileReferences !== "object") {
+      if (
+        !model ||
+        typeof model !== "object" ||
+        !("FileReferences" in model) ||
+        !model.FileReferences ||
+        typeof model.FileReferences !== "object"
+      ) {
         fail("INVALID_CUBISM_ASSET", "Cubism 导出缺少 FileReferences");
       }
       const refs = model.FileReferences as Record<string, unknown>;
-      if (!Array.isArray(refs.Textures)) fail("INVALID_CUBISM_ASSET", "Cubism 导出缺少 Textures");
+      if (!Array.isArray(refs.Textures))
+        fail("INVALID_CUBISM_ASSET", "Cubism 导出缺少 Textures");
       await visit(settings);
       for (const value of [refs.Moc, ...refs.Textures]) {
-        if (typeof value !== "string" || !value || /^(?:[a-z]+:|\/|\\)/i.test(value)) {
+        if (
+          typeof value !== "string" ||
+          !value ||
+          /^(?:[a-z]+:|\/|\\)/i.test(value)
+        ) {
           fail("INVALID_CUBISM_ASSET", "Cubism 资源必须是模型目录内的相对路径");
         }
         const path = await realpath(resolve(dirname(settings), value));
-        if (!isWithinRoot(path, dirname(settings))) fail("INVALID_CUBISM_ASSET", "Cubism 资源不能越过模型目录");
+        if (!isWithinRoot(path, dirname(settings)))
+          fail("INVALID_CUBISM_ASSET", "Cubism 资源不能越过模型目录");
         await visit(path);
       }
       return;
     }
     if (extension === ".css") {
-      const source = (await Bun.file(canonical).text()).replace(/\/\*[\s\S]*?\*\//g, "");
+      const source = (await Bun.file(canonical).text()).replace(
+        /\/\*[\s\S]*?\*\//g,
+        "",
+      );
       const resources = [
-        ...[...source.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/gi)].map((match) => match[1]?.trim()),
-        ...[...source.matchAll(/@import\s+["']([^"']+)["']/gi)].map((match) => match[1]?.trim()),
+        ...[...source.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/gi)].map(
+          (match) => match[1]?.trim(),
+        ),
+        ...[...source.matchAll(/@import\s+["']([^"']+)["']/gi)].map((match) =>
+          match[1]?.trim(),
+        ),
       ];
       for (const resource of resources) {
-        if (!resource || resource.startsWith("data:") || resource.startsWith("#")) continue;
-        if (/^(?:[a-z]+:|\/\/|\/)/i.test(resource)) fail("INVALID_COMPONENT_IMPORT", "CSS 资源必须是本地相对路径");
+        if (
+          !resource ||
+          resource.startsWith("data:") ||
+          resource.startsWith("#")
+        )
+          continue;
+        if (/^(?:[a-z]+:|\/\/|\/)/i.test(resource))
+          fail("INVALID_COMPONENT_IMPORT", "CSS 资源必须是本地相对路径");
         await visit(resolveLocalImport(canonical, resource));
       }
       return;
     }
-    if (
-      extension === ".json" ||
-      componentBinaryAssetExtensions.has(extension)
-    ) return;
+    if (extension === ".json" || componentBinaryAssetExtensions.has(extension))
+      return;
     const source = await Bun.file(canonical).text();
     validateDeterministicSource(node, source);
     const loader =
       extension === ".ts" || extension === ".mts" || extension === ".cts"
         ? "ts"
-        : extension === ".js" ||
-            extension === ".mjs" ||
-            extension === ".cjs"
+        : extension === ".js" || extension === ".mjs" || extension === ".cjs"
           ? "js"
           : extension === ".jsx"
             ? "jsx"
             : "tsx";
     const imports = new Bun.Transpiler({ loader }).scanImports(source);
     for (const dependency of imports) {
-      if (isCompilerInjectedReactImport(dependency) || isSdkAuthorImport(dependency.path)) {
+      if (
+        isCompilerInjectedReactImport(dependency) ||
+        isSdkAuthorImport(dependency.path)
+      ) {
         continue;
       }
       if (isReactRuntimeImport(dependency.path)) {
@@ -665,9 +720,15 @@ export async function inspectSdkArtifact(
   projectDirOrRoots: string | readonly string[],
 ): Promise<unknown> {
   if (node.exportName !== "default") {
-    fail("ARTIFACT_EXPORT_INVALID", "SDK ABI Artifact 只接受 default export；exportName 已 deprecated");
+    fail(
+      "ARTIFACT_EXPORT_INVALID",
+      "SDK ABI Artifact 只接受 default export；exportName 已 deprecated",
+    );
   }
-  const projectRoots = typeof projectDirOrRoots === "string" ? [projectDirOrRoots] : projectDirOrRoots;
+  const projectRoots =
+    typeof projectDirOrRoots === "string"
+      ? [projectDirOrRoots]
+      : projectDirOrRoots;
   const sourceRoot = await resolveArtifactSourceRoot(node, projectRoots);
   let compiled: CompiledVisualArtifact;
   try {
@@ -679,8 +740,12 @@ export async function inspectSdkArtifact(
     });
   } catch (error) {
     if (
-      typeof error === "object" && error !== null && "code" in error &&
-      ["ARTIFACT_EXPORT_INVALID", "ARTIFACT_ENTRY_NOT_FOUND"].includes(String(error.code))
+      typeof error === "object" &&
+      error !== null &&
+      "code" in error &&
+      ["ARTIFACT_EXPORT_INVALID", "ARTIFACT_ENTRY_NOT_FOUND"].includes(
+        String(error.code),
+      )
     ) {
       fail(
         "LEGACY_COMPONENT_UNSUPPORTED",
@@ -692,7 +757,10 @@ export async function inspectSdkArtifact(
   }
   const expectedKind = node.kind ?? "react";
   if (compiled.kind !== expectedKind) {
-    fail("ARTIFACT_KIND_MISMATCH", `期望 ${expectedKind} Artifact，收到 ${compiled.kind}`);
+    fail(
+      "ARTIFACT_KIND_MISMATCH",
+      `期望 ${expectedKind} Artifact，收到 ${compiled.kind}`,
+    );
   }
   const proxy = (() => null) as unknown as Record<PropertyKey, unknown>;
   const metadata = Object.freeze({
@@ -707,19 +775,12 @@ export async function inspectSdkArtifact(
     videoComposition: compiled.videoComposition,
     component: () => null,
     designPreview: () => compiled.designPreview,
-    ...(compiled.supportsTextMotion === true ? { textComponent: () => null } : {}),
+    ...(compiled.supportsTextMotion === true
+      ? { textComponent: () => null }
+      : {}),
   });
   Object.defineProperty(proxy, SDK_ARTIFACT, { value: metadata });
   return proxy;
-}
-
-async function runPool(
-  count: number,
-  concurrency: number,
-  task: (index: number, workerIndex: number, signal: AbortSignal) => Promise<void>,
-  signal?: AbortSignal,
-): Promise<void> {
-  await runRenderPool(count, concurrency, task, signal);
 }
 
 async function openTimelineInstances(
@@ -729,195 +790,29 @@ async function openTimelineInstances(
   dynamicSubjectProvider?: DynamicSubjectProvider,
   signal?: AbortSignal,
 ): Promise<readonly TimelineInstance[]> {
-  return runtime.openMany(artifact, count,
-    dynamicSubjectProvider === undefined ? {} : { dynamicSubjectProvider }, signal);
-}
-
-async function openTimelineInstancesForArtifact(
-  runtime: VisualTimelineRuntime,
-  artifact: CompiledVisualArtifact,
-  maximumCount: number,
-  dynamicSubjectProvider?: DynamicSubjectProvider,
-  signal?: AbortSignal,
-): Promise<readonly TimelineInstance[]> {
-  return openTimelineInstances(runtime, artifact, maximumCount, dynamicSubjectProvider, signal);
-}
-
-function frameFileName(frame: number): string {
-  return `${frame.toString().padStart(8, "0")}.png`;
-}
-
-interface RenderedReactNode {
-  readonly timelineArtifact?: PreparedTimelineArtifact;
-  readonly staticPath?: string;
-}
-
-type RenderProgressReporter = (
-  count?: number,
-  mode?: "frames" | "static",
-) => void;
-
-async function renderReactNode(
-  project: ResolvedProject,
-  node: ReactNode,
-  outputDirectory: string,
-  bundleDirectory: string,
-  fonts: SatoriFont[],
-  concurrency: number,
-  domPages: number | undefined,
-  runtime: VisualTimelineRuntime,
-  onFrame: RenderProgressReporter,
-  signal?: AbortSignal,
-  onDiagnostic?: RenderOptions["onDiagnostic"],
-  writeFrame?: VisualFrameWriter,
-): Promise<RenderedReactNode> {
-  const diagnosticTarget = {
-    ...(onDiagnostic === undefined ? {} : { onDiagnostic }),
-  };
-  const scope = `visual/react/${node.id}`;
-  const component = await traceOperation(
-    diagnosticTarget,
-    {
-      phase: "preparing",
-      scope: `${scope}/bundle`,
-      message: `编译并加载 React 组件 ${node.component}`,
-      details: { componentPath: node.componentPath, exportName: node.exportName },
-    },
-    () => inspectSdkArtifact(
-      node,
-      bundleDirectory,
-      project.resourceRoots,
-    ),
+  return runtime.openMany(
+    artifact,
+    count,
+    dynamicSubjectProvider === undefined ? {} : { dynamicSubjectProvider },
+    signal,
   );
-  const props = bindSdkArtifactProps(component, node.props, {
-    fps: project.canvas.fps,
-    ...(node.propTypes === undefined ? {} : { declarations: node.propTypes }),
-  });
-  const seed = hashSeed(`${project.metadata.id}:${node.id}`);
-  const metadata = readSdkArtifact(component, "react");
-  if (metadata === undefined || !isSupportedSdkAbiVersion(metadata.sdkAbiVersion)) {
-    fail(
-      "LEGACY_COMPONENT_UNSUPPORTED",
-      `ReactLayer "${node.component}" 必须迁移为 default-export defineReact() SDK Artifact`,
-    );
-  }
-  {
-    if (node.exportName !== "default") {
-      fail("ARTIFACT_EXPORT_INVALID", "SDK ABI React production entry 必须是 default export");
-    }
-    const compiled = await traceOperation(
-      diagnosticTarget,
-      {
-        phase: "preparing",
-        scope: `${scope}/compile`,
-        message: "编译 DOM Timeline artifact",
-        details: { frames: node.durationFrames },
-      },
-      async () => compileVisualArtifact({
-        entryPath: node.componentPath,
-        sourceRoot: project.rootProjectDir,
-        resourceRoots: project.resourceRoots,
-        mode: "production",
-        props,
-        composition: {
-          width: node.width,
-          height: node.height,
-          fps: project.canvas.fps,
-          fpsSource: project.canvas.fpsSource,
-          durationInFrames: node.durationFrames,
-        },
-        fonts: await loadProjectFontSources(project.resourceRoots),
-        seed,
-      }),
-    );
-    const pageCount = metadata.static === true
-      ? 1
-      : Math.min(
-          node.durationFrames,
-          concurrency,
-          runtime.maximumDomPages,
-          runtime.fastRender ? runtime.fastRenderParallel : Infinity,
-        );
-    const instances = await traceOperation(
-      diagnosticTarget,
-      {
-        phase: "preparing",
-        scope: `${scope}/pages`,
-        message: `启动最多 ${pageCount} 个 DOM Timeline page`,
-        details: {
-          maximumPageCount: pageCount,
-          declaredStatic: metadata.static === true,
-        },
-      },
-      () => openTimelineInstancesForArtifact(runtime, compiled, pageCount, undefined, signal),
-    );
-    const clock = new SampleClock(project.canvas.fpsSource);
-    try {
-      const first = instances[0];
-      if (first === undefined) fail("INTERNAL_ERROR", "DOM page worker 不存在");
-      if (first.isStatic) {
-        const result = await first.sample({
-          time: clock.frameStart(0),
-          ...(signal === undefined ? {} : { signal }),
-        });
-        const staticPath = join(outputDirectory, "static.png");
-        await Bun.write(staticPath, result.png);
-        onFrame(node.durationFrames, "static");
-        return {
-          timelineArtifact: timelineArtifactRecord(node.id, compiled, runtime),
-          staticPath,
-        };
-      }
-      if (first.captureFrames !== undefined) {
-        const statistics = await captureParallelFrames(instances, runtime.fastRenderParallel, {
-          frameCount: node.durationFrames,
-          ...(signal === undefined ? {} : { signal }),
-          onFrame: async (frame, png) => {
-            if (writeFrame) await writeFrame(frame, png);
-            else await Bun.write(join(outputDirectory, frameFileName(frame)), png);
-            onFrame();
-          },
-        });
-        emitDiagnostic(diagnosticTarget, {
-          phase: "preparing", scope: `${scope}/fast-render`, status: "complete",
-          message: "FAST_RENDER 连续捕获完成，输出保持原帧率与时长",
-          details: { ...statistics, totalFrames: node.durationFrames, workers: instances.length, shards: Math.min(runtime.fastRenderParallel, node.durationFrames) },
-        });
-        return { timelineArtifact: timelineArtifactRecord(node.id, compiled, runtime) };
-      }
-      await runFrameShards(node.durationFrames, runtime.fastRenderParallel, instances.length, async (localFrame, workerIndex, workerSignal) => {
-        const instance = instances[workerIndex];
-        if (instance === undefined) fail("INTERNAL_ERROR", "DOM page worker 不存在");
-        const result = await instance.sample({
-          time: clock.frameStart(localFrame),
-          signal: workerSignal,
-        });
-        if (writeFrame) await writeFrame(localFrame, result.png);
-        else await Bun.write(join(outputDirectory, frameFileName(localFrame)), result.png);
-        onFrame();
-      }, signal);
-      return { timelineArtifact: timelineArtifactRecord(node.id, compiled, runtime) };
-    } finally {
-      await Promise.allSettled(instances.map((instance) => instance.close()));
-    }
-  }
-  fail("LEGACY_COMPONENT_UNSUPPORTED", `ReactLayer "${node.component}" 不是 SDK Artifact`);
 }
 
-function sourceFramePath(
-  prepared: PreparedVisual,
-  localFrame: number,
-): string {
+function sourceFramePath(prepared: PreparedVisual, localFrame: number): string {
   if (prepared.type === "static") return prepared.path;
   if (prepared.type === "media") {
-    fail("INTERNAL_ERROR", `缓存媒体 ${prepared.nodeId} 不能作为逐帧 Motion subject`);
+    fail(
+      "INTERNAL_ERROR",
+      `缓存媒体 ${prepared.nodeId} 不能作为逐帧 Motion subject`,
+    );
   }
   return prepared.path.replace("%08d", localFrame.toString().padStart(8, "0"));
 }
 
-function motionSubjectSize(
-  subject: PreparedMotionSubject,
-): { width: number; height: number } {
+function motionSubjectSize(subject: PreparedMotionSubject): {
+  width: number;
+  height: number;
+} {
   return subject.kind === "text"
     ? { width: subject.layout.width, height: subject.layout.height }
     : { width: subject.visual.width, height: subject.visual.height };
@@ -932,13 +827,18 @@ async function renderImageSubject(
   node: ImageNode,
   outputPath: string,
 ): Promise<void> {
+  await Bun.write(outputPath, await renderImagePng(node));
+}
+
+export async function renderImagePng(node: ImageNode): Promise<Uint8Array> {
   const source = await Bun.file(node.sourcePath).arrayBuffer();
   const extension = extname(node.sourcePath).toLowerCase();
   // Rasterize SVG before embedding it in Satori's SVG. Nested SVG image text
   // otherwise loses its font resolution, and a PNG MIME type drops the image.
-  const bytes = extension === ".svg"
-    ? new Resvg(Buffer.from(source)).render().asPng()
-    : new Uint8Array(source);
+  const bytes =
+    extension === ".svg"
+      ? new Resvg(Buffer.from(source)).render().asPng()
+      : new Uint8Array(source);
   const mediaType =
     extension === ".jpg" || extension === ".jpeg"
       ? "image/jpeg"
@@ -958,13 +858,10 @@ async function renderImageSubject(
       objectFit: node.fit === "stretch" ? "fill" : node.fit,
     },
   });
-  await Bun.write(
-    outputPath,
-    await rasterizeReact(element, node.width, node.height, []),
-  );
+  return rasterizeReact(element, node.width, node.height, []);
 }
 
-function videoFitFilters(node: VideoNode): string[] {
+export function videoFitFilters(node: VideoNode): string[] {
   if (node.fit === "stretch") {
     return [`scale=${node.width}:${node.height}`];
   }
@@ -978,56 +875,6 @@ function videoFitFilters(node: VideoNode): string[] {
     `scale=${node.width}:${node.height}:force_original_aspect_ratio=decrease`,
     `pad=${node.width}:${node.height}:(ow-iw)/2:(oh-ih)/2:color=black@0`,
   ];
-}
-
-async function renderVideoSubjects(
-  project: ResolvedProject,
-  node: VideoNode,
-  outputDirectory: string,
-  ffmpegPath: string,
-): Promise<void> {
-  return withEncoder(undefined, async () => {
-  const filters = [
-    `trim=start=${node.inFrame / project.canvas.fps}:duration=${
-      (node.durationFrames / project.canvas.fps) * node.rate
-    }`,
-    `setpts=(PTS-STARTPTS)/${node.rate}`,
-    `fps=${project.canvas.fpsSource}`,
-    `trim=end_frame=${node.durationFrames}`,
-    "setpts=PTS-STARTPTS",
-    "format=rgba",
-    ...videoFitFilters(node),
-  ].join(",");
-  const process = await spawnRenderProcess(
-    [
-      ffmpegPath,
-      "-hide_banner",
-      "-loglevel",
-      "error",
-      ...(node.loop ? ["-stream_loop", "-1"] : []),
-      "-i",
-      node.sourcePath,
-      "-vf",
-      filters,
-      "-frames:v",
-      String(node.durationFrames),
-      "-start_number",
-      "0",
-      join(outputDirectory, "%08d.png"),
-    ],
-    { stdout: "ignore", stderr: "pipe" },
-  );
-  const [exitCode, stderr] = await Promise.all([
-    process.exited,
-    new Response(process.stderr).text(),
-  ]);
-  if (exitCode !== 0) {
-    fail(
-      "VISUAL_RENDER_FAILED",
-      `无法为 Motion 提取视频宿主 "${node.id}": ${stderr}`,
-    );
-  }
-  });
 }
 
 async function renderVideoSubjectFrame(
@@ -1071,7 +918,7 @@ async function renderVideoSubjectFrame(
   }
 }
 
-function sparseRoundedAlpha(
+export function sparseRoundedAlpha(
   ratio: number,
   width: number,
   height: number,
@@ -1083,9 +930,11 @@ function sparseRoundedAlpha(
   const bottom = Number((height - radius - 1).toFixed(12)).toString();
   const nearestX = `if(lt(X,${value}),${value},${right})`;
   const nearestY = `if(lt(Y,${value}),${value},${bottom})`;
-  return `alpha(X,Y)*(if(between(X,${value},${right}),1,` +
+  return (
+    `alpha(X,Y)*(if(between(X,${value},${right}),1,` +
     `if(between(Y,${value},${bottom}),1,` +
-    `lte(pow(X-(${nearestX}),2)+pow(Y-(${nearestY}),2),pow(${value},2)))))`;
+    `lte(pow(X-(${nearestX}),2)+pow(Y-(${nearestY}),2),pow(${value},2)))))`
+  );
 }
 
 async function compositeFfmpegVideoMotionFrame(
@@ -1102,11 +951,17 @@ async function compositeFfmpegVideoMotionFrame(
     (node.inFrame + localFrame * node.rate) / project.canvas.fps;
   const [topLeft, topRight, bottomLeft, bottomRight] = surface.corners;
   const perspective = [
-    `x0=${topLeft.x}`, `y0=${topLeft.y}`,
-    `x1=${topRight.x}`, `y1=${topRight.y}`,
-    `x2=${bottomLeft.x}`, `y2=${bottomLeft.y}`,
-    `x3=${bottomRight.x}`, `y3=${bottomRight.y}`,
-    "interpolation=cubic", "sense=destination", "eval=init",
+    `x0=${topLeft.x}`,
+    `y0=${topLeft.y}`,
+    `x1=${topRight.x}`,
+    `y1=${topRight.y}`,
+    `x2=${bottomLeft.x}`,
+    `y2=${bottomLeft.y}`,
+    `x3=${bottomRight.x}`,
+    `y3=${bottomRight.y}`,
+    "interpolation=cubic",
+    "sense=destination",
+    "eval=init",
   ].join(":");
   const filters = [
     `[0:v]trim=start=${sourceSeconds}:duration=${1 / project.canvas.fps},` +
@@ -1122,16 +977,30 @@ async function compositeFfmpegVideoMotionFrame(
     `[1:v]format=rgba,scale=${node.width}:${node.height}[panel]`,
     "[panel][video]overlay=x=0:y=0:shortest=1[out]",
   ].join(";");
-  const process = await spawnRenderProcess([
-    ffmpegPath,
-    "-hide_banner", "-loglevel", "error", "-y",
-    ...(node.loop ? ["-stream_loop", "-1"] : []),
-    "-i", node.sourcePath,
-    "-i", panelPath,
-    "-i", maskPath,
-    "-filter_complex", filters,
-    "-map", "[out]", "-frames:v", "1", outputPath,
-  ], { stdout: "ignore", stderr: "pipe" });
+  const process = await spawnRenderProcess(
+    [
+      ffmpegPath,
+      "-hide_banner",
+      "-loglevel",
+      "error",
+      "-y",
+      ...(node.loop ? ["-stream_loop", "-1"] : []),
+      "-i",
+      node.sourcePath,
+      "-i",
+      panelPath,
+      "-i",
+      maskPath,
+      "-filter_complex",
+      filters,
+      "-map",
+      "[out]",
+      "-frames:v",
+      "1",
+      outputPath,
+    ],
+    { stdout: "ignore", stderr: "pipe" },
+  );
   const [exitCode, stderr] = await Promise.all([
     process.exited,
     new Response(process.stderr).text(),
@@ -1167,11 +1036,16 @@ async function renderSparseFfmpegVideoMotion(
     !isSupportedSdkAbiVersion(metadata.sdkAbiVersion) ||
     metadata.renderer !== "dom-timeline-ffmpeg-video"
   ) {
-    fail("ARTIFACT_RUNTIME_MISMATCH", `Motion "${motion.id}" 不是 FFmpeg Video Motion`);
+    fail(
+      "ARTIFACT_RUNTIME_MISMATCH",
+      `Motion "${motion.id}" 不是 FFmpeg Video Motion`,
+    );
   }
   const props = bindSdkArtifactProps(component, motion.props, {
     fps: project.canvas.fps,
-    ...(motion.propTypes === undefined ? {} : { declarations: motion.propTypes }),
+    ...(motion.propTypes === undefined
+      ? {}
+      : { declarations: motion.propTypes }),
   });
   const compiled = await compileVisualArtifact({
     entryPath: motion.componentPath,
@@ -1217,7 +1091,10 @@ async function renderSparseFfmpegVideoMotion(
       const surface = result.videoSurfaces[0];
       await Promise.all([
         Bun.write(panelPath, result.png),
-        Bun.write(maskPath, videoSurfaceMaskPng(surface, node.width, node.height)),
+        Bun.write(
+          maskPath,
+          videoSurfaceMaskPng(surface, node.width, node.height),
+        ),
       ]);
       await compositeFfmpegVideoMotionFrame(
         project,
@@ -1260,7 +1137,10 @@ async function renderReactFrame(
     ...(node.propTypes === undefined ? {} : { declarations: node.propTypes }),
   });
   const metadata = readSdkArtifact(component, "react");
-  if (metadata === undefined || !isSupportedSdkAbiVersion(metadata.sdkAbiVersion)) {
+  if (
+    metadata === undefined ||
+    !isSupportedSdkAbiVersion(metadata.sdkAbiVersion)
+  ) {
     fail(
       "LEGACY_COMPONENT_UNSUPPORTED",
       `ReactLayer "${node.component}" 必须迁移为 default-export defineReact() SDK Artifact`,
@@ -1268,7 +1148,10 @@ async function renderReactFrame(
   }
   {
     if (node.exportName !== "default") {
-      fail("ARTIFACT_EXPORT_INVALID", "SDK ABI React preview entry 必须是 default export");
+      fail(
+        "ARTIFACT_EXPORT_INVALID",
+        "SDK ABI React preview entry 必须是 default export",
+      );
     }
     const runtime = new VisualTimelineRuntime({
       maximumDomPages: effectiveDomPageCount(domPages ?? 1),
@@ -1291,10 +1174,13 @@ async function renderReactFrame(
         seed: hashSeed(`${project.metadata.id}:${node.id}`),
       });
       const [instance] = await openTimelineInstances(runtime, compiled, 1);
-      if (instance === undefined) fail("INTERNAL_ERROR", "DOM preview page worker 不存在");
+      if (instance === undefined)
+        fail("INTERNAL_ERROR", "DOM preview page worker 不存在");
       try {
         const result = await instance.sample({
-          time: new SampleClock(project.canvas.fpsSource).frameStart(localFrame),
+          time: new SampleClock(project.canvas.fpsSource).frameStart(
+            localFrame,
+          ),
         });
         await Bun.write(outputPath, result.png);
       } finally {
@@ -1305,7 +1191,10 @@ async function renderReactFrame(
     }
     return;
   }
-  fail("LEGACY_COMPONENT_UNSUPPORTED", `ReactLayer "${node.component}" 不是 SDK Artifact`);
+  fail(
+    "LEGACY_COMPONENT_UNSUPPORTED",
+    `ReactLayer "${node.component}" 不是 SDK Artifact`,
+  );
 }
 
 async function preparedSubjectPng(
@@ -1339,10 +1228,12 @@ async function renderDomMotionSamples(
   signal?: AbortSignal,
   sharedRuntime?: VisualTimelineRuntime,
   onDiagnostic?: RenderOptions["onDiagnostic"],
-  writeFrame?: VisualFrameWriter,
 ): Promise<PreparedTimelineArtifact> {
   const metadata = readSdkArtifact(component, "motion");
-  if (metadata === undefined || !isSupportedSdkAbiVersion(metadata.sdkAbiVersion)) {
+  if (
+    metadata === undefined ||
+    !isSupportedSdkAbiVersion(metadata.sdkAbiVersion)
+  ) {
     fail(
       "LEGACY_COMPONENT_UNSUPPORTED",
       `Motion "${motion.component}" 必须迁移为 default-export defineMotion() SDK Artifact`,
@@ -1356,12 +1247,17 @@ async function renderDomMotionSamples(
     );
   }
   if (motion.exportName !== "default") {
-    fail("ARTIFACT_EXPORT_INVALID", "SDK ABI Motion production entry 必须是 default export");
+    fail(
+      "ARTIFACT_EXPORT_INVALID",
+      "SDK ABI Motion production entry 必须是 default export",
+    );
   }
   const { width, height } = motionSubjectSize(subject);
   const props = bindSdkArtifactProps(component, motion.props, {
     fps: project.canvas.fps,
-    ...(motion.propTypes === undefined ? {} : { declarations: motion.propTypes }),
+    ...(motion.propTypes === undefined
+      ? {}
+      : { declarations: motion.propTypes }),
   });
   const seed = hashSeed(`${project.metadata.id}:${motion.id}`);
   const clock = new SampleClock(project.canvas.fpsSource);
@@ -1369,7 +1265,8 @@ async function renderDomMotionSamples(
     time: { numerator: bigint; denominator: bigint },
     providerSignal?: AbortSignal,
   ) => {
-    if (providerSignal?.aborted) fail("RENDER_CANCELLED", "Motion subject 已取消");
+    if (providerSignal?.aborted)
+      fail("RENDER_CANCELLED", "Motion subject 已取消");
     const hostFrame = clock.frameAt(time);
     const png = await preparedSubjectPng(subject, hostFrame);
     const digest = createHash("sha256").update(png).digest("hex");
@@ -1391,28 +1288,29 @@ async function renderDomMotionSamples(
       message: "编译 Motion DOM Timeline artifact",
       details: { host: node.id, frames: frames.length },
     },
-    async () => compileVisualArtifact({
-      entryPath: motion.componentPath,
-      sourceRoot: project.rootProjectDir,
-      resourceRoots: project.resourceRoots,
-      mode: "production",
-      props,
-      composition: {
-        width,
-        height,
-        fps: project.canvas.fps,
-        fpsSource: project.canvas.fpsSource,
-        durationInFrames: node.durationFrames,
-      },
-      fonts: await loadProjectFontSources(project.resourceRoots),
-      seed,
-      motion: {
-        startFrame: motion.localStartFrame,
-        durationInFrames: motion.durationFrames,
-        fill: motion.fill,
-      },
-      ...(subject.kind === "text" ? { textSubject: subject.content } : {}),
-    }),
+    async () =>
+      compileVisualArtifact({
+        entryPath: motion.componentPath,
+        sourceRoot: project.rootProjectDir,
+        resourceRoots: project.resourceRoots,
+        mode: "production",
+        props,
+        composition: {
+          width,
+          height,
+          fps: project.canvas.fps,
+          fpsSource: project.canvas.fpsSource,
+          durationInFrames: node.durationFrames,
+        },
+        fonts: await loadProjectFontSources(project.resourceRoots),
+        seed,
+        motion: {
+          startFrame: motion.localStartFrame,
+          durationInFrames: motion.durationFrames,
+          fill: motion.fill,
+        },
+        ...(subject.kind === "text" ? { textSubject: subject.content } : {}),
+      }),
   );
   const pageCount = Math.min(
     frames.length,
@@ -1420,7 +1318,8 @@ async function renderDomMotionSamples(
     sharedRuntime?.maximumDomPages ?? effectiveDomPageCount(domPages),
   );
   const ownsRuntime = sharedRuntime === undefined;
-  const runtime = sharedRuntime ?? new VisualTimelineRuntime({ maximumDomPages: pageCount });
+  const runtime =
+    sharedRuntime ?? new VisualTimelineRuntime({ maximumDomPages: pageCount });
   try {
     const instances = await traceOperation(
       diagnosticTarget,
@@ -1430,24 +1329,31 @@ async function renderDomMotionSamples(
         message: `启动 ${pageCount} 个 Motion DOM Timeline page`,
         details: { pageCount, host: node.id },
       },
-      () => openTimelineInstances(runtime, compiled, pageCount, provider, signal),
+      () =>
+        openTimelineInstances(runtime, compiled, pageCount, provider, signal),
     );
     try {
-      await runFrameShards(frames.length, runtime.fastRenderParallel, instances.length, async (index, workerIndex, workerSignal) => {
-        const hostFrame = frames[index];
-        const instance = instances[workerIndex];
-        if (hostFrame === undefined || instance === undefined) {
-          fail("INTERNAL_ERROR", "DOM Motion page worker 不存在");
-        }
-        if (workerSignal.aborted) fail("RENDER_CANCELLED", "Motion 渲染已取消");
-        const result = await instance.sample({
-          time: clock.frameStart(hostFrame),
-          signal: workerSignal,
-        });
-        if (writeFrame) await writeFrame(hostFrame, result.png);
-        else await Bun.write(outputPath(hostFrame), result.png);
-        onFrame();
-      }, signal);
+      await runFrameShards(
+        frames.length,
+        runtime.fastRenderParallel,
+        instances.length,
+        async (index, workerIndex, workerSignal) => {
+          const hostFrame = frames[index];
+          const instance = instances[workerIndex];
+          if (hostFrame === undefined || instance === undefined) {
+            fail("INTERNAL_ERROR", "DOM Motion page worker 不存在");
+          }
+          if (workerSignal.aborted)
+            fail("RENDER_CANCELLED", "Motion 渲染已取消");
+          const result = await instance.sample({
+            time: clock.frameStart(hostFrame),
+            signal: workerSignal,
+          });
+          await Bun.write(outputPath(hostFrame), result.png);
+          onFrame();
+        },
+        signal,
+      );
     } finally {
       await Promise.allSettled(instances.map((instance) => instance.close()));
     }
@@ -1538,7 +1444,8 @@ async function renderSparseVisualBeforeShaders(
     );
     return;
   }
-  const subjectPath = motion === undefined ? outputPath : `${outputPath}.subject.png`;
+  const subjectPath =
+    motion === undefined ? outputPath : `${outputPath}.subject.png`;
   if (node.kind === "text" || node.kind === "subtitle") {
     await renderTextNode(node, subjectPath, project.canvas.width);
   } else if (node.kind === "react") {
@@ -1610,11 +1517,16 @@ async function renderSparseShaderFrame(
   );
   const metadata = readSdkArtifact(component, "shader");
   if (metadata === undefined) {
-    fail("ARTIFACT_KIND_MISMATCH", `Shader "${shader.component}" 必须由 defineShader() 创建`);
+    fail(
+      "ARTIFACT_KIND_MISMATCH",
+      `Shader "${shader.component}" 必须由 defineShader() 创建`,
+    );
   }
   const props = bindSdkArtifactProps(component, shader.props, {
     fps: project.canvas.fps,
-    ...(shader.propTypes === undefined ? {} : { declarations: shader.propTypes }),
+    ...(shader.propTypes === undefined
+      ? {}
+      : { declarations: shader.propTypes }),
   });
   const png = new Uint8Array(await Bun.file(inputPath).arrayBuffer());
   const provider: DynamicSubjectProvider = async () => ({
@@ -1644,7 +1556,9 @@ async function renderSparseShaderFrame(
   });
   const runtime = new VisualTimelineRuntime({ maximumDomPages: domPages ?? 1 });
   try {
-    const instance = await runtime.open(compiled, { dynamicSubjectProvider: provider });
+    const instance = await runtime.open(compiled, {
+      dynamicSubjectProvider: provider,
+    });
     try {
       const result = await instance.sample({
         time: new SampleClock(project.canvas.fpsSource).frameStart(localFrame),
@@ -1671,17 +1585,28 @@ export async function renderSparseVisualFrame(
   },
 ): Promise<void> {
   const shaders = node.modifiers
-    .filter((modifier): modifier is ShaderNode =>
-      modifier.kind === "shader" && modifier.enabled
+    .filter(
+      (modifier): modifier is ShaderNode =>
+        modifier.kind === "shader" && modifier.enabled,
     )
-    .sort((left, right) =>
-      left.layer - right.layer || left.declarationOrder - right.declarationOrder
+    .sort(
+      (left, right) =>
+        left.layer - right.layer ||
+        left.declarationOrder - right.declarationOrder,
     );
   if (shaders.length === 0) {
-    await renderSparseVisualBeforeShaders(project, node, localFrame, outputPath, options);
+    await renderSparseVisualBeforeShaders(
+      project,
+      node,
+      localFrame,
+      outputPath,
+      options,
+    );
     return;
   }
-  const temporaryPaths = shaders.map((_, index) => `${outputPath}.shader-${index}.png`);
+  const temporaryPaths = shaders.map(
+    (_, index) => `${outputPath}.shader-${index}.png`,
+  );
   try {
     await renderSparseVisualBeforeShaders(
       project,
@@ -1693,9 +1618,8 @@ export async function renderSparseVisualFrame(
     for (let index = 0; index < shaders.length; index++) {
       const shader = shaders[index]!;
       const inputPath = temporaryPaths[index]!;
-      const targetPath = index === shaders.length - 1
-        ? outputPath
-        : temporaryPaths[index + 1]!;
+      const targetPath =
+        index === shaders.length - 1 ? outputPath : temporaryPaths[index + 1]!;
       await renderSparseShaderFrame(
         project,
         node,
@@ -1712,130 +1636,6 @@ export async function renderSparseVisualFrame(
   }
 }
 
-async function renderMotionNode(
-  project: ResolvedProject,
-  node: VisualNode,
-  motion: MotionNode,
-  component: unknown,
-  subject: PreparedMotionSubject,
-  outputDirectory: string,
-  fonts: SatoriFont[],
-  concurrency: number,
-  domPages: number | undefined,
-  runtime: VisualTimelineRuntime,
-  onFrame: () => void,
-  signal?: AbortSignal,
-  onDiagnostic?: RenderOptions["onDiagnostic"],
-  writeFrame?: VisualFrameWriter,
-): Promise<PreparedTimelineArtifact> {
-  return renderDomMotionSamples(
-    project,
-    node,
-    motion,
-    subject,
-    component,
-    Array.from({ length: node.durationFrames }, (_, frame) => frame),
-    (hostFrame) => join(outputDirectory, frameFileName(hostFrame)),
-    onFrame,
-    concurrency,
-    domPages,
-    signal,
-    runtime,
-    onDiagnostic,
-    writeFrame,
-  );
-}
-
-async function renderShaderNode(
-  project: ResolvedProject,
-  node: VisualNode,
-  shader: ShaderNode,
-  subject: PreparedVisual,
-  component: unknown,
-  outputDirectory: string,
-  concurrency: number,
-  domPages: number | undefined,
-  runtime: VisualTimelineRuntime,
-  onFrame: RenderProgressReporter,
-  signal?: AbortSignal,
-  onDiagnostic?: RenderOptions["onDiagnostic"],
-  writeFrame?: VisualFrameWriter,
-): Promise<PreparedTimelineArtifact> {
-  const metadata = readSdkArtifact(component, "shader");
-  if (metadata === undefined || !isSupportedSdkAbiVersion(metadata.sdkAbiVersion)) {
-    fail(
-      "LEGACY_COMPONENT_UNSUPPORTED",
-      `Shader "${shader.component}" 必须由 defineShader() 创建`,
-    );
-  }
-  const props = bindSdkArtifactProps(component, shader.props, {
-    fps: project.canvas.fps,
-    ...(shader.propTypes === undefined ? {} : { declarations: shader.propTypes }),
-  });
-  const clock = new SampleClock(project.canvas.fpsSource);
-  const provider: DynamicSubjectProvider = async (time, providerSignal) => {
-    if (providerSignal?.aborted) fail("RENDER_CANCELLED", "Shader subject 已取消");
-    const hostFrame = clock.frameAt(time);
-    const png = new Uint8Array(
-      await Bun.file(sourceFramePath(subject, hostFrame)).arrayBuffer(),
-    );
-    return {
-      png,
-      digest: createHash("sha256").update(png).digest("hex"),
-      dataUrl: `data:image/png;base64,${Buffer.from(png).toString("base64")}`,
-    };
-  };
-  const compiled = await compileVisualArtifact({
-    entryPath: shader.componentPath,
-    sourceRoot: project.rootProjectDir,
-    resourceRoots: project.resourceRoots,
-    mode: "production",
-    props,
-    composition: {
-      width: subject.width,
-      height: subject.height,
-      fps: project.canvas.fps,
-      fpsSource: project.canvas.fpsSource,
-      durationInFrames: node.durationFrames,
-    },
-    seed: hashSeed(`${project.metadata.id}:${shader.id}`),
-    modifier: {
-      startFrame: shader.localStartFrame,
-      durationInFrames: shader.durationFrames,
-      fill: shader.fill,
-    },
-  });
-  const pageCount = Math.min(
-    node.durationFrames,
-    concurrency,
-    runtime.maximumDomPages,
-  );
-  const instances = await openTimelineInstances(runtime, compiled, pageCount, provider, signal);
-  try {
-    await runFrameShards(node.durationFrames, runtime.fastRenderParallel, instances.length, async (hostFrame, workerIndex, workerSignal) => {
-      if (workerSignal.aborted) fail("RENDER_CANCELLED", "Shader 渲染已取消");
-      const instance = instances[workerIndex];
-      if (instance === undefined) fail("INTERNAL_ERROR", "Shader DOM page worker 不存在");
-      const result = await instance.sample({
-        time: clock.frameStart(hostFrame),
-        signal: workerSignal,
-      });
-      if (writeFrame) await writeFrame(hostFrame, result.png);
-      else await Bun.write(join(outputDirectory, frameFileName(hostFrame)), result.png);
-      onFrame();
-    }, signal);
-  } finally {
-    await Promise.allSettled(instances.map((instance) => instance.close()));
-  }
-  return timelineArtifactRecord(shader.id, compiled, runtime);
-}
-
-interface RenderedFfmpegVideoMotion {
-  readonly timelineArtifact: PreparedTimelineArtifact;
-  readonly projections: readonly TimelineVideoSurface[];
-  readonly maskPath: string;
-}
-
 function flatVideoSurface(width: number, height: number): TimelineVideoSurface {
   return Object.freeze({
     videoId: "subject",
@@ -1849,7 +1649,34 @@ function flatVideoSurface(width: number, height: number): TimelineVideoSurface {
   });
 }
 
-function videoSurfaceMaskPng(
+const roundedMaskCache = new Map<string, Uint8Array>();
+
+export function roundedRectMaskPng(
+  width: number,
+  height: number,
+  radius: number,
+): Uint8Array {
+  const w = Math.max(1, Math.round(width));
+  const h = Math.max(1, Math.round(height));
+  const r = Number(Math.max(0, radius).toFixed(4));
+  const key = `${w}x${h}:${r}`;
+  const existing = roundedMaskCache.get(key);
+  if (existing !== undefined) return existing;
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">` +
+    `<rect width="${w}" height="${h}" fill="black"/>` +
+    `<rect width="${w}" height="${h}" rx="${r}" ry="${r}" fill="white"/>` +
+    `</svg>`;
+  const png = new Resvg(svg).render().asPng();
+  if (roundedMaskCache.size >= 64) {
+    const oldest = roundedMaskCache.keys().next().value;
+    if (oldest !== undefined) roundedMaskCache.delete(oldest);
+  }
+  roundedMaskCache.set(key, png);
+  return png;
+}
+
+export function videoSurfaceMaskPng(
   surface: TimelineVideoSurface,
   width: number,
   height: number,
@@ -1858,383 +1685,12 @@ function videoSurfaceMaskPng(
   const points = [topLeft, topRight, bottomRight, bottomLeft]
     .map(({ x, y }) => `${Number(x.toFixed(6))},${Number(y.toFixed(6))}`)
     .join(" ");
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">` +
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">` +
     `<rect width="${width}" height="${height}" fill="black"/>` +
     `<polygon points="${points}" fill="white"/>` +
     `</svg>`;
   return new Resvg(svg).render().asPng();
-}
-
-async function renderFfmpegVideoMotion(
-  project: ResolvedProject,
-  node: VideoNode,
-  motion: MotionNode,
-  component: unknown,
-  outputDirectory: string,
-  concurrency: number,
-  domPages: number | undefined,
-  runtime: VisualTimelineRuntime,
-  onFrame: () => void,
-  signal?: AbortSignal,
-  onDiagnostic?: RenderOptions["onDiagnostic"],
-): Promise<RenderedFfmpegVideoMotion> {
-  const metadata = readSdkArtifact(component, "motion");
-  if (
-    metadata === undefined ||
-    !isSupportedSdkAbiVersion(metadata.sdkAbiVersion) ||
-    metadata.renderer !== "dom-timeline-ffmpeg-video"
-  ) {
-    fail(
-      "ARTIFACT_RUNTIME_MISMATCH",
-      `Motion "${motion.id}" 不是 FFmpeg Video Motion`,
-    );
-  }
-  if (motion.exportName !== "default") {
-    fail(
-      "ARTIFACT_EXPORT_INVALID",
-      "FFmpeg Video Motion production entry 必须是 default export",
-    );
-  }
-  const props = bindSdkArtifactProps(component, motion.props, {
-    fps: project.canvas.fps,
-    ...(motion.propTypes === undefined ? {} : { declarations: motion.propTypes }),
-  });
-  const compiled = await compileVisualArtifact({
-    entryPath: motion.componentPath,
-    sourceRoot: project.rootProjectDir,
-    resourceRoots: project.resourceRoots,
-    mode: "production",
-    props,
-    composition: {
-      width: node.width,
-      height: node.height,
-      fps: project.canvas.fps,
-      fpsSource: project.canvas.fpsSource,
-      durationInFrames: node.durationFrames,
-    },
-    fonts: await loadProjectFontSources(project.resourceRoots),
-    seed: hashSeed(`${project.metadata.id}:${motion.id}`),
-    motion: {
-      startFrame: motion.localStartFrame,
-      durationInFrames: motion.durationFrames,
-      fill: motion.fill,
-    },
-  });
-  const pageCount = Math.min(
-    node.durationFrames,
-    concurrency,
-    runtime.maximumDomPages,
-  );
-  const instances = await openTimelineInstances(runtime, compiled, pageCount, undefined, signal);
-  const projections = new Array<TimelineVideoSurface>(node.durationFrames);
-  const maskDirectory = join(outputDirectory, "video-mask");
-  await mkdir(maskDirectory, { recursive: true });
-  const clock = new SampleClock(project.canvas.fpsSource);
-  const transparent = await rasterizeReact(
-    React.createElement("div", {
-      style: { width: node.width, height: node.height, background: "transparent" },
-    }),
-    node.width,
-    node.height,
-    [],
-  );
-  try {
-    await runPool(node.durationFrames, instances.length, async (hostFrame, workerIndex, workerSignal) => {
-      if (workerSignal.aborted) fail("RENDER_CANCELLED", "渲染已取消");
-      const outputPath = join(outputDirectory, frameFileName(hostFrame));
-      if (sampleModifier(motion, hostFrame) === undefined) {
-        const surface = flatVideoSurface(node.width, node.height);
-        await Promise.all([
-          Bun.write(outputPath, transparent),
-          Bun.write(
-            join(maskDirectory, frameFileName(hostFrame)),
-            videoSurfaceMaskPng(surface, node.width, node.height),
-          ),
-        ]);
-        projections[hostFrame] = surface;
-        onFrame();
-        return;
-      }
-      const instance = instances[workerIndex];
-      if (instance === undefined) fail("INTERNAL_ERROR", "DOM page worker 不存在");
-      const result = await instance.sample({
-        time: clock.frameStart(hostFrame),
-        signal: workerSignal,
-      });
-      if (result.videoSurfaces.length === 0) {
-        fail(
-          "VIDEO_SURFACE_REQUIRED",
-          `FFmpeg Video Motion "${metadata.name}" 必须绑定一个 video surface`,
-          { motionId: motion.id, hostId: node.id, frame: hostFrame },
-        );
-      }
-      if (
-        result.videoSurfaces.length !== 1 ||
-        result.videoSurfaces[0]?.videoId !== "subject"
-      ) {
-        fail(
-          "VIDEO_SURFACE_MULTIPLE",
-          `FFmpeg Video Motion "${metadata.name}" 每帧必须只输出 subject surface`,
-          { motionId: motion.id, hostId: node.id, frame: hostFrame },
-        );
-      }
-      projections[hostFrame] = result.videoSurfaces[0];
-      await Promise.all([
-        Bun.write(outputPath, result.png),
-        Bun.write(
-          join(maskDirectory, frameFileName(hostFrame)),
-          videoSurfaceMaskPng(result.videoSurfaces[0], node.width, node.height),
-        ),
-      ]);
-      onFrame();
-    }, signal);
-  } finally {
-    await Promise.allSettled(instances.map((instance) => instance.close()));
-  }
-  if (projections.some((surface) => surface === undefined)) {
-    fail("VIDEO_SURFACE_REQUIRED", `Motion "${motion.id}" 的投影帧不完整`);
-  }
-  emitDiagnostic(
-    { ...(onDiagnostic === undefined ? {} : { onDiagnostic }) },
-    {
-      phase: "preparing",
-      scope: `visual/motion/${motion.id}/video-surface`,
-      status: "complete",
-      message: "FFmpeg Video Motion 投影已生成",
-      details: { frames: projections.length, host: node.id },
-    },
-  );
-  return Object.freeze({
-    timelineArtifact: timelineArtifactRecord(motion.id, compiled, runtime),
-    projections: Object.freeze(projections),
-    maskPath: join(maskDirectory, "%08d.png"),
-  });
-}
-
-async function encodeLosslessVisualSequence(input: {
-  source: string;
-  output: string;
-  fpsSource: string;
-  frames: number;
-  ffmpegPath: string;
-  signal?: AbortSignal;
-}): Promise<void> {
-  return withEncoder(input.signal, async () => {
-  const process = await spawnRenderProcess([
-    input.ffmpegPath,
-    "-hide_banner",
-    "-loglevel",
-    "error",
-    "-y",
-    "-framerate",
-    input.fpsSource,
-    "-start_number",
-    "0",
-    "-i",
-    input.source,
-    "-frames:v",
-    String(input.frames),
-    "-an",
-    "-c:v",
-    "qtrle",
-    "-pix_fmt",
-    "argb",
-    input.output,
-  ], {
-    stdout: "ignore",
-    stderr: "pipe",
-    ...(input.signal === undefined ? {} : { signal: input.signal }),
-  });
-  const [exitCode, stderr] = await Promise.all([
-    process.exited,
-    new Response(process.stderr).text(),
-  ]);
-  if (exitCode !== 0) {
-    if (input.signal?.aborted) fail("RENDER_CANCELLED", "视觉缓存封装已取消");
-    fail("VISUAL_CACHE_ENCODE_FAILED", "无法封装无损视觉缓存", {
-      exitCode,
-      stderr: stderr.trim().slice(-12_000),
-      source: input.source,
-      output: input.output,
-    });
-  }
-  });
-}
-
-async function packageVisualForCache(input: {
-  project: ResolvedProject;
-  visual: PreparedVisual;
-  staging: string;
-  frameCount: number;
-  persistent: boolean;
-  ffmpegPath?: string;
-  signal?: AbortSignal;
-  onDiagnostic?: RenderOptions["onDiagnostic"];
-}): Promise<PreparedVisual> {
-  if (!input.persistent) return input.visual;
-  if (input.visual.type === "static") {
-    const output = join(input.staging, "static.png");
-    if (resolve(input.visual.path) !== resolve(output)) {
-      await Bun.write(output, Bun.file(input.visual.path));
-      await rm(dirname(input.visual.path), { recursive: true, force: true });
-    }
-    return { ...input.visual, path: output };
-  }
-  if (input.visual.type !== "sequence") return input.visual;
-  const output = join(input.staging, "visual.mov");
-  const maskOutput = input.visual.ffmpegVideo === undefined
-    ? undefined
-    : join(input.staging, "mask.mov");
-  emitDiagnostic(
-    { ...(input.onDiagnostic === undefined ? {} : { onDiagnostic: input.onDiagnostic }) },
-    {
-      phase: "preparing",
-      scope: `visual-cache/${input.visual.nodeId}/package`,
-      status: "info",
-      message: "将动态节点封装为无损 Alpha 媒体缓存",
-      details: {
-        frames: input.frameCount,
-        output,
-        ...(maskOutput === undefined ? {} : { maskOutput }),
-      },
-    },
-  );
-  const encode = (source: string, destination: string) =>
-    encodeLosslessVisualSequence({
-      source,
-      output: destination,
-      fpsSource: input.project.canvas.fpsSource,
-      frames: input.frameCount,
-      ffmpegPath: input.ffmpegPath ?? "ffmpeg",
-      ...(input.signal === undefined ? {} : { signal: input.signal }),
-    });
-  await Promise.all([
-    encode(input.visual.path, output),
-    ...(maskOutput === undefined || input.visual.ffmpegVideo === undefined
-      ? []
-      : [encode(input.visual.ffmpegVideo.maskPath, maskOutput)]),
-  ]);
-  await rm(dirname(input.visual.path), { recursive: true, force: true });
-  return {
-    ...input.visual,
-    type: "media",
-    path: output,
-    ...(input.visual.ffmpegVideo === undefined || maskOutput === undefined
-      ? {}
-      : {
-          ffmpegVideo: Object.freeze({
-            projections: input.visual.ffmpegVideo.projections,
-            maskPath: maskOutput,
-          }),
-        }),
-  };
-}
-
-async function decodeVisualMedia(
-  inputPath: string,
-  outputDirectory: string,
-  frameCount: number,
-  ffmpegPath: string,
-  signal?: AbortSignal,
-): Promise<string> {
-  return withEncoder(signal, async () => {
-  await mkdir(outputDirectory, { recursive: true });
-  const pattern = join(outputDirectory, "%08d.png");
-  const process = await spawnRenderProcess([
-    ffmpegPath,
-    "-hide_banner",
-    "-loglevel",
-    "error",
-    "-y",
-    "-i",
-    inputPath,
-    "-frames:v",
-    String(frameCount),
-    "-start_number",
-    "0",
-    pattern,
-  ], {
-    stdout: "ignore",
-    stderr: "pipe",
-    ...(signal === undefined ? {} : { signal }),
-  });
-  const [exitCode, stderr] = await Promise.all([
-    process.exited,
-    new Response(process.stderr).text(),
-  ]);
-  if (exitCode !== 0) {
-    if (signal?.aborted) fail("RENDER_CANCELLED", "Shader 输入解码已取消");
-    fail("VISUAL_RENDER_FAILED", `无法解码 Shader 输入缓存: ${stderr}`);
-  }
-  return pattern;
-  });
-}
-
-async function materializeShaderSubject(
-  project: ResolvedProject,
-  node: Exclude<RenderNode, AudioNode>,
-  visual: PreparedVisual,
-  outputDirectory: string,
-  ffmpegPath: string,
-  concurrency: number,
-  signal?: AbortSignal,
-): Promise<PreparedVisual> {
-  if (visual.type !== "media" && visual.ffmpegVideo === undefined) return visual;
-  const panelPattern = visual.type === "media"
-    ? await decodeVisualMedia(
-        visual.path,
-        join(outputDirectory, "panel"),
-        node.durationFrames,
-        ffmpegPath,
-        signal,
-      )
-    : visual.path;
-  if (visual.ffmpegVideo === undefined) {
-    return { ...visual, type: "sequence", path: panelPattern };
-  }
-  if (node.kind !== "video") {
-    fail("INTERNAL_ERROR", `FFmpeg Video Motion 宿主 "${node.id}" 不是 video`);
-  }
-  const maskPattern = visual.ffmpegVideo.maskPath.includes("%08d")
-    ? visual.ffmpegVideo.maskPath
-    : await decodeVisualMedia(
-        visual.ffmpegVideo.maskPath,
-        join(outputDirectory, "mask"),
-        node.durationFrames,
-        ffmpegPath,
-        signal,
-      );
-  const compositeDirectory = join(outputDirectory, "composite");
-  await mkdir(compositeDirectory, { recursive: true });
-  // ponytail: one ffmpeg process per frame keeps this rare compatibility path
-  // simple; batch the perspective expressions only if profiling shows it hot.
-  await runPool(
-    node.durationFrames,
-    concurrency,
-    async (frame) => {
-      const surface = visual.ffmpegVideo?.projections[frame];
-      if (surface === undefined) {
-        fail("VIDEO_SURFACE_REQUIRED", `节点 "${node.id}" 缺少 ${frame}f 投影`);
-      }
-      await compositeFfmpegVideoMotionFrame(
-        project,
-        node,
-        surface,
-        frame,
-        panelPattern.replace("%08d", frameFileName(frame).slice(0, -4)),
-        maskPattern.replace("%08d", frameFileName(frame).slice(0, -4)),
-        join(compositeDirectory, frameFileName(frame)),
-        ffmpegPath,
-      );
-    },
-    signal,
-  );
-  const { ffmpegVideo: _ffmpegVideo, ...base } = visual;
-  return {
-    ...base,
-    type: "sequence",
-    path: join(compositeDirectory, "%08d.png"),
-  };
 }
 
 function textCacheIdentity(node: TextNode): Record<string, unknown> {
@@ -2264,13 +1720,15 @@ function baseNodeCacheIdentity(
 ): Record<string, unknown> {
   const temporal = animated || node.kind === "react" || node.kind === "video";
   const common = {
-    ...(temporal ? {
-      projectId: project.metadata.id,
-      nodeId: node.id,
-      durationFrames: node.durationFrames,
-      fps: project.canvas.fps,
-      fpsSource: project.canvas.fpsSource,
-    } : {}),
+    ...(temporal
+      ? {
+          projectId: project.metadata.id,
+          nodeId: node.id,
+          durationFrames: node.durationFrames,
+          fps: project.canvas.fps,
+          fpsSource: project.canvas.fpsSource,
+        }
+      : {}),
     kind: node.kind,
     width: node.width,
     height: node.height,
@@ -2316,14 +1774,16 @@ export async function visualNodeCacheKey(input: {
   const files = new Set<string>();
   const components: ComponentDescriptor[] = [];
   if (phase === "base" && node.kind === "react") components.push(node);
-  const motion = phase === "motion"
-    ? node.modifiers.find(
-        (modifier): modifier is MotionNode =>
-          modifier.kind === "motion" && modifier.enabled,
-      )
-    : undefined;
+  const motion =
+    phase === "motion"
+      ? node.modifiers.find(
+          (modifier): modifier is MotionNode =>
+            modifier.kind === "motion" && modifier.enabled,
+        )
+      : undefined;
   if (motion !== undefined) components.push(motion);
-  if (node.kind === "text" || node.kind === "subtitle") files.add(node.fontPath);
+  if (node.kind === "text" || node.kind === "subtitle")
+    files.add(node.fontPath);
   if (node.kind === "image" || node.kind === "video") {
     files.add(node.sourcePath);
   }
@@ -2331,33 +1791,37 @@ export async function visualNodeCacheKey(input: {
     for (const path of await input.digester.dependencies(
       JSON.stringify([component.componentPath, project.resourceRoots]),
       () => collectComponentDependencies(component, project.resourceRoots),
-    )) files.add(path);
+    ))
+      files.add(path);
   }
   if (components.length > 0) {
     for (const font of await loadProjectFontSources(project.resourceRoots)) {
       files.add(font.source);
     }
   }
-  return input.digester.digest({
-    phase,
-    base: baseNodeCacheIdentity(project, node, phase === "motion"),
-    subjectKey: input.subjectKey,
-    ...(motion === undefined
-      ? {}
-      : {
-          motion: {
-            id: motion.id,
-            component: motion.component,
-            exportName: motion.exportName,
-            props: motion.props,
-            propTypes: motion.propTypes,
-            localStartFrame: motion.localStartFrame,
-            durationFrames: motion.durationFrames,
-            fill: motion.fill,
-          },
-          ffmpegPath: input.ffmpegPath ?? "ffmpeg",
-        }),
-  }, [...files]);
+  return input.digester.digest(
+    {
+      phase,
+      base: baseNodeCacheIdentity(project, node, phase === "motion"),
+      subjectKey: input.subjectKey,
+      ...(motion === undefined
+        ? {}
+        : {
+            motion: {
+              id: motion.id,
+              component: motion.component,
+              exportName: motion.exportName,
+              props: motion.props,
+              propTypes: motion.propTypes,
+              localStartFrame: motion.localStartFrame,
+              durationFrames: motion.durationFrames,
+              fill: motion.fill,
+            },
+            ffmpegPath: input.ffmpegPath ?? "ffmpeg",
+          }),
+    },
+    [...files],
+  );
 }
 
 export async function shaderCacheKey(input: {
@@ -2369,837 +1833,34 @@ export async function shaderCacheKey(input: {
 }): Promise<string> {
   const dependencies = await input.digester.dependencies(
     JSON.stringify([input.shader.componentPath, input.project.resourceRoots]),
-    () => collectComponentDependencies(input.shader, input.project.resourceRoots),
+    () =>
+      collectComponentDependencies(input.shader, input.project.resourceRoots),
   );
-  return input.digester.digest({
-    phase: "shader",
-    base: baseNodeCacheIdentity(input.project, input.node, true),
-    subjectKey: input.subjectKey,
-    shader: {
-      id: input.shader.id,
-      component: input.shader.component,
-      exportName: input.shader.exportName,
-      props: input.shader.props,
-      propTypes: input.shader.propTypes,
-      localStartFrame: input.shader.localStartFrame,
-      durationFrames: input.shader.durationFrames,
-      fill: input.shader.fill,
-      layer: input.shader.layer,
+  return input.digester.digest(
+    {
+      phase: "shader",
+      base: baseNodeCacheIdentity(input.project, input.node, true),
+      subjectKey: input.subjectKey,
+      shader: {
+        id: input.shader.id,
+        component: input.shader.component,
+        exportName: input.shader.exportName,
+        props: input.shader.props,
+        propTypes: input.shader.propTypes,
+        localStartFrame: input.shader.localStartFrame,
+        durationFrames: input.shader.durationFrames,
+        fill: input.shader.fill,
+        layer: input.shader.layer,
+      },
     },
-  }, dependencies);
+    dependencies,
+  );
 }
 
-export async function prepareGeneratedVisuals(project: ResolvedProject, options: PrepareOptions): Promise<Map<string, PreparedVisual>> {
-  return withRenderConcurrency(resolveFastRenderParallel(options.fastRenderParallel ?? options.timelineRuntime?.fastRenderParallel),
-    () => prepareGeneratedVisualsInternal(project, options), options);
-}
-
-async function prepareGeneratedVisualsInternal(
+/** Build lazy sources. Call close() on a returned visual after consuming them. */
+export async function prepareGeneratedVisuals(
   project: ResolvedProject,
   options: PrepareOptions,
 ): Promise<Map<string, PreparedVisual>> {
-  const fastRender = options.fastRender ?? options.timelineRuntime?.fastRender ?? false;
-  const fastRenderSpeed = resolveFastRenderSpeed(options.fastRenderSpeed ?? options.timelineRuntime?.fastRenderSpeed, fastRender ? process.env.FAST_RENDER_SPEED : "");
-  const fastRenderParallel = resolveFastRenderParallel(options.fastRenderParallel ?? options.timelineRuntime?.fastRenderParallel);
-  if (options.timelineRuntime !== undefined && (options.timelineRuntime.fastRender !== fastRender || options.timelineRuntime.fastRenderSpeed !== fastRenderSpeed || options.timelineRuntime.fastRenderParallel !== fastRenderParallel)) {
-    fail("INVALID_RENDER_OPTION", "fastRender 与共享 timelineRuntime 模式不一致");
-  }
-  const svgNodes = project.nodes.filter(
-    (node): node is ImageNode =>
-      node.kind === "image" && node.enabled &&
-      extname(node.sourcePath).toLowerCase() === ".svg",
-  );
-  const textNodes = project.nodes.filter(
-    (node): node is TextNode =>
-      (node.kind === "text" || node.kind === "subtitle") && node.enabled,
-  );
-  const reactNodes = project.nodes.filter(
-    (node): node is ReactNode => node.kind === "react" && node.enabled,
-  );
-  const standaloneReactNodes = reactNodes.filter(
-    (node) => !node.modifiers.some(
-      (modifier) => modifier.kind === "motion" && modifier.enabled,
-    ),
-  );
-  const motionHosts = project.nodes.filter(
-    (node): node is Exclude<RenderNode, AudioNode> =>
-      node.kind !== "audio" &&
-      node.enabled &&
-      node.modifiers.some(
-        (modifier) => modifier.kind === "motion" && modifier.enabled,
-      ),
-  );
-  const shaderHosts = project.nodes.filter(
-    (node): node is Exclude<RenderNode, AudioNode> =>
-      node.kind !== "audio" &&
-      node.enabled &&
-      node.modifiers.some(
-        (modifier) => modifier.kind === "shader" && modifier.enabled,
-      ),
-  );
-  const staticTextNodes = textNodes.filter(
-    (node) =>
-      !node.modifiers.some(
-        (modifier) => modifier.kind === "motion" && modifier.enabled,
-      ),
-  );
-  const totalUnits =
-    svgNodes.length +
-    staticTextNodes.length +
-    reactNodes.reduce((total, node) => total + node.durationFrames, 0) +
-    motionHosts.reduce((total, node) => total + node.durationFrames, 0) +
-    shaderHosts.reduce(
-      (total, node) => total + node.durationFrames * node.modifiers.filter(
-        (modifier) => modifier.kind === "shader" && modifier.enabled,
-      ).length,
-      0,
-    );
-  let completedUnits = 0;
-  const report = (message: string, count = 1): void => {
-    completedUnits += count;
-    options.onProgress?.({
-      phase: "preparing",
-      progress:
-        totalUnits === 0 ? 1 : Math.min(1, completedUnits / totalUnits),
-      totalFrames: project.totalFrames,
-      message,
-    });
-  };
-  const frameReporter = (
-    scope: string,
-    total: number,
-    message: string,
-  ): RenderProgressReporter => {
-    let completed = 0;
-    let lastBucket = -1;
-    return (count = 1, mode = "frames") => {
-      completed += count;
-      report(message, count);
-      const bucket = Math.floor((completed / Math.max(1, total)) * 20);
-      if (bucket === lastBucket) return;
-      lastBucket = bucket;
-      emitDiagnostic(options, {
-        phase: "preparing",
-        scope,
-        status: "progress",
-        message: mode === "static"
-          ? `${message}：静态 PNG 已生成，复用 ${total} 帧时长`
-          : `${message} ${completed}/${total} 帧`,
-        details: mode === "static"
-          ? { renderedSamples: 1, reusedDurationFrames: total }
-          : { completedFrames: completed, totalFrames: total },
-      });
-    };
-  };
-  emitDiagnostic(options, {
-    phase: "preparing",
-    scope: "visuals/plan",
-    status: "info",
-    message: "生成式视觉计划已建立",
-    details: {
-      projectId: project.metadata.id,
-      staticTextNodes: staticTextNodes.length,
-      reactNodes: reactNodes.length,
-      motionHosts: motionHosts.length,
-      shaderHosts: shaderHosts.length,
-      logicalProgressUnits: totalUnits,
-    },
-  });
-  const result = new Map<string, PreparedVisual>();
-  const generatedDirectory = join(
-    options.temporaryDirectory,
-    "generated-visuals",
-  );
-  const bundleDirectory = join(options.temporaryDirectory, "component-bundles");
-  await mkdir(generatedDirectory, { recursive: true });
-  await mkdir(bundleDirectory, { recursive: true });
-  // Parsed in-memory projects are used by preview/testing consumers and must not
-  // create persistent cache state in their fixture/source directory.
-  const persistentVisualCache = project.sourcePath !== undefined;
-  const visualCache = new VisualCache(
-    project.sourcePath === undefined
-      ? options.temporaryDirectory
-      : project.rootProjectDir,
-    options,
-    persistentVisualCache,
-    fastRender ? `fast-${fastRenderProfile(fastRenderSpeed, fastRenderParallel).hash}` : "",
-  );
-  const contentDigester = new VisualContentDigester(project.rootProjectDir, persistentVisualCache);
-
-  // FFmpeg builds do not necessarily include an SVG decoder. Use the same
-  // fitted raster as frame previews, then apply Transform/Motion/Shader normally.
-  const prepareSvg = async (node: ImageNode, options: PrepareOptions): Promise<void> => {
-    if (options.signal?.aborted) fail("RENDER_CANCELLED", "渲染已取消");
-    const key = await visualNodeCacheKey({ project, node, digester: contentDigester, phase: "base" });
-    const cached = await visualCache.load(key, true, node.id);
-    if (cached !== undefined) {
-      result.set(node.id, cached);
-      report(`已复用 SVG ${node.id}`);
-      return;
-    }
-    const staging = await visualCache.createStaging(key);
-    try {
-      const path = join(staging, "static.png");
-      await renderImageSubject(node, path);
-      await contentDigester.assertUnchanged();
-      result.set(node.id, await visualCache.commit({ key, staging, frameCount: node.durationFrames,
-        visual: { nodeId: node.id, type: "static", path, width: node.width, height: node.height } }));
-      report(`已生成 SVG ${node.id}`);
-    } catch (error) {
-      await visualCache.discard(staging);
-      throw error;
-    }
-  };
-
-  const prepareText = async (node: TextNode, options: PrepareOptions): Promise<void> => {
-    if (options.signal?.aborted) fail("RENDER_CANCELLED", "渲染已取消");
-    const key = await visualNodeCacheKey({
-      project,
-      node,
-      digester: contentDigester,
-      phase: "base",
-      ...(options.ffmpegPath === undefined ? {} : { ffmpegPath: options.ffmpegPath }),
-    });
-    const cached = await visualCache.load(key, true, node.id);
-    if (cached !== undefined) {
-      result.set(node.id, cached);
-      report(`已复用文本 ${node.id}`);
-      return;
-    }
-    const staging = await visualCache.createStaging(key);
-    try {
-      const path = join(staging, "static.png");
-      const layout = await traceOperation(
-        options,
-        {
-          phase: "preparing",
-          scope: `visual/text/${node.id}`,
-          message: `栅格化文本 ${node.id}`,
-          details: { output: path },
-        },
-        () => renderTextNode(node, path, project.canvas.width),
-      );
-      await contentDigester.assertUnchanged();
-      const committed = await visualCache.commit({
-        key,
-        staging,
-        frameCount: node.durationFrames,
-        visual: {
-          nodeId: node.id,
-          type: "static",
-          path,
-          width: layout.width,
-          height: layout.height,
-          cacheKey: key,
-        },
-      });
-      result.set(node.id, committed);
-      report(`已生成文本 ${node.id}`);
-    } catch (error) {
-      await visualCache.discard(staging);
-      throw error;
-    }
-  };
-
-  const fonts = reactNodes.length === 0 && motionHosts.length === 0
-    ? []
-    : await traceOperation(
-      options,
-      {
-        phase: "preparing",
-        scope: "visuals/fonts",
-        message: "加载工程字体",
-        details: { resourceRoots: project.resourceRoots },
-      },
-      () => loadProjectFonts(project.resourceRoots),
-    );
-  const concurrency =
-    fastRenderParallel > 1 ? Math.min(fastRenderParallel, options.frameConcurrency ?? fastRenderParallel)
-      : options.frameConcurrency ?? Math.min(4, availableParallelism());
-  const domPageCount = Math.min(options.timelineRuntime?.maximumDomPages ?? Infinity, effectiveDomPageCount(fastRenderParallel > 1
-    ? Math.min(fastRenderParallel, options.domPages ?? fastRenderParallel) : options.domPages, process.platform, fastRenderParallel > 1));
-  emitDiagnostic(options, {
-    phase: "preparing",
-    scope: "visuals/runtime",
-    status: "info",
-    message: "初始化视觉渲染运行时",
-    details: {
-      frameConcurrency: concurrency,
-      domPages: domPageCount,
-      fastRenderParallel,
-      fonts: fonts.length,
-    },
-  });
-  const ownsTimelineRuntime = options.timelineRuntime === undefined;
-  const timelineRuntime = options.timelineRuntime ?? new VisualTimelineRuntime({
-    maximumDomPages: domPageCount,
-    fastRender,
-    fastRenderSpeed,
-    fastRenderParallel,
-  });
-  try {
-  const streamFrames = <T>(node: Exclude<RenderNode, AudioNode>, directory: string, options: PrepareOptions,
-    render: (write: VisualFrameWriter) => Promise<T>) => withVisualFrameStream({
-      directory, frameCount: node.durationFrames, parallelism: fastRenderParallel,
-      fpsSource: project.canvas.fpsSource, nodeId: node.id,
-      enabled: persistentVisualCache && fastRenderParallel > 1,
-      ...(options.ffmpegPath === undefined ? {} : { ffmpegPath: options.ffmpegPath }),
-      ...(options.signal === undefined ? {} : { signal: options.signal }),
-      ...(options.onDiagnostic === undefined ? {} : { onDiagnostic: options.onDiagnostic }),
-    }, render);
-  const prepareReactBase = async (node: ReactNode, options: PrepareOptions): Promise<void> => {
-    const key = await visualNodeCacheKey({
-      project,
-      node,
-      digester: contentDigester,
-      phase: "base",
-      ...(options.ffmpegPath === undefined ? {} : { ffmpegPath: options.ffmpegPath }),
-    });
-    const cached = await visualCache.load(key, true, node.id);
-    if (cached !== undefined) {
-      result.set(node.id, cached);
-      report(`已复用 React 组件 ${node.id}`, node.durationFrames);
-      return;
-    }
-    const staging = await visualCache.createStaging(key);
-    try {
-      const directory = join(staging, "frames");
-      await mkdir(directory, { recursive: true });
-      const { value: rendered, mediaPath } = await streamFrames(node, directory, options, (write) => traceOperation(
-        options,
-        {
-          phase: "preparing",
-          scope: `visual/react/${node.id}`,
-          message: `准备 React 组件 ${node.id} 的渲染画面`,
-          details: {
-            frames: node.durationFrames,
-            component: node.component,
-            outputDirectory: directory,
-          },
-        },
-        () => renderReactNode(
-          project,
-          node,
-          directory,
-          bundleDirectory,
-          fonts,
-          concurrency,
-          domPageCount,
-          timelineRuntime,
-          frameReporter(
-            `visual/react/${node.id}/frames`,
-            node.durationFrames,
-            `正在生成 React 组件 ${node.id}`,
-          ),
-          options.signal,
-          options.onDiagnostic,
-          write,
-        ),
-      ));
-      const packaged = await packageVisualForCache({
-        project,
-        staging,
-        frameCount: node.durationFrames,
-        persistent: persistentVisualCache,
-        ...(options.ffmpegPath === undefined ? {} : { ffmpegPath: options.ffmpegPath }),
-        ...(options.signal === undefined ? {} : { signal: options.signal }),
-        ...(options.onDiagnostic === undefined
-          ? {}
-          : { onDiagnostic: options.onDiagnostic }),
-        visual: {
-          nodeId: node.id,
-          type: rendered.staticPath !== undefined ? "static" : mediaPath !== undefined ? "media" : "sequence",
-          path: rendered.staticPath ?? mediaPath ?? join(directory, "%08d.png"),
-          width: node.width,
-          height: node.height,
-          cacheKey: key,
-          ...(rendered.timelineArtifact === undefined
-            ? {}
-            : { timelineArtifacts: Object.freeze([rendered.timelineArtifact]) }),
-        },
-      });
-      await contentDigester.assertUnchanged();
-      const committed = await visualCache.commit({
-        key,
-        staging,
-        frameCount: node.durationFrames,
-        visual: packaged,
-      });
-      result.set(node.id, committed);
-    } catch (error) {
-      await visualCache.discard(staging);
-      throw error;
-    }
-  };
-  const prepareMotion = async (node: Exclude<RenderNode, AudioNode>, options: PrepareOptions): Promise<void> => {
-    if (options.signal?.aborted) fail("RENDER_CANCELLED", "渲染已取消");
-    const motion = node.modifiers.find(
-      (modifier): modifier is MotionNode =>
-        modifier.kind === "motion" && modifier.enabled,
-    );
-    if (motion === undefined) return;
-    const prepared = result.get(node.id);
-    const subjectKey = prepared?.cacheKey ?? await visualNodeCacheKey({
-      project,
-      node,
-      digester: contentDigester,
-      phase: "base",
-      ...(options.ffmpegPath === undefined ? {} : { ffmpegPath: options.ffmpegPath }),
-    });
-    const motionKey = await visualNodeCacheKey({
-      project,
-      node,
-      digester: contentDigester,
-      phase: "motion",
-      subjectKey,
-      ...(options.ffmpegPath === undefined ? {} : { ffmpegPath: options.ffmpegPath }),
-    });
-    const cached = await visualCache.load(motionKey, true, node.id);
-    if (cached !== undefined) {
-      result.set(node.id, cached);
-      if (node.kind === "react") {
-        report(`已复用 React 组件 ${node.id}`, node.durationFrames);
-      }
-      report(`已复用 Motion ${motion.id}`, node.durationFrames);
-      return;
-    }
-    const component = await traceOperation(
-      options,
-      {
-        phase: "preparing",
-        scope: `visual/motion/${motion.id}/bundle`,
-        message: `编译并加载 Motion 组件 ${motion.component}`,
-        details: { componentPath: motion.componentPath, host: node.id },
-      },
-      () => inspectSdkArtifact(
-        motion,
-        bundleDirectory,
-        project.resourceRoots,
-      ),
-    );
-    const metadata = readSdkArtifact(component, "motion");
-    if (
-      metadata !== undefined &&
-      isSupportedSdkAbiVersion(metadata.sdkAbiVersion) &&
-      metadata.renderer === "dom-timeline-ffmpeg-video"
-    ) {
-      if (node.kind !== "video") {
-        fail(
-          "FFMPEG_VIDEO_MOTION_HOST_REQUIRED",
-          `FFmpeg Video Motion "${metadata.name}" 只能挂载到 video，收到 ${node.kind}`,
-          { motionId: motion.id, hostId: node.id, hostKind: node.kind },
-        );
-      }
-      const staging = await visualCache.createStaging(motionKey);
-      try {
-        const directory = join(staging, "frames");
-        await mkdir(directory, { recursive: true });
-        const rendered = await traceOperation(
-          options,
-          {
-            phase: "preparing",
-            scope: `visual/motion/${motion.id}`,
-            message: `生成 FFmpeg Video Motion ${motion.id}`,
-            details: { host: node.id, frames: node.durationFrames },
-          },
-          () => renderFfmpegVideoMotion(
-            project,
-            node,
-            motion,
-            component,
-            directory,
-            concurrency,
-            domPageCount,
-            timelineRuntime,
-            frameReporter(
-              `visual/motion/${motion.id}/frames`,
-              node.durationFrames,
-              `正在生成 FFmpeg Video Motion ${motion.id}`,
-            ),
-            options.signal,
-            options.onDiagnostic,
-          ),
-        );
-        const packaged = await packageVisualForCache({
-          project,
-          staging,
-          frameCount: node.durationFrames,
-          persistent: persistentVisualCache,
-          ...(options.ffmpegPath === undefined ? {} : { ffmpegPath: options.ffmpegPath }),
-          ...(options.signal === undefined ? {} : { signal: options.signal }),
-          ...(options.onDiagnostic === undefined
-            ? {}
-            : { onDiagnostic: options.onDiagnostic }),
-          visual: {
-            nodeId: node.id,
-            type: "sequence",
-            path: join(directory, "%08d.png"),
-            width: node.width,
-            height: node.height,
-            cacheKey: motionKey,
-            ffmpegVideo: Object.freeze({
-              projections: rendered.projections,
-              maskPath: rendered.maskPath,
-            }),
-            timelineArtifacts: Object.freeze([rendered.timelineArtifact]),
-          },
-        });
-        await contentDigester.assertUnchanged();
-        const committed = await visualCache.commit({
-          key: motionKey,
-          staging,
-          frameCount: node.durationFrames,
-          visual: packaged,
-        });
-        result.set(node.id, committed);
-      } catch (error) {
-        await visualCache.discard(staging);
-        throw error;
-      }
-      return;
-    }
-    let subject: PreparedMotionSubject | undefined;
-    if (node.kind === "text" || node.kind === "subtitle") {
-      subject = {
-        kind: "text",
-        content: node.content,
-        layout: await traceOperation(
-          options,
-          {
-            phase: "preparing",
-            scope: `visual/motion/${node.id}/subject-text`,
-            message: `准备 Motion 文本宿主 ${node.id}`,
-          },
-          () => prepareTextLayout(node, project.canvas.width),
-        ),
-      };
-    } else if (node.kind === "react") {
-      await prepareReactBase(node, options);
-      const base = result.get(node.id);
-      if (base === undefined) fail("MISSING_GENERATED_VISUAL", `React 宿主 "${node.id}" 缺少本体画面`);
-      const visual = await materializeShaderSubject(
-        project, node, base, join(generatedDirectory, `motion-subject-${node.id}`),
-        options.ffmpegPath ?? "ffmpeg", concurrency, options.signal,
-      );
-      subject = { kind: "raster", visual };
-    } else if (prepared !== undefined) {
-      subject = { kind: "raster", visual: prepared };
-    } else if (node.kind === "image") {
-      const path = join(generatedDirectory, `image-subject-${node.id}.png`);
-      await renderImageSubject(node, path);
-      subject = {
-        kind: "raster",
-        visual: {
-          nodeId: node.id,
-          type: "static",
-          path,
-          width: node.width,
-          height: node.height,
-        },
-      };
-    } else if (node.kind === "video") {
-      const directory = join(generatedDirectory, `video-subject-${node.id}`);
-      await mkdir(directory, { recursive: true });
-      await traceOperation(
-        options,
-        {
-          phase: "preparing",
-          scope: `visual/motion/${node.id}/subject-video`,
-          message: `提取 Motion 视频宿主 ${node.id}`,
-          details: { frames: node.durationFrames, sourcePath: node.sourcePath },
-        },
-        () => renderVideoSubjects(
-          project,
-          node,
-          directory,
-          options.ffmpegPath ?? "ffmpeg",
-        ),
-      );
-      subject = {
-        kind: "raster",
-        visual: {
-          nodeId: node.id,
-          type: "sequence",
-          path: join(directory, "%08d.png"),
-          width: node.width,
-          height: node.height,
-        },
-      };
-    }
-    if (subject === undefined) {
-      fail(
-        "MISSING_GENERATED_VISUAL",
-        `Motion 宿主 "${node.id}" 缺少本体画面`,
-      );
-    }
-    const staging = await visualCache.createStaging(motionKey);
-    try {
-      const directory = join(staging, "frames");
-      await mkdir(directory, { recursive: true });
-      const { value: timelineArtifact, mediaPath } = await streamFrames(node, directory, options, (write) => traceOperation(
-        options,
-        {
-          phase: "preparing",
-          scope: `visual/motion/${motion.id}`,
-          message: `生成 Motion ${motion.id} 的逐帧画面`,
-          details: {
-            host: node.id,
-            frames: node.durationFrames,
-            component: motion.component,
-            outputDirectory: directory,
-          },
-        },
-        () => renderMotionNode(
-          project,
-          node,
-          motion,
-          component,
-          subject,
-          directory,
-          fonts,
-          concurrency,
-          domPageCount,
-          timelineRuntime,
-          frameReporter(
-            `visual/motion/${motion.id}/frames`,
-            node.durationFrames,
-            `正在生成 Motion ${motion.id}`,
-          ),
-          options.signal,
-          options.onDiagnostic,
-          write,
-        ),
-      ));
-      const { width, height } = motionSubjectSize(subject);
-      const packaged = await packageVisualForCache({
-        project,
-        staging,
-        frameCount: node.durationFrames,
-        persistent: persistentVisualCache,
-        ...(options.ffmpegPath === undefined ? {} : { ffmpegPath: options.ffmpegPath }),
-        ...(options.signal === undefined ? {} : { signal: options.signal }),
-        ...(options.onDiagnostic === undefined
-          ? {}
-          : { onDiagnostic: options.onDiagnostic }),
-        visual: {
-          nodeId: node.id,
-          type: mediaPath === undefined ? "sequence" : "media",
-          path: mediaPath ?? join(directory, "%08d.png"),
-          width,
-          height,
-          cacheKey: motionKey,
-          ...(timelineArtifact === undefined
-            ? {}
-            : {
-                timelineArtifacts: Object.freeze([
-                  ...(result.get(node.id)?.timelineArtifacts ?? []),
-                  timelineArtifact,
-                ]),
-              }),
-        },
-      });
-      await contentDigester.assertUnchanged();
-      const committed = await visualCache.commit({
-        key: motionKey,
-        staging,
-        frameCount: node.durationFrames,
-        visual: packaged,
-      });
-      result.set(node.id, committed);
-    } catch (error) {
-      await visualCache.discard(staging);
-      throw error;
-    }
-  };
-
-  const prepareShaders = async (node: Exclude<RenderNode, AudioNode>, options: PrepareOptions): Promise<void> => {
-    const shaders = node.modifiers
-      .filter((modifier): modifier is ShaderNode =>
-        modifier.kind === "shader" && modifier.enabled
-      )
-      .sort((left, right) =>
-        left.layer - right.layer || left.declarationOrder - right.declarationOrder
-      );
-    let visual = result.get(node.id);
-    let subjectKey = visual?.cacheKey ?? await visualNodeCacheKey({
-      project,
-      node,
-      digester: contentDigester,
-      phase: "base",
-      ...(options.ffmpegPath === undefined ? {} : { ffmpegPath: options.ffmpegPath }),
-    });
-    for (const shader of shaders) {
-      if (options.signal?.aborted) fail("RENDER_CANCELLED", "渲染已取消");
-      const key = await shaderCacheKey({
-        project,
-        node,
-        shader,
-        subjectKey,
-        digester: contentDigester,
-      });
-      const cached = await visualCache.load(key, true, node.id);
-      if (cached !== undefined) {
-        visual = cached;
-        subjectKey = key;
-        result.set(node.id, cached);
-        report(`已复用 Shader ${shader.id}`, node.durationFrames);
-        continue;
-      }
-      if (visual === undefined) {
-        if (node.kind === "image") {
-          const path = join(generatedDirectory, `shader-subject-${node.id}.png`);
-          await renderImageSubject(node, path);
-          visual = {
-            nodeId: node.id,
-            type: "static",
-            path,
-            width: node.width,
-            height: node.height,
-            cacheKey: subjectKey,
-          };
-        } else if (node.kind === "video") {
-          const directory = join(generatedDirectory, `shader-subject-${node.id}`);
-          await mkdir(directory, { recursive: true });
-          await renderVideoSubjects(
-            project,
-            node,
-            directory,
-            options.ffmpegPath ?? "ffmpeg",
-          );
-          visual = {
-            nodeId: node.id,
-            type: "sequence",
-            path: join(directory, "%08d.png"),
-            width: node.width,
-            height: node.height,
-            cacheKey: subjectKey,
-          };
-        } else {
-          fail("MISSING_GENERATED_VISUAL", `Shader 宿主 "${node.id}" 缺少本体画面`);
-        }
-      }
-      visual = await materializeShaderSubject(
-        project,
-        node,
-        visual,
-        join(generatedDirectory, `shader-materialized-${node.id}-${shader.id}`),
-        options.ffmpegPath ?? "ffmpeg",
-        concurrency,
-        options.signal,
-      );
-      const component = await traceOperation(
-        options,
-        {
-          phase: "preparing",
-          scope: `visual/shader/${shader.id}/bundle`,
-          message: `编译并加载 Shader ${shader.component}`,
-          details: { componentPath: shader.componentPath, host: node.id },
-        },
-        () => inspectSdkArtifact(shader, bundleDirectory, project.resourceRoots),
-      );
-      const staging = await visualCache.createStaging(key);
-      try {
-        const directory = join(staging, "frames");
-        await mkdir(directory, { recursive: true });
-        const { value: timelineArtifact, mediaPath } = await streamFrames(node, directory, options, (write) => traceOperation(
-          options,
-          {
-            phase: "preparing",
-            scope: `visual/shader/${shader.id}`,
-            message: `生成 Shader ${shader.id} 的逐帧画面`,
-            details: { host: node.id, layer: shader.layer, frames: node.durationFrames },
-          },
-          () => renderShaderNode(
-            project,
-            node,
-            shader,
-            visual!,
-            component,
-            directory,
-            concurrency,
-            domPageCount,
-            timelineRuntime,
-            frameReporter(
-              `visual/shader/${shader.id}/frames`,
-              node.durationFrames,
-              `正在生成 Shader ${shader.id}`,
-            ),
-            options.signal,
-            options.onDiagnostic,
-            write,
-          ),
-        ));
-        const packaged = await packageVisualForCache({
-          project,
-          staging,
-          frameCount: node.durationFrames,
-          persistent: persistentVisualCache,
-          ...(options.ffmpegPath === undefined ? {} : { ffmpegPath: options.ffmpegPath }),
-          ...(options.signal === undefined ? {} : { signal: options.signal }),
-          ...(options.onDiagnostic === undefined ? {} : { onDiagnostic: options.onDiagnostic }),
-          visual: {
-            nodeId: node.id,
-            type: mediaPath === undefined ? "sequence" : "media",
-            path: mediaPath ?? join(directory, "%08d.png"),
-            width: visual.width,
-            height: visual.height,
-            cacheKey: key,
-            timelineArtifacts: Object.freeze([
-              ...(visual.timelineArtifacts ?? []),
-              timelineArtifact,
-            ]),
-          },
-        });
-        await contentDigester.assertUnchanged();
-        visual = await visualCache.commit({
-          key,
-          staging,
-          frameCount: node.durationFrames,
-          visual: packaged,
-        });
-        subjectKey = key;
-        result.set(node.id, visual);
-      } catch (error) {
-        await visualCache.discard(staging);
-        throw error;
-      }
-    }
-  };
-  const svgIds = new Set(svgNodes.map((node) => node.id));
-  const textIds = new Set(staticTextNodes.map((node) => node.id));
-  const reactIds = new Set(standaloneReactNodes.map((node) => node.id));
-  const motionIds = new Set(motionHosts.map((node) => node.id));
-  const shaderIds = new Set(shaderHosts.map((node) => node.id));
-  const jobs = project.nodes.filter((node): node is Exclude<RenderNode, AudioNode> => node.kind !== "audio" &&
-    (svgIds.has(node.id) || textIds.has(node.id) || reactIds.has(node.id) || motionIds.has(node.id) || shaderIds.has(node.id)));
-  await runRenderPool(jobs.length, fastRenderParallel, async (index, _worker, signal) => {
-    const node = jobs[index]!;
-    const taskOptions = { ...options, signal };
-    if (node.kind === "image" && svgIds.has(node.id)) await prepareSvg(node, taskOptions);
-    if ((node.kind === "text" || node.kind === "subtitle") && textIds.has(node.id)) await prepareText(node, taskOptions);
-    if (node.kind === "react" && reactIds.has(node.id)) await prepareReactBase(node, taskOptions);
-    if (motionIds.has(node.id)) await prepareMotion(node, taskOptions);
-    if (shaderIds.has(node.id)) await prepareShaders(node, taskOptions);
-  }, options.signal);
-  emitDiagnostic(options, {
-    phase: "preparing",
-    scope: "visuals/plan",
-    status: "complete",
-    message: "生成式视觉准备完成",
-    details: { preparedVisuals: result.size, totalUnits },
-  });
-  return result;
-  } finally {
-    if (ownsTimelineRuntime) {
-      await traceOperation(
-        options,
-        {
-          phase: "cleanup",
-          scope: "visuals/runtime",
-          message: "关闭 DOM Timeline 运行时",
-        },
-        () => timelineRuntime.close(),
-      );
-    }
-  }
+  return new StreamingVisuals(options).describe(project);
 }

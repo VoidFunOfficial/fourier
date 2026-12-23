@@ -9,11 +9,13 @@ HTTP media processing for video agents: upload an asset, call a tool using its f
 From `fourier-tools`, with Python 3.10+:
 
 ```sh
+python -m venv .venv && . .venv/bin/activate
+pip install -r requirements-http.txt
 python main.py
 # Or: uvicorn main:app --host 127.0.0.1 --port 8000
 ```
 
-Interactive documentation: `http://127.0.0.1:8000/docs`; schema: `/openapi.json`. `requirements-http.txt` declares HTTP and color-matting dependencies only. Model environment provisioning, deployment configuration, and weight-download management remain outside this module's scope. The default listener is loopback; authentication and tenant isolation are not implemented.
+Check that it is up with `curl http://127.0.0.1:8000/health`. Interactive documentation: `http://127.0.0.1:8000/docs`; schema: `/openapi.json`. To run the tests, install `requirements-dev.txt` (it adds pytest, soundfile and torch) and run `python -m pytest -q tests`. `requirements-http.txt` declares HTTP and color-matting dependencies only. Model environment provisioning, deployment configuration, and weight-download management remain outside this module's scope. The default listener is loopback; authentication and tenant isolation are not implemented.
 
 ## API
 

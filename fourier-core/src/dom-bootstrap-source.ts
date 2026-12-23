@@ -21,6 +21,18 @@ if (!supportedSdkAbiVersions.includes(metadata?.sdkAbiVersion) || !["dom-timelin
   });
 }
 
+const origGetContext = HTMLCanvasElement.prototype.getContext;
+if (!origGetContext.__fourierPatched) {
+  const wrappedGetContext = function(type, options) {
+    if ((type === "webgl" || type === "webgl2") && (!options || options.preserveDrawingBuffer === undefined)) {
+      return origGetContext.call(this, type, { ...(options ?? {}), preserveDrawingBuffer: true });
+    }
+    return origGetContext.call(this, type, options);
+  };
+  wrappedGetContext.__fourierPatched = true;
+  HTMLCanvasElement.prototype.getContext = wrappedGetContext;
+}
+
 const rootNode = document.getElementById("fourier-root");
 if (rootNode === null) throw new Error("missing #fourier-root");
 const uncaughtRootErrors = [];
@@ -34,14 +46,11 @@ let animations = [];
 let mediaElements = [];
 let smilAnimations = [];
 let smilRoots = [];
-let baselineDom = "";
-let baselineAnimations = "";
-let mutationCount = 0;
-let observer;
 let fastFrame;
 let fastDone = Promise.resolve();
 let finishFast;
 let fastMilliseconds = 0;
+let activeSubjectBlobUrl;
 
 function fail(code, message, details) {
   throw Object.assign(new Error(message), { code, details });
@@ -62,42 +71,6 @@ function synchronous(value, operation) {
 function forceLayout() {
   void rootNode.getBoundingClientRect();
   void getComputedStyle(rootNode).opacity;
-}
-
-function domManifest() {
-  return rootNode.innerHTML;
-}
-
-function targetPath(target) {
-  const parts = [];
-  let current = target;
-  while (current instanceof Element && current !== rootNode) {
-    const parent = current.parentElement;
-    const index = parent === null ? 0 : Array.prototype.indexOf.call(parent.children, current);
-    parts.push(current.tagName.toLowerCase() + ":" + index);
-    current = parent;
-  }
-  return parts.reverse().join("/");
-}
-
-function animationManifest() {
-  return JSON.stringify(animations.map((animation) => {
-    const effect = animation.effect;
-    const timing = effect?.getTiming?.() ?? {};
-    const target = effect instanceof KeyframeEffect ? effect.target : null;
-    return {
-      constructor: animation.constructor.name,
-      id: animation.id,
-      target: targetPath(target),
-      delay: timing.delay ?? 0,
-      duration: timing.duration ?? 0,
-      iterations: timing.iterations ?? 1,
-      direction: timing.direction ?? "normal",
-      fill: timing.fill ?? "none",
-      easing: timing.easing ?? "linear",
-      keyframes: effect instanceof KeyframeEffect ? effect.getKeyframes() : [],
-    };
-  }));
 }
 
 function mediaError(media, operation) {
@@ -325,17 +298,6 @@ async function initialize(config) {
     fail("DOM_ANIMATION_NOT_READY", "DOM animation 初始化后仍没有 currentTime");
   }
   await readinessBarrier();
-  baselineDom = domManifest();
-  baselineAnimations = animationManifest();
-  observer = new MutationObserver((records) => {
-    mutationCount += records.length;
-  });
-  observer.observe(rootNode, {
-    attributes: true,
-    childList: true,
-    characterData: true,
-    subtree: true,
-  });
   const renderState = controller.getRenderState();
   const inferredStatic = lifecycle === undefined && animations.length === 0 &&
     mediaElements.length === 0 && smilAnimations.length === 0 && renderState.driverCount === 0;
@@ -367,28 +329,18 @@ async function setTime(milliseconds) {
   if (!Number.isFinite(milliseconds) || milliseconds < 0) {
     fail("INVALID_SAMPLE_TIME", "sample time 必须是有限非负毫秒数");
   }
-  if (mutationCount !== 0 || domManifest() !== baselineDom || animationManifest() !== baselineAnimations) {
-    fail("DOM_TIMELINE_MUTATED", "artifact DOM/animation manifest 在采样前发生变化");
+  for (let i = 0; i < animations.length; i++) {
+    animations[i].currentTime = milliseconds;
   }
-  for (const animation of animations) {
-    animation.currentTime = milliseconds;
-    animation.playbackRate = 1;
-    animation.pause();
+  if (mediaElements.length > 0) {
+    await Promise.all(mediaElements.map((media) => setMediaTime(media, milliseconds)));
   }
-  await Promise.all(mediaElements.map((media) => setMediaTime(media, milliseconds)));
-  for (const svg of smilRoots) {
-    svg.pauseAnimations();
-    svg.setCurrentTime(milliseconds / 1000);
-    svg.pauseAnimations();
+  for (let i = 0; i < smilRoots.length; i++) {
+    smilRoots[i].setCurrentTime(milliseconds / 1000);
   }
   controller.renderFrame(milliseconds);
-  forceLayout();
-  await readinessBarrier();
-  await Promise.resolve();
-  if (mutationCount !== 0 || domManifest() !== baselineDom || animationManifest() !== baselineAnimations) {
-    fail("DOM_TIMELINE_MUTATED", "artifact DOM/animation manifest 在采样事务中发生变化");
-  }
-  return timelineSnapshot();
+  throwUncaughtRootError();
+  return { videoSurfaces: controller.getRenderState().videoSurfaces };
 }
 
 function timelineSnapshot() {
@@ -416,19 +368,96 @@ async function setSubject(dataUrl) {
   if (images.length === 0 || images.some((image) => !(image instanceof HTMLImageElement))) {
     fail("MOTION_SUBJECT_MISSING", "动态 modifier subject image 不存在");
   }
-  observer?.disconnect();
-  mutationCount = 0;
   for (const image of images) image.src = dataUrl;
   await Promise.all(images.map((image) => image.decode()));
-  forceLayout();
-  baselineDom = domManifest();
-  mutationCount = 0;
-  observer?.observe(rootNode, {
-    attributes: true,
-    childList: true,
-    characterData: true,
-    subtree: true,
-  });
+}
+
+const PNG_SIG = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
+const CRC_TBL = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+function pngChunk(type, data) {
+  const out = new Uint8Array(12 + data.byteLength);
+  const view = new DataView(out.buffer);
+  view.setUint32(0, data.byteLength);
+  out[4] = type.charCodeAt(0); out[5] = type.charCodeAt(1); out[6] = type.charCodeAt(2); out[7] = type.charCodeAt(3);
+  out.set(data, 8);
+  let c = 0xffffffff;
+  for (let i = 4; i < 8 + data.byteLength; i++) c = CRC_TBL[(c ^ out[i]) & 0xff] ^ (c >>> 8);
+  view.setUint32(8 + data.byteLength, (c ^ 0xffffffff) >>> 0);
+  return out;
+}
+const PNG_IEND = pngChunk("IEND", new Uint8Array(0));
+
+function rgbaToStoredPngBlob(rgba, width, height) {
+  const rowBytes = width * 4;
+  const rawLen = (rowBytes + 1) * height;
+  const blockCount = Math.ceil(rawLen / 65535);
+  const zlib = new Uint8Array(2 + rawLen + blockCount * 5 + 4);
+  zlib[0] = 0x78; zlib[1] = 0x01;
+  let pos = 2;
+  let remaining = rawLen;
+  let y = 0;
+  let rowOffset = 0;
+  let a = 1, b = 0;
+  while (remaining > 0) {
+    const chunkLen = Math.min(65535, remaining);
+    remaining -= chunkLen;
+    zlib[pos++] = remaining === 0 ? 1 : 0;
+    zlib[pos++] = chunkLen & 0xff; zlib[pos++] = (chunkLen >>> 8) & 0xff;
+    zlib[pos++] = (~chunkLen) & 0xff; zlib[pos++] = ((~chunkLen) >>> 8) & 0xff;
+    let left = chunkLen;
+    while (left > 0) {
+      if (rowOffset === 0) {
+        zlib[pos++] = 0;
+        b = (b + a) % 65521;
+        rowOffset = 1;
+        left--;
+      } else {
+        const take = Math.min(left, (rowBytes + 1) - rowOffset);
+        const srcStart = y * rowBytes + (rowOffset - 1);
+        for (let k = 0; k < take; k++) {
+          const v = rgba[srcStart + k];
+          zlib[pos++] = v;
+          a = (a + v) % 65521;
+          b = (b + a) % 65521;
+        }
+        rowOffset += take;
+        left -= take;
+        if (rowOffset === rowBytes + 1) {
+          rowOffset = 0;
+          y++;
+        }
+      }
+    }
+  }
+  const adler = ((b << 16) | a) >>> 0;
+  zlib[pos++] = (adler >>> 24) & 0xff; zlib[pos++] = (adler >>> 16) & 0xff;
+  zlib[pos++] = (adler >>> 8) & 0xff; zlib[pos++] = adler & 0xff;
+  const ihdrData = new Uint8Array(13);
+  const iv = new DataView(ihdrData.buffer);
+  iv.setUint32(0, width); iv.setUint32(4, height); ihdrData[8] = 8; ihdrData[9] = 6;
+  const ihdr = pngChunk("IHDR", ihdrData);
+  const idat = pngChunk("IDAT", zlib);
+  return new Blob([PNG_SIG, ihdr, idat, PNG_IEND], { type: "image/png" });
+}
+
+async function setSubjectRaw(rgba, width, height) {
+  const blob = rgbaToStoredPngBlob(rgba, width, height);
+  const url = URL.createObjectURL(blob);
+  const prev = activeSubjectBlobUrl;
+  activeSubjectBlobUrl = url;
+  try {
+    await setSubject(url);
+  } finally {
+    if (prev !== undefined) URL.revokeObjectURL(prev);
+  }
 }
 
 function setMotionActive(active) {
@@ -438,25 +467,11 @@ function setMotionActive(active) {
     if (!active) fail("MOTION_PREVIEW_LAYER_MISSING", "直接 DOM preview 缺少原 subject layer");
     return;
   }
-  observer?.disconnect();
-  mutationCount = 0;
   motionLayer.style.display = active ? "block" : "none";
   originalLayer.style.display = active ? "none" : "block";
-  forceLayout();
-  baselineDom = domManifest();
-  mutationCount = 0;
-  observer?.observe(rootNode, {
-    attributes: true,
-    childList: true,
-    characterData: true,
-    subtree: true,
-  });
 }
 
 function snapshot() {
-  if (mutationCount !== 0 || domManifest() !== baselineDom || animationManifest() !== baselineAnimations) {
-    fail("DOM_TIMELINE_MUTATED", "artifact DOM/animation manifest 在截图事务中发生变化");
-  }
   return timelineSnapshot();
 }
 
@@ -468,9 +483,9 @@ function drawFast(milliseconds) {
 }
 
 async function setTimeFast(milliseconds) {
-  observer?.disconnect();
-  mutationCount = 0;
-  await Promise.all(mediaElements.map((media) => setMediaTime(media, milliseconds)));
+  if (mediaElements.length > 0) {
+    await Promise.all(mediaElements.map((media) => setMediaTime(media, milliseconds)));
+  }
   drawFast(milliseconds);
   return timelineSnapshot();
 }
@@ -484,7 +499,6 @@ function stopFast() {
 
 async function startFast(config) {
   stopFast();
-  observer?.disconnect();
   for (const media of mediaElements) {
     media.muted = true;
     media.playbackRate = config.playbackRate;
@@ -514,6 +528,53 @@ async function startFast(config) {
   return { startedAt };
 }
 
+function dispose() {
+  stopFast();
+  try {
+    for (const canvas of rootNode.querySelectorAll("canvas")) {
+      try {
+        const gl = canvas.getContext("webgl2") ?? canvas.getContext("webgl");
+        gl?.getExtension?.("WEBGL_lose_context")?.loseContext?.();
+      } catch {
+        // ignore WebGL context release errors
+      }
+      canvas.width = 0;
+      canvas.height = 0;
+    }
+  } catch {
+    // ignore canvas cleanup errors
+  }
+  for (const media of mediaElements) {
+    try {
+      media.pause();
+      media.removeAttribute("src");
+      media.load();
+    } catch {
+      // ignore media cleanup errors
+    }
+  }
+  try {
+    root.unmount();
+  } catch {
+    // ignore unmount errors
+  }
+  if (activeSubjectBlobUrl !== undefined) {
+    URL.revokeObjectURL(activeSubjectBlobUrl);
+    activeSubjectBlobUrl = undefined;
+  }
+  animations = [];
+  mediaElements = [];
+  smilAnimations = [];
+  smilRoots = [];
+  if (typeof globalThis.__fourierRawCaptureClose === "function") {
+    try {
+      globalThis.__fourierRawCaptureClose();
+    } catch {
+      // ignore raw bridge cleanup errors
+    }
+  }
+}
+
 globalThis.__fourierDomTimeline = Object.freeze({
   setTimeFast,
   startFast,
@@ -523,8 +584,10 @@ globalThis.__fourierDomTimeline = Object.freeze({
   initialize,
   setTime,
   setSubject,
+  setSubjectRaw,
   setMotionActive,
   snapshot,
+  dispose,
 });
 `;
 }

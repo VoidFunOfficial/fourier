@@ -2,17 +2,19 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { writeRenderManifest } from "../src/render-manifest.ts";
-import { DOM_RENDER_PROFILE } from "../src/render-profile.ts";
 import { PROJECT_EXECUTION_REVISION } from "@fourier-video/core/artifact";
 import { SDK_ABI_VERSION } from "@fourier-video/sdk";
+import { writeRenderManifest } from "../src/render-manifest.ts";
+import { DOM_RENDER_PROFILE } from "../src/render-profile.ts";
 
 const directories: string[] = [];
 
 afterEach(async () => {
-  await Promise.all(directories.splice(0).map((directory) =>
-    rm(directory, { recursive: true, force: true })
-  ));
+  await Promise.all(
+    directories
+      .splice(0)
+      .map((directory) => rm(directory, { recursive: true, force: true })),
+  );
 });
 
 describe("render manifest", () => {
@@ -50,7 +52,7 @@ describe("render manifest", () => {
       sdk: { version: "1.2.0", abiVersion: SDK_ABI_VERSION },
       playwright: { version: "1.62.0" },
       chromium: { version: "151.0.7922.34", revision: "1234" },
-      profiles: [{ runtimeRevision: "7" }],
+      profiles: [{ runtimeRevision: "8-gpu-fast" }],
       project: {
         id: "manifest-test",
         totalFrames: 3,
@@ -61,9 +63,22 @@ describe("render manifest", () => {
       snapshots: [{ snapshotId: "snapshot-1" }],
     });
     expect(await Bun.file(result.manifestPath).exists()).toBe(true);
-    const fast = await writeRenderManifest({ output, projectId: "manifest-test", totalFrames: 3, fps: 30,
-      executionRevision: PROJECT_EXECUTION_REVISION, sourceFingerprint: "project-fingerprint-1",
-      artifacts: [], fastRender: true, fastRenderSpeed: 8, fastRenderParallel: 3 });
-    expect(fast.manifest).toMatchObject({ renderMode: "fast", fastRenderSpeed: 8, fastRenderParallel: 3 });
+    const fast = await writeRenderManifest({
+      output,
+      projectId: "manifest-test",
+      totalFrames: 3,
+      fps: 30,
+      executionRevision: PROJECT_EXECUTION_REVISION,
+      sourceFingerprint: "project-fingerprint-1",
+      artifacts: [],
+      fastRender: true,
+      fastRenderSpeed: 8,
+      fastRenderParallel: 3,
+    });
+    expect(fast.manifest).toMatchObject({
+      renderMode: "fast",
+      fastRenderSpeed: 8,
+      fastRenderParallel: 3,
+    });
   });
 });

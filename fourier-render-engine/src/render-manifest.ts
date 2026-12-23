@@ -1,19 +1,26 @@
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { resolve } from "node:path";
-import { SDK_ABI_VERSION } from "@fourier-video/sdk";
 import {
   CHROMIUM_REVISION,
   CHROMIUM_VERSION,
   PLAYWRIGHT_VERSION,
-  PROJECT_EXECUTION_REVISION,
+  type PROJECT_EXECUTION_REVISION,
+  type RenderMethod,
   type RenderProfile,
+  resolvePreviewFps,
+  resolveRenderMethod,
 } from "@fourier-video/core/artifact";
+import { SDK_ABI_VERSION } from "@fourier-video/sdk";
+import { writeIndex } from "./content-index.ts";
 import type { PreparedTimelineArtifact } from "./visual-renderer.ts";
 
 export interface RenderManifest {
   readonly schemaVersion: 2;
-  readonly engine: { readonly name: "@fourier-video/render-engine"; readonly version: "2.0.0" };
+  readonly engine: {
+    readonly name: "@fourier-video/render-engine";
+    readonly version: "2.0.0";
+  };
   readonly sdk: {
     readonly name: "@fourier-video/sdk";
     readonly version: "1.2.0";
@@ -36,12 +43,14 @@ export interface RenderManifest {
   readonly snapshots: readonly PreparedTimelineArtifact[];
   readonly fastRenderSpeed?: number;
   readonly fastRenderParallel?: number;
-  readonly renderMode: "deterministic" | "fast";
+  readonly renderMode: RenderMethod;
+  readonly previewFps?: number;
 }
 
 async function fileSha256(path: string): Promise<string> {
   const hash = createHash("sha256");
-  for await (const chunk of createReadStream(path)) hash.update(chunk as Buffer);
+  for await (const chunk of createReadStream(path))
+    hash.update(chunk as Buffer);
   return hash.digest("hex");
 }
 
@@ -57,33 +66,54 @@ export async function writeRenderManifest(input: {
   executionRevision: typeof PROJECT_EXECUTION_REVISION;
   sourceFingerprint: string;
   artifacts: readonly PreparedTimelineArtifact[];
+  renderMethod?: RenderMethod;
+  previewFps?: number;
   fastRender?: boolean;
   fastRenderSpeed?: number;
   fastRenderParallel?: number;
 }): Promise<{ manifest: RenderManifest; manifestPath: string }> {
   const output = resolve(input.output);
   const bySnapshot = new Map<string, PreparedTimelineArtifact>();
-  for (const artifact of input.artifacts) bySnapshot.set(artifact.snapshotId, artifact);
+  for (const artifact of input.artifacts)
+    bySnapshot.set(artifact.snapshotId, artifact);
   const snapshots = Object.freeze(
-    [...bySnapshot.values()].sort((left, right) =>
-      left.nodeId.localeCompare(right.nodeId) || left.snapshotId.localeCompare(right.snapshotId)
+    [...bySnapshot.values()].sort(
+      (left, right) =>
+        left.nodeId.localeCompare(right.nodeId) ||
+        left.snapshotId.localeCompare(right.snapshotId),
     ),
   );
   const byProfile = new Map<string, RenderProfile>();
-  for (const artifact of snapshots) byProfile.set(artifact.profile.hash, artifact.profile);
+  const renderMode = resolveRenderMethod(
+    input.renderMethod,
+    input.fastRender,
+    "",
+  );
+  const previewFps = resolvePreviewFps(renderMode, input.previewFps);
+  for (const artifact of snapshots)
+    byProfile.set(artifact.profile.hash, artifact.profile);
   const manifest = Object.freeze({
     schemaVersion: 2 as const,
     fastRenderParallel: input.fastRenderParallel ?? 1,
-    ...(input.fastRender ? { fastRenderSpeed: input.fastRenderSpeed ?? 4 } : {}),
-    renderMode: input.fastRender ? "fast" as const : "deterministic" as const,
-    engine: Object.freeze({ name: "@fourier-video/render-engine" as const, version: "2.0.0" as const }),
+    ...(renderMode === "fast"
+      ? { fastRenderSpeed: input.fastRenderSpeed ?? 4 }
+      : {}),
+    renderMode,
+    ...(previewFps === undefined ? {} : { previewFps }),
+    engine: Object.freeze({
+      name: "@fourier-video/render-engine" as const,
+      version: "2.0.0" as const,
+    }),
     sdk: Object.freeze({
       name: "@fourier-video/sdk" as const,
       version: "1.2.0" as const,
       abiVersion: SDK_ABI_VERSION,
     }),
     playwright: Object.freeze({ version: PLAYWRIGHT_VERSION }),
-    chromium: Object.freeze({ version: CHROMIUM_VERSION, revision: CHROMIUM_REVISION }),
+    chromium: Object.freeze({
+      version: CHROMIUM_VERSION,
+      revision: CHROMIUM_REVISION,
+    }),
     project: Object.freeze({
       id: input.projectId,
       totalFrames: input.totalFrames,
@@ -92,10 +122,14 @@ export async function writeRenderManifest(input: {
       sourceFingerprint: input.sourceFingerprint,
     }),
     output: Object.freeze({ path: output, sha256: await fileSha256(output) }),
-    profiles: Object.freeze([...byProfile.values()].sort((left, right) => left.hash.localeCompare(right.hash))),
+    profiles: Object.freeze(
+      [...byProfile.values()].sort((left, right) =>
+        left.hash.localeCompare(right.hash),
+      ),
+    ),
     snapshots,
   }) satisfies RenderManifest;
   const manifestPath = renderManifestPath(output);
-  await Bun.write(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
+  await writeIndex(manifestPath, manifest);
   return { manifest, manifestPath };
 }

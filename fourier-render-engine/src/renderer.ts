@@ -1,34 +1,35 @@
-import { withRenderConcurrency } from "./render-concurrency.ts";
-import { runRenderPool } from "@fourier-video/core/timeline";
-import { missingRecordingWarnings } from "./subtitle-recording.ts";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { executeCompositionRender } from "./composition-renderer.ts";
-import { resolveFfmpegEncoding, resolveFfmpegThreads, resolveVideoEncoder } from "./ffmpeg-encoding.ts";
 import { fail } from "./errors.ts";
 import {
-  assertFfmpegTools,
-  validateProjectMedia,
-} from "./media-probe.ts";
+  resolveFfmpegEncoding,
+  resolveFfmpegThreads,
+  resolveVideoEncoder,
+} from "./ffmpeg-encoding.ts";
+import { FrameBufferBudget } from "./frame-buffer.ts";
+import { assertFfmpegTools, validateProjectMedia } from "./media-probe.ts";
 import { loadProject } from "./project-compiler.ts";
-import { prepareRenderModuleUnits } from "./render-module-renderer.ts";
+import { withRenderConcurrency } from "./render-concurrency.ts";
 import { emitDiagnostic, traceOperation } from "./render-diagnostics.ts";
+import { writeRenderManifest } from "./render-manifest.ts";
+import {
+  resolveFastRenderParallel,
+  resolveFastRenderSpeed,
+  resolvePreviewFps,
+  resolveRenderMethod,
+} from "./render-profile.ts";
+import { missingRecordingWarnings } from "./subtitle-recording.ts";
 import type {
   RenderOptions,
   RenderResult,
   ResolvedProject,
   TtsOptions,
 } from "./types.ts";
-import { prepareGeneratedVisuals } from "./visual-renderer.ts";
-import {
-  effectiveDomPageCount,
-  VisualTimelineRuntime,
-} from "./visual-timeline-runtime.ts";
-import { writeRenderManifest } from "./render-manifest.ts";
-import { resolveFastRender, resolveFastRenderSpeed, resolveFastRenderParallel } from "./render-profile.ts";
 
 function validateRenderOptions(options: RenderOptions): void {
+  new FrameBufferBudget(options.frameBufferBytes);
   if (
     options.crf !== undefined &&
     (!Number.isFinite(options.crf) || options.crf < 0 || options.crf > 51)
@@ -72,9 +73,16 @@ export async function validateProject(
   return project;
 }
 
-export async function renderProject(projectPath: string, options: RenderOptions, resolvedProject?: ResolvedProject): Promise<RenderResult> {
-  return withRenderConcurrency(resolveFastRenderParallel(options.fastRenderParallel),
-    () => renderProjectInternal(projectPath, options, resolvedProject), options);
+export async function renderProject(
+  projectPath: string,
+  options: RenderOptions,
+  resolvedProject?: ResolvedProject,
+): Promise<RenderResult> {
+  return withRenderConcurrency(
+    resolveFastRenderParallel(options.fastRenderParallel),
+    () => renderProjectInternal(projectPath, options, resolvedProject),
+    options,
+  );
 }
 
 async function renderProjectInternal(
@@ -82,12 +90,29 @@ async function renderProjectInternal(
   options: RenderOptions,
   resolvedProject?: ResolvedProject,
 ): Promise<RenderResult> {
-  const fastRender = resolveFastRender(options.fastRender);
-  const fastRenderSpeed = resolveFastRenderSpeed(options.fastRenderSpeed, fastRender ? process.env.FAST_RENDER_SPEED : "");
-  const fastRenderParallel = resolveFastRenderParallel(options.fastRenderParallel);
+  const renderMethod = resolveRenderMethod(
+    options.renderMethod,
+    options.fastRender,
+  );
+  const previewFps = resolvePreviewFps(renderMethod, options.previewFps);
+  const fastRender = renderMethod === "fast";
+  const fastRenderSpeed = resolveFastRenderSpeed(
+    options.fastRenderSpeed,
+    fastRender ? process.env.FAST_RENDER_SPEED : "",
+  );
+  const fastRenderParallel = resolveFastRenderParallel(
+    options.fastRenderParallel,
+  );
   const videoEncoder = resolveVideoEncoder(options.videoEncoder);
   resolveFfmpegThreads(options.ffmpegThreads);
-  options = { ...options, fastRender, fastRenderSpeed, fastRenderParallel, videoEncoder };
+  options = {
+    ...options,
+    renderMethod,
+    fastRender,
+    fastRenderSpeed,
+    fastRenderParallel,
+    videoEncoder,
+  };
   validateRenderOptions(options);
   const startedAt = performance.now();
   options.onProgress?.({
@@ -104,18 +129,26 @@ async function renderProjectInternal(
       message: "编译 Project JSX、求解时间线并准备 TTS",
       details: { projectPath },
     },
-    async () => resolvedProject ?? loadProject(projectPath, {
-      ...(options.recordingPackage === undefined ? {} : { recordingPackage: options.recordingPackage }),
-      ...(options.tts === undefined ? {} : { tts: options.tts }),
-      ...(options.signal === undefined ? {} : { signal: options.signal }),
-    }),
+    async () =>
+      resolvedProject ??
+      loadProject(projectPath, {
+        ...(options.recordingPackage === undefined
+          ? {}
+          : { recordingPackage: options.recordingPackage }),
+        ...(options.tts === undefined ? {} : { tts: options.tts }),
+        ...(options.signal === undefined ? {} : { signal: options.signal }),
+      }),
   );
   resolveFfmpegEncoding(options, project.canvas.width, project.canvas.height);
   for (const message of missingRecordingWarnings(project)) {
-    if (options.onDiagnostic) emitDiagnostic(options, {
-      phase: "validating", scope: "subtitle/recording", status: "info", message,
-      details: { code: "SUBTITLE_RECORDING_MISSING", severity: "warning" },
-    });
+    if (options.onDiagnostic)
+      emitDiagnostic(options, {
+        phase: "validating",
+        scope: "subtitle/recording",
+        status: "info",
+        message,
+        details: { code: "SUBTITLE_RECORDING_MISSING", severity: "warning" },
+      });
     else console.warn(message);
   }
   await traceOperation(
@@ -158,6 +191,8 @@ async function renderProjectInternal(
     message: "渲染配置已解析",
     details: {
       projectId: project.metadata.id,
+      renderMethod,
+      ...(previewFps === undefined ? {} : { previewFps }),
       fastRender,
       fastRenderSpeed,
       fastRenderParallel,
@@ -170,61 +205,18 @@ async function renderProjectInternal(
       keepTemporaryFiles: options.keepTemporaryFiles ?? false,
     },
   });
-  const timelineRuntime = new VisualTimelineRuntime({
-    maximumDomPages: effectiveDomPageCount(fastRenderParallel > 1
-      ? Math.min(fastRenderParallel, options.domPages ?? fastRenderParallel) : options.domPages, process.platform, fastRenderParallel > 1),
-    fastRender,
-    fastRenderSpeed,
-    fastRenderParallel,
-  });
   try {
-    const prepareOptions = {
-      fastRender,
-      fastRenderSpeed,
-      fastRenderParallel,
-      ...(options.ffmpegThreads === undefined ? {} : { ffmpegThreads: options.ffmpegThreads }),
-      temporaryDirectory,
-      timelineRuntime,
-      ...(options.ffmpegPath === undefined
-        ? {}
-        : { ffmpegPath: options.ffmpegPath }),
-      ...(options.frameConcurrency === undefined
-        ? {}
-        : { frameConcurrency: options.frameConcurrency }),
-      ...(options.domPages === undefined ? {} : { domPages: options.domPages }),
-      ...(options.onProgress === undefined
-        ? {}
-        : { onProgress: options.onProgress }),
-      ...(options.onDiagnostic === undefined
-        ? {}
-        : { onDiagnostic: options.onDiagnostic }),
-      ...(options.signal === undefined ? {} : { signal: options.signal }),
-    };
-    let renderModuleUnits: Awaited<ReturnType<typeof prepareRenderModuleUnits>> = new Map();
-    let prepared: Awaited<ReturnType<typeof prepareGeneratedVisuals>> = new Map();
-    await runRenderPool(2, fastRenderParallel, async (task, _worker, signal) => {
-      const localOptions = { ...prepareOptions, signal };
-      if (task === 0) renderModuleUnits = await traceOperation(options, {
-        phase: "preparing", scope: "modules/all", message: "准备 Scene 与 Template 渲染单元",
-      }, () => prepareRenderModuleUnits(project, localOptions));
-      else prepared = await traceOperation(options, {
-        phase: "preparing", scope: "visuals/root", message: "准备主工程生成式视觉节点",
-      }, () => prepareGeneratedVisuals(project, localOptions));
-    }, options.signal);
-    if (options.signal?.aborted) fail("RENDER_CANCELLED", "渲染已取消");
-    const { output } = await executeCompositionRender(
+    const composition = await executeCompositionRender(
       project,
-      prepared,
+      new Map(),
       resolve(options.output),
       temporaryDirectory,
       options,
-      renderModuleUnits,
     );
-    const artifacts = [...prepared.values()].flatMap(
-      (visual) => visual.timelineArtifacts ?? [],
-    );
+    const { output, artifacts } = composition;
     const { manifestPath } = await writeRenderManifest({
-      fastRender,
+      renderMethod,
+      ...(previewFps === undefined ? {} : { previewFps }),
       fastRenderSpeed,
       fastRenderParallel,
       output,
@@ -232,10 +224,12 @@ async function renderProjectInternal(
       totalFrames: project.totalFrames,
       fps: project.canvas.fps,
       executionRevision: project.executionRevision,
-      sourceFingerprint: project.sourceFingerprint ?? fail(
-        "SECURE_EXECUTION_PROTOCOL_INVALID",
-        "渲染工程缺少安全执行 source fingerprint",
-      ),
+      sourceFingerprint:
+        project.sourceFingerprint ??
+        fail(
+          "SECURE_EXECUTION_PROTOCOL_INVALID",
+          "渲染工程缺少安全执行 source fingerprint",
+        ),
       artifacts,
     });
     const result: RenderResult = {
@@ -245,6 +239,9 @@ async function renderProjectInternal(
       totalFrames: project.totalFrames,
       durationSeconds: project.totalFrames / project.canvas.fps,
       elapsedMs: Math.round(performance.now() - startedAt),
+      reuse: composition.reuse,
+      renderedFrames: composition.renderedFrames,
+      reusedFrames: composition.reusedFrames,
     };
     options.onProgress?.({
       phase: "completed",
@@ -255,15 +252,6 @@ async function renderProjectInternal(
     });
     return result;
   } finally {
-    await traceOperation(
-      options,
-      {
-        phase: "cleanup",
-        scope: "visuals/runtime",
-        message: "关闭整次渲染共享的 DOM Timeline 运行时与 keepAlive page",
-      },
-      () => timelineRuntime.close(),
-    ).catch(() => {});
     if (!options.keepTemporaryFiles) {
       await traceOperation(
         options,

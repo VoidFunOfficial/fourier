@@ -7,10 +7,10 @@ coverage/
 *.tsbuildinfo
 models/
 
-# Preserve the workspace's existing lockfile policy.
-bun.lock
+# Bun is the package manager; bun.lock is committed. Keep other managers' lockfiles out.
 package-lock.json
 pnpm-lock.yaml
+yarn.lock
 
 # Python environments and caches
 .venv/

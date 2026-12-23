@@ -9,8 +9,8 @@ Fourier Render Engine 是 Fourier 的确定性执行层。它读取 SDK 声明�
 ## 为什么选择 Fourier Render Engine
 
 - **确定性执行**：宿主控制绝对时间、随机种子、资源和浏览器采样，相同工程可以稳定重建。
-- **增量渲染**：依赖指纹与分层缓存会复用未变化的 Scene/Template 模块、artifact 帧、已准备视觉结果和 TTS 输出，因此局部修改不必从头执行全部高成本工作。
-- **高效渲染**：独立视觉任务可以并发准备，共享浏览器 runtime 避免逐帧启动，静态 artifact 只生成一张图片，没有 DOM 处理需求的普通媒体则直接交给 FFmpeg。
+- **增量渲染**：小型依赖索引与已校验的上次成片支持整片、仅音频及安全的局部编码包复用。
+- **高效渲染**：按需采样使用有界内存与共享浏览器 runtime，普通媒体直接交给 FFmpeg。
 - **结构化而非黑盒**：Project、Scene、Template 和节点会先编译成统一 IR，错误可以定位到具体声明与资源。
 - **适合复杂工程**：模块化时间线、有界并发、缓存完整性校验与 FFmpeg 合成共同支撑长视频、反复修改和批量生产。
 - **预览就是同一套语义**：CLI、HTTP、Preview 与正式 Render 复用编译器和视觉运行时，减少“预览正确、导出不同”的分叉。
@@ -20,25 +20,31 @@ Fourier Render Engine 是 Fourier 的确定性执行层。它读取 SDK 声明�
 
 本包负责工程执行、缓存、TTS、Preview、CLI/HTTP 与工程级 FFmpeg 合成。共用的 artifact 编译与确定性 DOM 采样来自 [Fourier Core](../fourier-core/README.md)。工程声明与视觉能力开发见 [Fourier SDK](../fourier-sdk/README.zh-CN.md)，素材处理见 [Fourier Tools](../fourier-tools/README.zh-CN.md)，组件发现见 [Fourier World](../fourier-world/README.zh-CN.md)。
 
-## 增量渲染与高效渲染
+## 增量渲染与存储
 
-Fourier 围绕视频工程的结构做优化，而不是把每次渲染都当成一个全新的黑盒任务：
+工程渲染只在 `.render-cache/index/v2/index.sqlite` 持久保存元数据。数据库上限为 **32 MiB／工程**，按 LRU 淘汰，记录 **30 天未使用**后过期。内容包括素材指纹、依赖关系、独立的画面／音频指纹、时间区间，以及上次成片的位置、SHA-256 和编码配置。不再保存媒体去重记录、视觉／模块 MOV、裁剪副本或 PNG 帧序列。TTS 与用户录音作为源素材保留。
 
-1. **建立内容索引**：缓存依据编译后的工程语义、组件递归依赖（含 CSS 资源与 Cubism 纹理）、素材、字体、效果时间及渲染配置计算身份。持久文件索引在文件身份、大小、纳秒级 mtime/ctime 均未变化时复用 SHA-256；同大小编辑、恢复 mtime 和原子替换也会触发重新计算。
-2. **细分缓存层**：静态文字/SVG、React 底图、Motion/Shader 效果、模块原始/派生单元分别缓存。移动节点不重生成局部动画，修改 Motion 可复用 React 底图；仅调整工程源码注释或格式，不会让语义未变的模块缓存失效。
-3. **连续合成输出**：已移除固定两秒切段、分片媒体缓存、独立音轨缓存和最终码流拼接。Scene/Template 缓存未命中时连续编码一次，缓存命中时直接复用完整模块；最终输出的音视频通过一次连续 FFmpeg 编码生成。热缓存导出仍需编码整条时间线，但无需重新采样未变化的视觉节点。节点、效果及子模块边界只形成内存中的依赖区间，不产生分片文件。
-4. **并发准备独立任务**：视觉节点和 artifact 采样使用有界并发与共享浏览器 runtime，不会为每个节点或每一帧重新启动 Chromium。
-5. **保持快速路径简单**：没有 Motion/Shader 的 Image 和 Video 直接交给 FFmpeg，只有 Text、React、Motion 与 Shader 内容进入视觉准备阶段。
+| 修改情况 | 执行工作 |
+| --- | --- |
+| 内容和导出参数未变 | 校验后复制上次成片，无需采样和编码 |
+| 仅音频变化，画面及时序未变 | 复制原视频流，重新处理音频 |
+| 局部画面修改 | 将受影响区间扩展到已验证的闭合 GOP 边界，从原素材重绘这些区间，其余视频包直接复制 |
+| 分辨率、帧率、编码器或全局画面身份变化 | 重绘全部受影响画面 |
+| 上次成片缺失或校验失败 | 从原素材重新渲染 |
 
-这套性能模型建立在确定性之上。缓存条目包含内容哈希与渲染配置信息，使用前会校验，身份或完整性不匹配时会重新构建，从而在加速迭代的同时避免悄悄复用过期像素。
+局部复用目前支持确定性模式的 libx264 H.264 MP4/MOV，要求旧成片由本引擎生成、使用闭合 GOP 且没有 B 帧，并通过编码配置与时间基准检查。新软件编码输出使用约一秒的闭合 GOP。提交前检查每个包的时间戳，并逐包校验复制区间的 SHA-256；重绘区间的 AVC 配置、尺寸、颜色信息及像素宽高比必须匹配旧成片。不兼容时回退完整重绘。硬件编码、MKV 与快速模式支持整片／仅音频复用，画面变化时目前完整重绘。任意组件代码或跨帧效果修改会使整个相关节点区间失效；这些依赖区间不会变成磁盘切片。
 
-CLI、HTTP 和 `renderProject()` 自动使用以上机制。缓存校验覆盖文件集合、大小和 SHA-256；已验证且文件身份未变化的缓存媒体也可通过索引复用摘要。写入使用 staging + 原子 rename，损坏条目单独重建，生成期间素材变化会阻止提交旧键。模块缓存键还覆盖 FFmpeg 构建版本、滤镜线程配置、画布及运行时身份；最终编码器与质量参数每次导出时直接应用。修改组件或共享字体仍可能使所有使用者失效，因为任意组件代码不能安全地假定只影响局部帧。
+Scene/Template 保留组合关系，裁剪、循环、停帧保留操作参数。FFmpeg 通过带随机访问令牌的本机管道按需请求 RGBA/PNG 帧，整次导出共享浏览器 runtime。帧缓冲默认 **256 MiB**，在采样前预留额度，消费者读取结束后释放；有限的内存帧缓存也计入同一额度。达到上限即暂停采样，单帧及其处理缓冲超过上限时以 `FRAME_BUFFER_LIMIT` 失败。该上限只约束应用帧缓冲，不代表 Chromium 或 FFmpeg 整个进程的内存。
 
-持久数据位于 `.render-cache/` 下的 `visuals/v2`、`scenes`、`templates` 和单个 `index/v2/index.sqlite`，不再写入 `composition/v1`。文件指纹及媒体去重索引共用数据库，不为每个文件生成 JSON，也不记录渲染暂存路径。有效的旧 `index/v1` 文件摘要在读取时迁移；跨进程写入使用事务，每次操作后关闭连接。索引缺失或不可用时重新计算素材摘要。内存工程的视觉准备使用临时目录。`--ai` 通过 `composition/continuous` 和 `composition/summary` 报告连续编码；summary 的 `mode` 为 `continuous`、`persistentMedia` 为 `false`，`renderedFrames` 是整条时间线帧数，`reusedFrames` 为 `0`、`audioReused` 为 `false`。节点和模块命中由各自的 cache-hit 事件报告。运行 `bun run test:cache` 可执行缓存完整性、依赖区间、真实 FFmpeg 输出和 DOM 复用回归。
+```bash
+fourier render main.tsx -o output.mp4 --frame-buffer-mib 256
+```
 
-新缓存中 SHA-256 完全相同的媒体通过硬链接共用磁盘空间，不支持硬链接的文件系统保留独立副本。各条目的路径与完整性检查保留，原始素材和录音不参与硬链接。完整使用模块时，各种 overflow 策略均直接复用 raw 媒体，避免重复编码派生视频。缓存 manifest 使用紧凑 JSON；成片 manifest 保留便于审计的可读格式。
+Library 和 HTTP 使用 `frameBufferBytes`，单位为字节。静态帧可在内存中复用；不含 Motion/Shader 的位图 Image／Video 直接由 FFmpeg 处理。取消或采样失败时关闭管道和页面并移除未完成的输出，原子提交前再次检查素材身份。导出期间旧成片与新输出会同时存在，属于输出空间，不计入缓存统计。没有有效旧成片时，索引无法恢复历史画面。
 
-整理已积累的缓存并移除已停用的合成分片和音轨（先停止使用旧引擎的渲染进程）：
+`composition/summary` 报告 `mode: streaming | output | video | partial`、`renderedFrames`、`reusedFrames`、`audioReused`、`frameBufferBytes`、`peakFrameBufferBytes` 以及 `persistentMedia: false`。`RenderResult.reuse` 对完整重绘使用 `rendered`。`--keep-temp` 只保留滤镜脚本与编译代码等诊断文件，不保留渲染中间媒体。用户显式请求的 Preview 图片仍作为预览输出保存。运行 `bun run test:cache` 验证索引限额、依赖身份、流式渲染和编码包复用。
+
+清理历史可重建媒体前，先停止使用旧引擎的渲染进程：
 
 ```bash
 fourier cache compact /path/to/project --dry-run
@@ -46,7 +52,7 @@ fourier cache compact /path/to/project
 # 也接受 main.tsx 路径；--ai 输出 JSONL。
 ```
 
-整理会移除已停用且文件集合完整的 `composition/v1` 条目及旧合成索引，校验其他媒体哈希、合并相同媒体的存储、压缩已知 manifest、合并旧索引并移除过时摘要。原始素材、录音、TTS、成片、暂存目录、符号链接及未知文件保留。报告分别统计逻辑大小和实际占用，硬链接只计算一次；`removedCompositionEntries` 和 `removedCompositionBytes` 报告移除数量和媒体逻辑大小。`--dry-run` 只报告，不改动文件。其余视觉/模块缓存保留且不设置容量上限。Library 可调用 `compactRenderCache(projectPath, { dryRun, signal })`。
+清理识别旧视觉、Scene/Template 和合成清单，校验所属媒体的路径、大小与 SHA-256 后逐文件删除。录音、TTS、成片、暂存内容、符号链接、未知文件及有歧义／损坏的条目保留，不递归删除 `.render-cache`。报告包括受管理数据的逻辑大小／分配块占用、`removedMediaEntries`、`removedMediaBytes`、`preservedFiles` 和 `skippedFiles`，硬链接的分配块只计算一次。`--dry-run` 不改动文件。Library 可调用 `compactRenderCache(projectPath, { dryRun, signal })`。
 
 ## 安全执行开关
 
@@ -58,44 +64,34 @@ FOURIER_SECURE_EXECUTION=0 bun run src/cli.ts validate /path/to/project/main.tsx
 
 关闭后，工程声明与组件检查改用本机 Worker，以当前用户权限执行，跳过 Chromium 安全执行器及其队列、超时、CPU/内存限制。源码/导入、数据格式校验和取消能力保留，HTTP 编译子进程会继承此设置。`false`、`off` 也可关闭（不区分大小写）；删除变量或设为 `1` 即恢复默认。DOM/Shader 画面渲染仍使用 Chromium。
 
+## Preview 渲染方式
+
+```bash
+fourier render main.tsx -o output.mp4 --render-method preview
+```
+
+`renderProject()` 和 `POST /v1/render` 均接受 `renderMethod: "preview"`。Chromium 从已挂载的 SDK 组件取透明画面，默认按整数帧间隔每秒最多采样 10 次。24 fps 工程每 3 帧取一张，60 fps 工程每 6 帧取一张。FFmpeg 将采样画面保持到下一次更新，成片保留工程帧率、时长和音轨。短于采样间隔的组件动画可能跳过。普通视频素材和工程图层的 Transform 按原帧率合成。
+
+需要更快的草稿时，加 `--preview-fps 5` 将采样上限降到每秒 5 次。API 对应 `previewFps: 5`。使用 libx264 时，preview 默认采用 `ultrafast`，可用 `--preset` 指定其他编码预设。
+
+`--render-method` 还支持 `deterministic` 和 `fast`。显式方法优先于环境变量 `FAST_RENDER`。清单记录 `renderMode: "preview"`，DOM 快照使用独立的 `preview-canvas` profile，按渲染方式隔离成片复用。在本包目录运行 `bun run benchmark:fast --render-method preview --iterations 2` 可对比两轮冷启动导出。
+
 ## 实验性 FAST_RENDER
 
 ```bash
 FAST_RENDER=1 FAST_RENDER_SPEED=8 fourier render main.tsx -o output.mp4
-# 等价的显式参数：
 fourier render main.tsx -o output.mp4 --fast-render --fast-render-speed 8
 ```
 
-`FAST_RENDER` 默认关闭。`FAST_RENDER_SPEED` 控制浏览器渲染时钟，默认 `4`，接受有限正数。这是时钟倍率，不代表完整导出一定获得相同倍率的提速。调高后捕获更快，但可能跳过更多动画中间状态。输出保持工程的分辨率、帧率、帧数、时长与音频时间线。
+`FAST_RENDER` 默认关闭。工程导出现在对所有生成图层按需使用快速截图路径，保留声明帧数与时间，避免连续捕获积压无界帧队列。该实验性路径减少同步检查，不提供确定性模式的保证。`FAST_RENDER_SPEED`（默认 `4`）继续设置浏览器播放倍率，不代表端到端提速倍率；静态帧在有限内存中复用。Preview/testing 保持确定性。
 
-动态 React 图层使用加速时钟与 PNG 连续捕获，不再为每个输出帧执行确定性定位、截图及漂移检查。漏帧沿用上一张捕获画面，首尾帧显式捕获，透明通道保留。需要逐帧更新宿主素材或计算视频投影的 Motion/Shader 使用减少同步等待的截图兼容路径；静态图层仍复用单张图片。Preview/testing 保持确定性。
-
-JS API 与 `POST /v1/render` 接受 `fastRender: true`、`fastRenderSpeed: 8`；`renderVisualArtifactVideo()` 也支持。显式参数优先于环境变量，`--no-fast-render` 或 `fastRender: false` 可以覆盖环境开关。HTTP 渲染子进程继承这两个变量。组件内嵌的浏览器媒体需要支持指定的播放倍率。
-
-快速模式与默认模式隔离视觉及模块缓存，改变时钟倍率也会更换缓存身份。输出 manifest 记录 `renderMode` 与 `fastRenderSpeed`。采用 libx264 时，快速模式默认使用 `ultrafast`，可通过 `--preset` 覆盖，文件可能更大。实际收益取决于 DOM、编码、缓存与工程组成。
-
-运行 `bun run benchmark:fast --iterations 2`，可对同一编码配置进行冷缓存、交替顺序的对照测试，并验证输出帧数与时长。详见[基准说明](benchmark/README.md)。
+Library／HTTP 参数为 `fastRender` 和 `fastRenderSpeed`，显式参数覆盖环境配置；`--no-fast-render` 恢复确定性模式。快速模式、倍率和请求页面数参与成片复用身份及 manifest；未指定 preset 时，快速模式的 libx264 默认使用 `ultrafast`。Core 单独导出 artifact 的 `renderVisualArtifactVideo()` 保留自己的捕获实现，与工程导出分开。
 
 ## 并行渲染
 
-```bash
-# 变量名含连字符，bash/zsh 中需通过 env 设置。
-env 'FAST_RENDER-PARA=4' fourier render main.tsx -o output.mp4
-# 4 路并行叠加 FAST_RENDER 加速时钟：
-env 'FAST_RENDER-PARA=4' FAST_RENDER=1 FAST_RENDER_SPEED=8 fourier render main.tsx -o output.mp4
-# 等价 CLI 参数：
-fourier render main.tsx -o output.mp4 --fast-render-para 4 --fast-render --fast-render-speed 8
-```
+继续接受 `FAST_RENDER-PARA=n`、`--fast-render-para n` 和 `fastRenderParallel: n`，默认 `1`。工程导出中，它们控制共享 runtime 的驻留页面数量（还受 `domPages` 约束），不再启动独立的中间媒体编码器。帧请求及依赖的 Motion/Shader 步骤在共享缓冲预算下串行处理，同时 FFmpeg 消费流；不生成节点分片和并行磁盘缓存。`frameConcurrency` 为兼容旧调用保留，但不提高流式采样并发数。`ffmpegThreads` 仍控制 FFmpeg 滤镜线程。
 
-`FAST_RENDER-PARA=n` 接受正安全整数，默认 `1`，保留原有导出调度。大于 `1` 时，独立节点、Scene/Template 与主工程视觉任务同时推进，整次导出共享 `n` 个 DOM 采样页面和 `n` 个编码工作位，模块嵌套不会逐层放大并发。采样与编码可以同时运行：React、普通 Motion、Shader 的动态 PNG 直接流入分片无损编码器，结束后按时间线拼接缓存，省去中间 PNG 落盘及重读。它独立于 `FAST_RENDER`，确定性逐帧模式也可并行。静态节点只采样一次，缓存命中的节点和模块不占编码任务；帧数或待准备节点较少时，实际并发会降低。显式 `domPages`、`frameConcurrency` 可进一步限制 DOM 并发；显式并行导出在 Linux 上也启用多个隔离页面与 renderer；未启用并行时继续使用默认的单页容器模式。`ffmpegThreads` 继续控制每个 FFmpeg 进程的滤镜线程数。
-
-确定性采样保留绝对时间、资源就绪和动画状态检查。macOS 上直接捕获已提交的 Chromium 视口，并使用快速无损 PNG 压缩，不跳过动画中间状态。运行时 profile 已更新，受影响的旧视觉缓存会在首次使用时重建。
-
-`renderProject()`、`renderVisualArtifactVideo()` 和 `POST /v1/render` 支持 `fastRenderParallel: 4`。显式参数优先于环境变量，包括用 `1` 恢复原有调度。HTTP 渲染子进程继承 `FAST_RENDER-PARA`；timeline/preview runtime 只接受显式并发配置。诊断记录请求和实际 worker 数、流式编码的帧区间，以及 `render/parallel` 的峰值编码器数量，输出 manifest 记录 `fastRenderParallel`。
-
-FAST_RENDER 连续捕获按绝对帧区间分配给采样工作位，每个区间首尾精确采样，输出按原帧号写入。时钟倍率和请求工作位数共同进入视觉及模块缓存身份，页面上限降低时采样边界仍保持一致。确定性视觉/模块缓存可跨并发数复用；局部修改只重新采样受影响的节点、重建受影响的模块。视觉流式编码的临时文件在节点媒体合并后删除，最终合成不使用固定时长分片。失败或取消时停止派发，取消并等待活动任务退出后清理临时文件；最终文件仅在连续编码成功且素材身份复查通过后提交。
-
-运行 `bun run benchmark:parallel --workers 1,4,8 --iterations 2` 可比较多节点冷缓存吞吐量和热缓存耗时，并验证输出尺寸、帧数、时长及完整缓存命中。
+确定性采样保留绝对时间、资源就绪与状态检查。增加驻留页面可以减少组件页面的反复打开，不承诺按比例提速。manifest 记录请求的 `fastRenderParallel`，`composition/summary` 记录实际重绘／复用帧数及帧缓冲峰值。`bun run benchmark:parallel --workers 1,4 --iterations 2` 比较页面容量，并验证冷导出与整片复用的热导出。
 
 ## macOS / Apple Silicon 合成
 

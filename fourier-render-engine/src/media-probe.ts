@@ -42,42 +42,54 @@ async function runCaptured(
   return { exitCode, stdout, stderr };
 }
 
+const ffmpegToolsMemo = new Map<string, Promise<void>>();
+
 export async function assertFfmpegTools(
   ffmpegPath = "ffmpeg",
   ffprobePath = "ffprobe",
 ): Promise<void> {
-  const [ffmpeg, ffprobe, filters] = await Promise.all([
-    runCaptured(ffmpegPath, ["-version"]),
-    runCaptured(ffprobePath, ["-version"]),
-    runCaptured(ffmpegPath, ["-hide_banner", "-filters"]),
-  ]);
-  if (ffmpeg.exitCode !== 0) {
-    fail("TOOL_NOT_FOUND", `${ffmpegPath} 不可用`, {
-      stderr: ffmpeg.stderr.trim(),
-    });
-  }
-  if (ffprobe.exitCode !== 0) {
-    fail("TOOL_NOT_FOUND", `${ffprobePath} 不可用`, {
-      stderr: ffprobe.stderr.trim(),
-    });
-  }
-  const availableFilters = `${filters.stdout}\n${filters.stderr}`;
-  const missingFilters = [
-    "perspective",
-    "overlay",
-    "geq",
-    "alphaextract",
-    "alphamerge",
-    "blend",
-  ].filter(
-    (name) => !new RegExp(`\\b${name}\\b`).test(availableFilters),
-  );
-  if (filters.exitCode !== 0 || missingFilters.length > 0) {
-    fail(
-      "FFMPEG_FILTER_UNAVAILABLE",
-      `${ffmpegPath} 缺少必需 filter: ${missingFilters.join(", ")}`,
-      { missingFilters, stderr: filters.stderr.trim() },
-    );
+  const key = `${ffmpegPath}\0${ffprobePath}`;
+  const existing = ffmpegToolsMemo.get(key);
+  if (existing !== undefined) return existing;
+  const pending = (async () => {
+    const [ffmpeg, ffprobe, filters] = await Promise.all([
+      runCaptured(ffmpegPath, ["-version"]),
+      runCaptured(ffprobePath, ["-version"]),
+      runCaptured(ffmpegPath, ["-hide_banner", "-filters"]),
+    ]);
+    if (ffmpeg.exitCode !== 0) {
+      fail("TOOL_NOT_FOUND", `${ffmpegPath} 不可用`, {
+        stderr: ffmpeg.stderr.trim(),
+      });
+    }
+    if (ffprobe.exitCode !== 0) {
+      fail("TOOL_NOT_FOUND", `${ffprobePath} 不可用`, {
+        stderr: ffprobe.stderr.trim(),
+      });
+    }
+    const availableFilters = `${filters.stdout}\n${filters.stderr}`;
+    const missingFilters = [
+      "perspective",
+      "overlay",
+      "geq",
+      "alphaextract",
+      "alphamerge",
+      "blend",
+    ].filter((name) => !new RegExp(`\\b${name}\\b`).test(availableFilters));
+    if (filters.exitCode !== 0 || missingFilters.length > 0) {
+      fail(
+        "FFMPEG_FILTER_UNAVAILABLE",
+        `${ffmpegPath} 缺少必需 filter: ${missingFilters.join(", ")}`,
+        { missingFilters, stderr: filters.stderr.trim() },
+      );
+    }
+  })();
+  ffmpegToolsMemo.set(key, pending);
+  try {
+    await pending;
+  } catch (error) {
+    if (ffmpegToolsMemo.get(key) === pending) ffmpegToolsMemo.delete(key);
+    throw error;
   }
 }
 
@@ -224,12 +236,7 @@ export async function validateProjectMedia(
           node: node.id,
         });
       }
-      validateCoverage(
-        node,
-        durationOf(probe, "audio"),
-        project,
-        "audio",
-      );
+      validateCoverage(node, durationOf(probe, "audio"), project, "audio");
     } else {
       if (!probe.streams.some((stream) => stream.codec_type === "video")) {
         fail("MISSING_VIDEO_STREAM", `素材 "${node.src}" 不包含视频流`, {
@@ -237,12 +244,7 @@ export async function validateProjectMedia(
         });
       }
       if (!node.loop) {
-        validateCoverage(
-          node,
-          durationOf(probe, "video"),
-          project,
-          "video",
-        );
+        validateCoverage(node, durationOf(probe, "video"), project, "video");
       } else {
         validateLoopStart(node, durationOf(probe, "video"), project);
       }
@@ -255,12 +257,7 @@ export async function validateProjectMedia(
           );
         }
         if (!node.loop) {
-          validateCoverage(
-            node,
-            durationOf(probe, "audio"),
-            project,
-            "audio",
-          );
+          validateCoverage(node, durationOf(probe, "audio"), project, "audio");
         }
       }
     }
@@ -268,10 +265,7 @@ export async function validateProjectMedia(
   for (const node of voicedTextNodes) {
     const probe = probes.get(node.voice.sourcePath);
     if (probe === undefined) {
-      fail(
-        "MEDIA_PROBE_FAILED",
-        `缺少字幕 "${node.id}" 的 TTS 音频探测结果`,
-      );
+      fail("MEDIA_PROBE_FAILED", `缺少字幕 "${node.id}" 的 TTS 音频探测结果`);
     }
     if (!probe.streams.some((stream) => stream.codec_type === "audio")) {
       fail(
@@ -290,15 +284,11 @@ export async function validateProjectMedia(
     }
     const tolerance = Math.max(0.002, 1 / project.canvas.fps);
     if (node.voice.durationSeconds - sourceDuration > tolerance) {
-      fail(
-        "MEDIA_TOO_SHORT",
-        `字幕 "${node.id}" 的 TTS 音频短于合成元数据`,
-        {
-          node: node.id,
-          sourceDuration,
-          expectedDuration: node.voice.durationSeconds,
-        },
-      );
+      fail("MEDIA_TOO_SHORT", `字幕 "${node.id}" 的 TTS 音频短于合成元数据`, {
+        node: node.id,
+        sourceDuration,
+        expectedDuration: node.voice.durationSeconds,
+      });
     }
   }
   const visitedScenes = new Set<string>();

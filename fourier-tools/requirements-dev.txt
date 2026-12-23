@@ -1,0 +1,8 @@
+# Test dependencies for fourier-tools. torch is needed by the adapter tests;
+# CI installs the CPU build first:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+-r requirements-http.txt
+pytest>=8,<10
+httpx>=0.27,<1
+soundfile>=0.12,<1
+torch>=2.4,<3

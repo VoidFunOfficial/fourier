@@ -31,9 +31,9 @@ Project main.tsx
   -> SDK branded Project declaration
   -> Project Compiler
   -> ResolvedProject IR
-  -> TTS / Scene & Template units / generated visuals
-  -> FFmpeg filter plan
-  -> 临时媒体
+  -> TTS / Scene & Template 组合关系 / 依赖索引
+  -> 校验上次成片，选择整片／仅音频／局部复用或完整渲染
+  -> 有界内存采样 + FFmpeg 管道
   -> 原子提交输出 + render manifest
 
 ReactLayer / Motion artifact
@@ -41,7 +41,7 @@ ReactLayer / Motion artifact
   -> Core 的 SDK ABI/schema/props 校验
   -> Core browser bundle + dependency/snapshot digest
   -> Core VisualTimelineRuntime 绝对时间采样
-  -> PNG、无损 Alpha 媒体或 FFmpeg Video 投影数据
+  -> 内存 PNG 或 FFmpeg Video 投影数据
 ```
 
 `src/renderer.ts` 是正式渲染编排入口。`validateProject`、`renderProject`、CLI、HTTP 和 Preview 必须继续共用 `loadProject` 及同一份 `ResolvedProject` 语义，不能为某个入口另写一套解析器或时间线。
@@ -57,8 +57,11 @@ ReactLayer / Motion artifact
 - `src/author-runtime.ts`：Project/legacy 视觉 bundler 的 render-side author-runtime adapter。
 - `src/browser-check.ts`：面向 render CLI/prepack 的浏览器能力检查。
 - `src/visual-renderer.ts`：文本/React/Motion/Video Motion 的视觉准备，legacy Satori 路径与 DOM artifact 路径在这里汇合。
-- `src/visual-cache.ts`：持久视觉缓存、内容摘要、完整性验证、隔离和原子提交。
-- `src/render-module-renderer.ts`：递归准备 Scene/Template 的 raw 与 derived 无损单元及内容寻址缓存。
+- `src/visual-cache.ts`：素材摘要、依赖指纹和生成期间的素材变更检测。
+- `src/render-module-renderer.ts`：递归构建 Scene/Template 组合关系与 clip/loop/hold 参数，不生成模块媒体。
+- `src/streaming-visuals.ts`、`src/frame-buffer.ts`、`src/media-pipes.ts`：共享 runtime 按需采样、帧预算背压和本机流式传输。
+- `src/output-reuse.ts`、`src/packet-reuse.ts`、`src/mp4-configuration.ts`：成片验证、闭合 GOP 局部复用、AVC 配置和复制包校验。
+- `src/cache-index-store.ts`、`src/cache-maintenance.ts`：32 MiB 元数据索引与保留录音的历史媒体清理。
 - `src/ffmpeg.ts`：将 IR、视觉素材和模块单元编成 filter graph，执行 FFmpeg 并原子提交最终文件。
 - `src/media-probe.ts`、`src/tts.ts`：FFmpeg 能力检查、媒体覆盖校验、字幕批量合成和 TTS 缓存。
 - `src/preview.ts`：稀疏采样选中节点、递归模块预览和 Motion/Transform 标注。
@@ -110,22 +113,24 @@ ReactLayer / Motion artifact
 - 所有 browser、context、page、CDP session、TimelineInstance 和 runtime 都必须在成功、失败、超时和取消路径关闭。不要用外层竞速超时包住 Playwright launch 并留下孤儿进程。
 - 任何可能改变像素的 browser/runtime 语义都要评估 `DOM_RENDER_PROFILE.runtimeRevision`、snapshot identity、视觉缓存和 render manifest；不能让旧像素缓存被误命中。
 
-### 视觉准备与缓存
+### 视觉准备、元数据与成片复用
 
-- 没有 Motion 的 Image/Video 由 FFmpeg 直接消费；Text、React 和 Motion 会生成 `PreparedVisual`。普通 Motion 包装 raster/text subject，FFmpeg Video Motion 只允许挂载 Video，并输出唯一的 `subject` surface。
-- Text Motion 必须走独立 `textComponent` 能力；不要先把文字栅格化后伪装成已声明的 Text Motion。
-- 持久视觉缓存仅用于拥有真实 `sourcePath` 的工程；内存 fixture/同步编译测试使用临时缓存，不能污染 fixture 目录。
-- 缓存键必须覆盖所有影响像素或投影的输入：节点语义、props/type、组件和本地依赖内容、字体/媒体、subject key、seed、profile、FPS、Motion 区间与 fill。新增影响项时同步 cache identity。
-- 持久动态帧先封装成无损 Alpha 媒体，再提交缓存。并行导出中 React/普通 Motion/Shader 帧直接流入无损分片编码器；采样和编码重叠，全局编码额度在嵌套模块间共享。缓存写入使用 staging + rename；读取验证 schema、路径边界、文件集合、size 和 SHA-256；损坏条目要隔离后重建。
-- Scene/Template 缓存分 raw content 和 derived unit 两层。v5 内容键覆盖编译后的节点语义、实际资源依赖、Template bindings 和 child unit；source fingerprint 保留在输出 manifest 审计，不参与像素缓存身份。派生键再覆盖 `in/out/duration/overflow`。不要把父级摆放参数混进 raw key，也不要漏掉内容依赖。
-- `render-cache-index.ts` 负责文件到节点及节点到时间区间的依赖索引；`composition-renderer.ts` 复用节点与完整模块后连续编码一次，禁止恢复两秒网格、持久合成分片、独立音轨缓存或最终分片拼接。模块通过 `videoSegments` 逐层传递裁切/loop/hold 后的局部依赖；这些区间只作为内存元数据，不触发编码或生成媒体文件。
-- 文件摘要索引必须比较文件身份、size、纳秒级 mtime/ctime，且检测生成期间的素材变化；不能只用 mtime 或大小判断未修改。视频键还必须包含 FFmpeg 构建、编码配置、线程设置和渲染模式。
+- 正式工程渲染的硬约束是零持久中间媒体：不保存视觉／场景／裁剪 MOV、PNG 帧序列、媒体去重记录或拼接切片。用户显式请求的 preview 图片、TTS 源音频和录音不属于中间渲染缓存。
+- 不带 Motion/Shader 的位图 Image/Video 由 FFmpeg 直接消费；Text、SVG、React、Motion、Shader 通过惰性 `PreparedVisual` 在内存采样。FFmpeg Video Motion 只挂载 Video 并输出唯一 subject surface；Text Motion 继续使用独立 textComponent。
+- `.render-cache/index/v2/index.sqlite` 上限 32 MiB／工程，30 天闲置 TTL 与 LRU 淘汰。仅记录素材／依赖／音视频身份、时间区间、上次成片位置及校验／编码参数。索引缺失或不可用必须可完整重建。
+- 帧缓冲默认 256 MiB，在采样前申请，消费者读取结束后释放。静态／动态内存帧缓存共用预算；Core instance 关闭自带帧缓存，避免绕过预算。此上限不声称覆盖浏览器或 FFmpeg 整个进程。
+- 节点效果串行消费共享 runtime 页面；按 LRU 关闭旧页面再开新页面，不能持有部分页面等待另一页面。`fastRenderParallel` 控制驻留页面容量，`frameConcurrency` 仅保留兼容；不恢复独立分片编码器。
+- Scene/Template 只保留子项目、内容身份、依赖、clip/loop/hold 与 `videoSegments`；FFmpeg 递归展开组合关系。时间区间是元数据，不对应磁盘媒体。
+- 先校验上次成片的 size／SHA-256：完全未变时整片复用；仅音频变化时 copy 视频流并处理新音频。不存在有效成片时从原素材渲染，不能把“索引未变”当成已有像素。
+- 局部复用仅用于确定性 libx264 H.264 MP4/MOV 闭合 GOP。将修改区间扩展到实际关键帧边界，核对 AVC 配置、尺寸、颜色、像素宽高比和时间基准；提交前校验 CFR PTS/DTS、帧数和所有复制包的 SHA-256。不兼容时完整重绘。跨帧效果或任意组件源码变更保守扩大至完整受影响区间。
+- 内容身份覆盖所有影响像素／音频的语义、实际素材／组件依赖、字体、seed、profile、FPS、修饰时间与 fill。文件摘要比较文件身份、size、纳秒 mtime/ctime，并在提交前检测素材变化；编码身份包含 FFmpeg 构建、编码参数、线程及运行模式。
+- 输出 manifest 的 artifact 记录按实例身份合并，移除已删除节点，不能因跨模块相同 ID 丢失／混淆记录。历史清理只能逐文件删除已确认属于旧清单的可重建媒体；禁止递归删除 `.render-cache`，保留录音、TTS、成片、未知／损坏条目与符号链接。
 
 ### FFmpeg、媒体与输出
 
 - FFmpeg 只消费 `ResolvedProject`、`PreparedVisual` 和 `RenderModuleUnit`。新增合成行为应进入 `buildFfmpegPlan`，测试 filter graph；不要在 CLI、Server 或 Preview 复制正式渲染计划。
 - 视觉叠加以中心坐标放置，Transform 在宿主局部帧采样；音频延迟使用整数 sample 位置。视频视觉与音频的 `in/rate/loop` 必须保持同步。
-- 最终 profile 使用 H.264/AAC；模块 profile 使用 `qtrle argb` + PCM，以保留透明度和可重复派生。不要让模块缓存经过有损编码。
+- 最终 profile 使用 H.264/AAC；正式模块合成在同一滤镜图中保留 alpha。显式内部／测试 module profile 可输出 `qtrle argb` + PCM，但不得作为正式导出的中间媒体落盘。
 - 输出先写同目录随机临时文件，FFmpeg 成功且文件存在后再 rename。覆盖检查、取消清理和失败详情不能绕过该提交路径。
 - `assertFfmpegTools` 不只检查可执行文件，还检查 perspective/alpha/blend 等必需 filter；媒体校验要递归覆盖 Scene/Template，并区分普通覆盖与 loop 起点。
 - 成功渲染必须生成 `<output>.manifest.json`，记录输出哈希、SDK/Chromium/Playwright 版本、render profile 和去重后的 artifact snapshots。
@@ -157,7 +162,7 @@ ReactLayer / Motion artifact
 | 时间、TTS 时长、Transform/FFmpeg 表达式 | Core `bun test tests/time.test.ts` + render `bun test tests/subtitle-tts.test.tsx tests/ffmpeg.test.tsx` |
 | Artifact ABI、schema、import 策略 | Core `bun test tests/artifact-protocol.test.ts tests/artifact-host.test.ts` + render `bun test tests/sdk-component.test.tsx tests/component-image-assets.test.ts` |
 | Browser 参数、BeginFrame、DOM page 并发 | Core `bun test tests/browser-platform.test.ts tests/visual-timeline-runtime.test.ts`，再分别跑 Core/render `bun run test:dom` |
-| 视觉缓存或 render manifest | `bun test tests/visual-cache.test.ts tests/render-manifest.test.ts` |
+| 元数据索引、流式帧缓冲或成片复用 | `bun run test:cache` + `bun test tests/render-manifest.test.ts` |
 | CLI、HTTP、summary | `bun test tests/cli.test.ts tests/server.test.ts` |
 | TTS HTTP 与缓存 | `bun test tests/tts.test.tsx tests/subtitle-tts.test.tsx` |
 | Preview/真实 FFmpeg | `RUN_FFMPEG_TESTS=1 bun test tests/preview.integration.test.tsx` |

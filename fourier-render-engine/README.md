@@ -9,8 +9,8 @@ Fourier Render Engine is Fourier's deterministic execution layer. It loads an SD
 ## Why Fourier Render Engine
 
 - **Deterministic execution:** the host controls absolute time, random seeds, assets, and browser sampling so the same project can be rebuilt consistently.
-- **Incremental rendering:** dependency fingerprints and layered caches reuse unchanged Scene/Template modules, artifact frames, prepared visuals, and TTS output, so a local edit does not restart all expensive work.
-- **Efficient rendering:** independent visual preparation can run concurrently, shared browser runtimes avoid per-frame startup, static artifacts reuse one image, and FFmpeg consumes simple media layers directly when no DOM preparation is needed.
+- **Incremental rendering:** small dependency indexes and verified previous deliverables support whole-output, audio-only and safe local packet reuse.
+- **Efficient rendering:** on-demand sampling uses bounded memory and a shared browser runtime; FFmpeg consumes simple media layers directly.
 - **Structured rather than opaque:** Projects, Scenes, Templates, and nodes compile into one intermediate representation, allowing errors to point to a declaration or asset.
 - **Designed for real projects:** modular timelines, bounded parallelism, cache integrity checks, and FFmpeg composition support long videos, repeated revisions, and batch production.
 - **One set of semantics:** CLI, HTTP, Preview, and final Render share the compiler and visual runtime, reducing preview/export drift.
@@ -20,25 +20,31 @@ If all you need is a one-off, non-editable result, a general video model may be 
 
 This package owns project execution, caching, TTS, Preview, CLI/HTTP, and project-level FFmpeg composition. Shared artifact compilation and deterministic DOM sampling come from [Fourier Core](../fourier-core/README.md). Use the [Fourier SDK](../fourier-sdk/README.md) to declare projects and build visual capabilities, [Fourier Tools](../fourier-tools/README.md) to prepare media, and [Fourier World](../fourier-world/README.md) to discover reusable visual resources.
 
-## Incremental and efficient rendering
+## Incremental rendering and storage
 
-Fourier optimizes around the structure of the video project rather than treating every render as a new opaque job:
+Project rendering persists metadata only in `.render-cache/index/v2/index.sqlite`. The database has a **32 MiB per-project limit**, an LRU eviction policy and a **30-day idle TTL**. It records source fingerprints, dependencies, separate video/audio identities, timeline intervals, and the latest deliverable's path, SHA-256 and encoding configuration. Media deduplication records, visual/module MOVs, cropped copies and PNG frame sequences are retired. TTS and user recordings remain source assets and are preserved.
 
-1. **Index content:** resolved project semantics, component imports (including CSS resources and Cubism textures), local assets, fonts, effect timing and render profiles determine content identity. A persistent file index reuses SHA-256 digests only while file identity, size, nanosecond mtime and ctime remain unchanged. Same-size edits and atomic file replacements invalidate the digest.
-2. **Separate cache layers:** static text/SVG, React base visuals, Motion/Shader effects and raw/derived module units are cached independently. Moving a node does not regenerate its local animation; editing Motion can reuse its React base. Comments and formatting do not invalidate semantically unchanged modules.
-3. **Compose continuously:** fixed two-second cuts, cached composition fragments, separate audio-track caches and the final concat pass have been removed. A missing Scene/Template is encoded once; an unchanged module reuses its complete media. Final audio and video are encoded in one continuous FFmpeg pass. Warm exports still encode the full timeline while reusing unchanged visual samples. Node, effect and child-module boundaries form in-memory dependency intervals only; they create no fragment files.
-4. **Prepare independent work concurrently:** visual nodes and artifact sampling can use bounded concurrency and a shared browser runtime; one Chromium process is not launched for every node or frame.
-5. **Keep the fast path simple:** Image and Video nodes without Motion or Shader go directly to FFmpeg, while only Text, React, Motion, and Shader content enters visual preparation.
+| Change | Work performed |
+| --- | --- |
+| Content and export parameters unchanged | Verify and copy the previous deliverable; no sampling or encoding |
+| Audio only, with unchanged pictures and timing | Copy the previous video stream and rebuild audio |
+| Local visual edit | Expand affected intervals to verified closed-GOP boundaries, render those intervals from original sources and copy the remaining encoded video packets |
+| Resolution, FPS, encoder or global visual identity changed | Render all affected pictures |
+| Previous output missing or invalid | Render from original sources |
 
-The performance model depends on determinism. Cache entries include content hashes and render-profile information, are validated before use, and are rebuilt when their identity or integrity no longer matches. The result is faster iteration without silently accepting stale pixels.
+Partial reuse currently requires deterministic libx264 H.264 in MP4/MOV, a prior export made by this engine with closed GOPs and no B frames, and compatible stream configuration and time bases. New software exports use approximately one-second closed GOPs. Every packet's timestamp and every copied packet's SHA-256 are checked before commit; changed fragments must match the original AVC configuration, dimensions, color metadata and pixel aspect ratio. Incompatible streams fall back to a full render. Hardware, MKV and fast-mode outputs can use whole-output/audio-only reuse but currently fall back to full rendering for visual changes. Arbitrary component or cross-frame effect changes invalidate the complete affected node interval; dependency intervals are not disk slices.
 
-This behavior is automatic in CLI, HTTP and `renderProject()`. Cache manifests validate the file set, size and SHA-256; unchanged cached media can reuse a verified digest through the same file index. Writes use staging plus atomic rename, corrupt entries rebuild individually, and source changes during generation prevent committing a stale key. Module cache keys include FFmpeg build, filter-thread settings, canvas and runtime identity; final encoder and quality settings apply on every export. A changed component or shared font can still invalidate all nodes that consume it; arbitrary component code cannot safely be assumed to affect only some frames.
+Scene/Template instances retain composition recipes; clip, loop and hold retain operation parameters. Generated RGBA/PNG frames are sampled only when FFmpeg requests them through capability-protected loopback pipes. One shared browser runtime serves the export. The **256 MiB default frame-buffer budget** is reserved before sampling and released when the consumer drains; the bounded in-memory frame cache shares this budget. Saturation pauses sampling; a single frame and its working buffers exceeding the limit fail with `FRAME_BUFFER_LIMIT`. This is an application frame-buffer limit, not a cap on Chromium or FFmpeg process memory.
 
-Persistent caches live under `.render-cache/`: `visuals/v2`, `scenes`, `templates`, and a single `index/v2/index.sqlite`; renders no longer write `composition/v1`. File fingerprints and media deduplication records share the database, excluding temporary render paths. Valid legacy `index/v1` file digests migrate on use. Writes are transactional across processes and connections close after each operation. Missing or unusable indexes fall back to hashing source bytes. In-memory visual preparation uses temporary storage. `--ai` reports `composition/continuous` and `composition/summary`: `mode: "continuous"`, `persistentMedia: false`, `renderedFrames` equal to the timeline length, `reusedFrames: 0` and `audioReused: false`. Visual/module cache hits are reported separately. Run `bun run test:cache` for integrity, dependency intervals, real FFmpeg output and DOM reuse regressions.
+```bash
+fourier render main.tsx -o output.mp4 --frame-buffer-mib 256
+```
 
-New cache media with identical SHA-256 share disk storage through hard links within the project. Filesystems without hard-link support retain independent copies. Cache paths and integrity checks remain independent, and source assets/recordings are never linked into the cache. Full-length module instances reuse their raw media for all overflow policies; no redundant derived video is encoded. Cache manifests use compact JSON, while final output manifests retain their readable audit format.
+Library and HTTP callers use `frameBufferBytes` (bytes). Static frames may be reused in memory; raster Image/Video inputs without Motion/Shader go directly to FFmpeg. Cancellation or failed sampling closes pipes and browser pages and removes the unfinished output. Source identity is rechecked before atomic commit. The old deliverable and the new output coexist during export; both are output space, excluded from cache usage. Without a valid previous deliverable, the index cannot restore old pixels.
 
-Compact existing caches and remove retired composition media (stop renders using the old engine first):
+`composition/summary` reports `mode: streaming | output | video | partial`, `renderedFrames`, `reusedFrames`, `audioReused`, `frameBufferBytes`, `peakFrameBufferBytes` and `persistentMedia: false`. `RenderResult.reuse` uses `rendered` for a complete render. `--keep-temp` retains filter scripts and compiled code for diagnosis, never intermediate render media. Preview images explicitly requested by the caller remain preview outputs. Run `bun run test:cache` for metadata limits, dependency identity, streaming and encoded-packet reuse regressions.
+
+Remove historical reconstructible media after stopping exports using the old engine:
 
 ```bash
 fourier cache compact /path/to/project --dry-run
@@ -46,7 +52,7 @@ fourier cache compact /path/to/project
 # Also accepts main.tsx and --ai for JSONL results.
 ```
 
-Compaction removes complete retired `composition/v1` entries and their obsolete indexes, verifies other media hashes, deduplicates identical media, compacts manifests and migrates legacy indexes. Source assets, recordings, TTS, delivered outputs, staging, symlinks and unknown files are preserved. Reports distinguish logical size and allocated bytes; hard links count once. `removedCompositionEntries` and `removedCompositionBytes` report retired entries and their logical media bytes. Dry runs make no changes. Other visual/module caches are retained without a size cap. Library callers can use `compactRenderCache(projectPath, { dryRun, signal })`.
+Cleanup recognizes old visual, Scene/Template and composition manifests and verifies owned media paths, sizes and SHA-256 before deleting individual files. It preserves recordings, TTS, delivered outputs, staging, symlinks, unknown files and ambiguous/damaged entries. It never deletes `.render-cache` recursively. Reports include managed logical/allocated bytes, `removedMediaEntries`, `removedMediaBytes`, `preservedFiles` and `skippedFiles`; hard links count once for allocated size. Dry runs change nothing. Library callers use `compactRenderCache(projectPath, { dryRun, signal })`.
 
 ## Execution mode
 
@@ -58,44 +64,34 @@ FOURIER_SECURE_EXECUTION=0 bun run src/cli.ts validate /path/to/project/main.tsx
 
 This runs project declarations and artifact inspection in native workers with the current user's permissions, bypassing the Chromium evaluator and its queue/time/CPU/memory limits. Source/import and wire-format checks, cancellation, and normal rendering remain active. HTTP job workers inherit the setting. `false` and `off` also disable it; unset the variable or use `1` to restore the default. DOM/Shader rendering still uses Chromium.
 
+## Preview render method
+
+```bash
+fourier render main.tsx -o output.mp4 --render-method preview
+```
+
+`renderProject()` and `POST /v1/render` accept `renderMethod: "preview"`. Chromium captures the mounted SDK component into a transparent canvas, sampling at most 10 times per second by default. It samples every third frame at 24 fps and every sixth frame at 60 fps. FFmpeg holds each sample until the next update and preserves the project frame rate, duration and audio. Animation states shorter than the sampling interval can disappear. Ordinary video clips and project layer transforms still run at the project frame rate.
+
+For a faster draft, add `--preview-fps 5` or set `previewFps: 5` in the API. Preview uses the `ultrafast` preset with libx264 by default. Pass `--preset` to override it.
+
+`--render-method` also accepts `deterministic` and `fast`. An explicit method takes precedence over the `FAST_RENDER` environment variable. The manifest records `renderMode: "preview"` and DOM snapshots use the `preview-canvas` profile. Output reuse is isolated by method. Run `bun run benchmark:fast --render-method preview --iterations 2` from this package to compare cold exports.
+
 ## Experimental FAST_RENDER
 
 ```bash
 FAST_RENDER=1 FAST_RENDER_SPEED=8 fourier render main.tsx -o output.mp4
-# Equivalent explicit options:
 fourier render main.tsx -o output.mp4 --fast-render --fast-render-speed 8
 ```
 
-`FAST_RENDER` is off by default. `FAST_RENDER_SPEED` controls the accelerated browser clock and defaults to `4`; it accepts a finite positive number. This is a clock multiplier, not a promise of the same end-to-end speedup. Higher values finish capture sooner but can skip more intermediate animation states. The output retains the project's resolution, FPS, frame count, duration and audio timeline.
+`FAST_RENDER` is off by default. Project exports now use the fast snapshot path on demand for all generated layers, preserving the declared frame count and timing while avoiding an unbounded continuous-capture backlog. This experimental path reduces synchronization checks and does not provide deterministic-mode guarantees. `FAST_RENDER_SPEED` (default `4`) remains the browser playback-rate setting, not an end-to-end speed promise. Static frames reuse bounded memory. Preview/testing remain deterministic.
 
-Dynamic React layers use continuous PNG compositor capture with a real-time clock, instead of a deterministic seek/screenshot/check transaction for every output frame. Missed frames hold the previous captured image; the first and last frames are captured explicitly. PNG alpha is preserved. Motion/Shader inputs that require per-frame subject updates or video projections use a faster snapshot compatibility path. Static layers still reuse one image. Preview/testing remain deterministic.
-
-The JS API and `POST /v1/render` accept `fastRender: true` and `fastRenderSpeed: 8`; `renderVisualArtifactVideo()` accepts the same options. Explicit values override the environment. Use `--no-fast-render` or `fastRender: false` to override an enabled environment switch. A server inherits these environment variables into render workers. Embedded browser media must support the selected playback rate.
-
-Fast and deterministic output have separate visual/module caches; changing the clock multiplier also changes the fast cache identity. The render manifest records `renderMode` and `fastRenderSpeed`. When using libx264, the default fast preset is `ultrafast`, overridable with `--preset`; output size may increase. Speed benefits depend on DOM cost, encoding, cached content and project structure.
-
-Run `bun run benchmark:fast --iterations 2` for a cold-cache, alternating-order comparison using the same encoder preset, with frame-count and duration verification. See [the benchmark instructions](benchmark/README.md).
+Library/HTTP options are `fastRender` and `fastRenderSpeed`; explicit options override the environment, and `--no-fast-render` restores deterministic rendering. Fast mode, speed and requested page count participate in output reuse identity and the manifest. libx264 defaults to `ultrafast` in fast mode unless a preset is supplied. Core's standalone `renderVisualArtifactVideo()` retains its own capture implementation; it is separate from project export.
 
 ## Parallel rendering
 
-```bash
-# A hyphenated variable name requires env in bash/zsh.
-env 'FAST_RENDER-PARA=4' fourier render main.tsx -o output.mp4
-# Combine four workers with the accelerated capture clock:
-env 'FAST_RENDER-PARA=4' FAST_RENDER=1 FAST_RENDER_SPEED=8 fourier render main.tsx -o output.mp4
-# Equivalent CLI option:
-fourier render main.tsx -o output.mp4 --fast-render-para 4 --fast-render --fast-render-speed 8
-```
+`FAST_RENDER-PARA=n`, `--fast-render-para n` and `fastRenderParallel: n` remain accepted, defaulting to `1`. In project exports they control the shared runtime's resident-page capacity (further limited by `domPages`), not independent intermediate encoders. Frame requests and dependent Motion/Shader stages are serviced serially under the shared buffer budget while FFmpeg consumes the stream. There are no per-node media shards or parallel disk caches. `frameConcurrency` remains accepted for compatibility but does not raise streaming sampling concurrency. `ffmpegThreads` still controls FFmpeg filter threads.
 
-`FAST_RENDER-PARA=n` accepts a positive safe integer and defaults to `1`, preserving the existing export scheduling. Values above `1` schedule independent nodes, Scene/Template modules and root visuals concurrently. The entire export shares `n` sampling pages and `n` encoder slots, including nested modules. Sampling and encoding overlap: dynamic React, ordinary Motion and Shader PNGs stream directly into lossless fragment encoders, removing intermediate PNG disk writes and reads. It is independent of `FAST_RENDER`: deterministic capture also supports parallel export. Static visuals still need only one sample, and cached visuals/modules do not occupy encoding workers. Fewer frames or missing visuals may need fewer workers. Explicit `domPages` and `frameConcurrency` can further reduce DOM concurrency; explicit parallel exports also use multiple isolated pages/renderers on Linux, while default exports retain the single-page container mode. `ffmpegThreads` continues to control each process's filter threads.
-
-Deterministic sampling keeps absolute-time, resource readiness and animation-state checks. On macOS, prepared viewports use direct Chromium capture with fast lossless PNG compression; no intermediate animation states are skipped. The runtime profile revision invalidates affected older visual caches once.
-
-Use `fastRenderParallel: 4` in `renderProject()`, `renderVisualArtifactVideo()` or `POST /v1/render`. Explicit options override the environment, including `1`. HTTP job workers inherit `FAST_RENDER-PARA`; timeline/preview runtimes only opt in through explicit runtime options. Diagnostics report requested/active workers, streamed frame ranges and the peak encoder count in `render/parallel`; output manifests record `fastRenderParallel`.
-
-Continuous FAST_RENDER capture assigns absolute frame ranges to sampling workers, preserves exact endpoints and writes frames by their original index. Visual/module cache identity includes the clock multiplier and requested worker count even when fewer pages are available. Deterministic visual/module caches remain reusable across worker counts. Edits resample affected nodes and rebuild affected modules. Temporary visual stream files are removed after joining each node's media; final composition never uses fixed-duration fragments. Failure or cancellation stops and drains active workers before cleanup. The final file commits only after continuous encoding succeeds and source identity is rechecked.
-
-Run `bun run benchmark:parallel --workers 1,4,8 --iterations 2` to compare cold multi-node throughput and warm-cache time, with output dimensions, frame count, duration and cache reuse checks.
+Deterministic sampling retains absolute-time and resource/state checks. Explicit page capacity can avoid reopening recently used components; it does not guarantee proportional throughput. The output manifest records requested `fastRenderParallel`; `composition/summary` reports actual rendered/reused frames and buffer peak. `bun run benchmark:parallel --workers 1,4 --iterations 2` compares page capacities and validates cold renders versus whole-output warm reuse.
 
 ## macOS / Apple Silicon composition
 
